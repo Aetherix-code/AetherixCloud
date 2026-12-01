@@ -169,6 +169,22 @@ func TestServiceLifecycle(t *testing.T) {
 	_, err = ps.CreateProject(ctx, connect.NewRequest(&v1.CreateProjectRequest{Name: "shop"}))
 	require.Equal(t, connect.CodeAlreadyExists, connect.CodeOf(err))
 
+	desc := "Storefront"
+	ur, err := ps.UpdateProject(ctx, connect.NewRequest(&v1.UpdateProjectRequest{Project: "shop", Description: &desc}))
+	require.NoError(t, err)
+	require.Equal(t, "Storefront", ur.Msg.Project.Description)
+	ur, err = ps.UpdateProject(ctx, connect.NewRequest(&v1.UpdateProjectRequest{Project: "shop", Name: "store"}))
+	require.NoError(t, err)
+	require.Equal(t, "store", ur.Msg.Project.Name)
+	require.Equal(t, "Storefront", ur.Msg.Project.Description) // name-only leaves description
+	empty := ""
+	ur, err = ps.UpdateProject(ctx, connect.NewRequest(&v1.UpdateProjectRequest{Project: "store", Description: &empty}))
+	require.NoError(t, err)
+	require.Empty(t, ur.Msg.Project.Description)
+	ur, err = ps.UpdateProject(ctx, connect.NewRequest(&v1.UpdateProjectRequest{Project: "store", Name: "shop"}))
+	require.NoError(t, err)
+	require.Equal(t, "shop", ur.Msg.Project.Name)
+
 	cr, err := ss.CreateService(ctx, connect.NewRequest(&v1.CreateServiceRequest{
 		Project: "shop", Name: "web", Deploy: true, Spec: &v1.ServiceSpec{Image: "nginx:1", Replicas: 2}}))
 	require.NoError(t, err)

@@ -1,16 +1,18 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { Plus } from 'lucide-react'
+import { Pencil, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog'
+import { Field, Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Empty, QueryError } from '@/components/ui/states'
 import { ProjectCanvas } from '@/features/canvas'
 import { NewServiceDialog } from '@/features/new-service'
 import { ServicePanel } from '@/features/service-panel'
 import { api } from '@/lib/api'
+import { keys, useAction, useProject } from '@/lib/queries'
 import { refEdges } from '@/lib/refs'
-import { useProject } from '@/lib/queries'
 
 const route = getRouteApi('/app/projects/$projectId')
 
@@ -52,17 +54,45 @@ export function ProjectPage() {
     )
   }, [vars.data, services])
 
+  const [editOpen, setEditOpen] = useState(false)
+  const [editName, setEditName] = useState('')
+  const [editDesc, setEditDesc] = useState('')
+  useEffect(() => {
+    if (!editOpen || !q.data?.project) return
+    setEditName(q.data.project.name)
+    setEditDesc(q.data.project.description)
+  }, [editOpen, q.data?.project])
+
+  const update = useAction(
+    (a: { name: string; description: string }) =>
+      api.projects.updateProject({ project: projectId, name: a.name, description: a.description }),
+    {
+      invalidate: [keys.project(projectId), keys.projects],
+      success: 'Project updated',
+      onSuccess: () => setEditOpen(false),
+    },
+  )
+
   const setSearch = (patch: Record<string, string | undefined>) =>
     void nav({ to: '/projects/$projectId', params: { projectId }, search: (prev: Record<string, unknown>) => ({ ...prev, ...patch }) as never })
 
   if (q.isLoading) return <div className="p-6"><Skeleton className="h-[60vh] w-full" /></div>
   if (q.error) return <div className="p-6"><QueryError error={q.error} what="project" /></div>
+  const project = q.data?.project
   const selected = services.find((s) => s.id === search.service)
 
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-3 border-b px-4 py-2.5">
-        <h1 className="text-base font-semibold tracking-tight">{q.data?.project?.name}</h1>
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <h1 className="truncate text-base font-semibold tracking-tight">{project?.name}</h1>
+            <Button variant="ghost" size="icon" className="size-7 shrink-0" aria-label="Edit project" onClick={() => setEditOpen(true)}>
+              <Pencil className="size-3.5" />
+            </Button>
+          </div>
+          {project?.description ? <p className="truncate text-xs text-muted-foreground">{project.description}</p> : null}
+        </div>
         <Button size="sm" className="ml-auto" onClick={() => setSearch({ new: 'github' })}><Plus />New</Button>
       </div>
       <div className="flex min-h-0 flex-1">
@@ -100,6 +130,29 @@ export function ProjectPage() {
           onCreated={(id) => setSearch({ new: undefined, template: undefined, service: id })}
         />
       )}
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent>
+          <DialogHeader title="Edit project" description="Rename the project or update its description." />
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault()
+              update.mutate({ name: editName.trim(), description: editDesc })
+            }}
+          >
+            <Field label="Name">
+              <Input value={editName} onChange={(e) => setEditName(e.target.value)} required autoFocus pattern="[a-z0-9][a-z0-9-]*" title="lowercase letters, digits and dashes" />
+            </Field>
+            <Field label="Description">
+              <Input value={editDesc} onChange={(e) => setEditDesc(e.target.value)} placeholder="Optional" />
+            </Field>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => setEditOpen(false)}>Cancel</Button>
+              <Button type="submit" disabled={update.isPending || !editName.trim()}>Save</Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

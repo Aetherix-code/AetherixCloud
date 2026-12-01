@@ -26,6 +26,7 @@ const ACTION_LABELS: Record<string, string> = {
   'ClusterService/Backup': 'Exported cluster backup',
   'ClusterService/Restore': 'Restored cluster snapshot',
   'ProjectService/CreateProject': 'Created project',
+  'ProjectService/UpdateProject': 'Updated project',
   'ProjectService/DeleteProject': 'Deleted project',
   'ProjectService/CreateEnvironment': 'Created environment',
   'ProjectService/DeleteEnvironment': 'Deleted environment',

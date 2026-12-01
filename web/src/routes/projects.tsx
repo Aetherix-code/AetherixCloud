@@ -88,7 +88,7 @@ export function ProjectsPage() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-semibold tracking-tight">{p.name}</div>
-                      <p className="mt-1 line-clamp-2 min-h-8 text-sm text-muted-foreground">{p.description || 'No description'}</p>
+                      {p.description ? <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.description}</p> : null}
                     </div>
                   </div>
                   <div className="mt-4 flex items-center justify-between gap-2 text-xs text-muted-foreground">

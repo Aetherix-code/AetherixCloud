@@ -359,6 +359,12 @@ export function createMockTransport(): Transport {
         db.environments.push(e)
         return { project: p, environment: e }
       },
+      updateProject: (r) => {
+        const p = proj(r.project)
+        if (r.name) p.name = r.name
+        if (r.description !== undefined) p.description = r.description
+        return { project: p }
+      },
       deleteProject: (r) => {
         const p = proj(r.project)
         db.projects = db.projects.filter((x) => x !== p)

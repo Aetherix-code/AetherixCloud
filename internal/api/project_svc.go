@@ -48,6 +48,26 @@ func (s *projectSvc) ListProjects(ctx context.Context, _ *connect.Request[v1.Lis
 	return connect.NewResponse(&v1.ListProjectsResponse{Projects: ps}), nil
 }
 
+func (s *projectSvc) UpdateProject(ctx context.Context, req *connect.Request[v1.UpdateProjectRequest]) (*connect.Response[v1.UpdateProjectResponse], error) {
+	p, err := s.project(ctx, req.Msg.Project)
+	if err != nil {
+		return nil, err
+	}
+	if name := req.Msg.Name; name != "" && name != p.Name {
+		if ps, _ := store.ListProto[v1.Project](ctx, s.Store, store.TableProjects, store.Query{Where: map[string]string{"name": name}}); len(ps) > 0 {
+			return nil, connect.NewError(connect.CodeAlreadyExists, errorf("project %q exists", name))
+		}
+		p.Name = name
+	}
+	if req.Msg.Description != nil {
+		p.Description = req.Msg.GetDescription()
+	}
+	if err := store.PutProject(ctx, s.Store, p); err != nil {
+		return nil, internalErr(err)
+	}
+	return connect.NewResponse(&v1.UpdateProjectResponse{Project: p}), nil
+}
+
 func (s *projectSvc) DeleteProject(ctx context.Context, req *connect.Request[v1.DeleteProjectRequest]) (*connect.Response[v1.DeleteProjectResponse], error) {
 	p, err := s.project(ctx, req.Msg.Project)
 	if err != nil {

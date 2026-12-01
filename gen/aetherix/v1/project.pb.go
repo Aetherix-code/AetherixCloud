@@ -312,6 +312,112 @@ func (x *ListProjectsResponse) GetProjects() []*Project {
 	return nil
 }
 
+type UpdateProjectRequest struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Project string                 `protobuf:"bytes,1,opt,name=project,proto3" json:"project,omitempty"` // ID or name
+	// Empty name is left unchanged.
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// When set, replaces the project description (including empty to clear).
+	Description   *string `protobuf:"bytes,3,opt,name=description,proto3,oneof" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateProjectRequest) Reset() {
+	*x = UpdateProjectRequest{}
+	mi := &file_aetherix_v1_project_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateProjectRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateProjectRequest) ProtoMessage() {}
+
+func (x *UpdateProjectRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aetherix_v1_project_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateProjectRequest.ProtoReflect.Descriptor instead.
+func (*UpdateProjectRequest) Descriptor() ([]byte, []int) {
+	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *UpdateProjectRequest) GetProject() string {
+	if x != nil {
+		return x.Project
+	}
+	return ""
+}
+
+func (x *UpdateProjectRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *UpdateProjectRequest) GetDescription() string {
+	if x != nil && x.Description != nil {
+		return *x.Description
+	}
+	return ""
+}
+
+type UpdateProjectResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Project       *Project               `protobuf:"bytes,1,opt,name=project,proto3" json:"project,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateProjectResponse) Reset() {
+	*x = UpdateProjectResponse{}
+	mi := &file_aetherix_v1_project_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateProjectResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateProjectResponse) ProtoMessage() {}
+
+func (x *UpdateProjectResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_aetherix_v1_project_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateProjectResponse.ProtoReflect.Descriptor instead.
+func (*UpdateProjectResponse) Descriptor() ([]byte, []int) {
+	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *UpdateProjectResponse) GetProject() *Project {
+	if x != nil {
+		return x.Project
+	}
+	return nil
+}
+
 type DeleteProjectRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Project       string                 `protobuf:"bytes,1,opt,name=project,proto3" json:"project,omitempty"`
@@ -322,7 +428,7 @@ type DeleteProjectRequest struct {
 
 func (x *DeleteProjectRequest) Reset() {
 	*x = DeleteProjectRequest{}
-	mi := &file_aetherix_v1_project_proto_msgTypes[6]
+	mi := &file_aetherix_v1_project_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -334,7 +440,7 @@ func (x *DeleteProjectRequest) String() string {
 func (*DeleteProjectRequest) ProtoMessage() {}
 
 func (x *DeleteProjectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_project_proto_msgTypes[6]
+	mi := &file_aetherix_v1_project_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -347,7 +453,7 @@ func (x *DeleteProjectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteProjectRequest.ProtoReflect.Descriptor instead.
 func (*DeleteProjectRequest) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{6}
+	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *DeleteProjectRequest) GetProject() string {
@@ -372,7 +478,7 @@ type DeleteProjectResponse struct {
 
 func (x *DeleteProjectResponse) Reset() {
 	*x = DeleteProjectResponse{}
-	mi := &file_aetherix_v1_project_proto_msgTypes[7]
+	mi := &file_aetherix_v1_project_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -384,7 +490,7 @@ func (x *DeleteProjectResponse) String() string {
 func (*DeleteProjectResponse) ProtoMessage() {}
 
 func (x *DeleteProjectResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_project_proto_msgTypes[7]
+	mi := &file_aetherix_v1_project_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -397,7 +503,7 @@ func (x *DeleteProjectResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteProjectResponse.ProtoReflect.Descriptor instead.
 func (*DeleteProjectResponse) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{7}
+	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{9}
 }
 
 type CreateEnvironmentRequest struct {
@@ -413,7 +519,7 @@ type CreateEnvironmentRequest struct {
 
 func (x *CreateEnvironmentRequest) Reset() {
 	*x = CreateEnvironmentRequest{}
-	mi := &file_aetherix_v1_project_proto_msgTypes[8]
+	mi := &file_aetherix_v1_project_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -425,7 +531,7 @@ func (x *CreateEnvironmentRequest) String() string {
 func (*CreateEnvironmentRequest) ProtoMessage() {}
 
 func (x *CreateEnvironmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_project_proto_msgTypes[8]
+	mi := &file_aetherix_v1_project_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -438,7 +544,7 @@ func (x *CreateEnvironmentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateEnvironmentRequest.ProtoReflect.Descriptor instead.
 func (*CreateEnvironmentRequest) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{8}
+	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *CreateEnvironmentRequest) GetProject() string {
@@ -478,7 +584,7 @@ type CreateEnvironmentResponse struct {
 
 func (x *CreateEnvironmentResponse) Reset() {
 	*x = CreateEnvironmentResponse{}
-	mi := &file_aetherix_v1_project_proto_msgTypes[9]
+	mi := &file_aetherix_v1_project_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -490,7 +596,7 @@ func (x *CreateEnvironmentResponse) String() string {
 func (*CreateEnvironmentResponse) ProtoMessage() {}
 
 func (x *CreateEnvironmentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_project_proto_msgTypes[9]
+	mi := &file_aetherix_v1_project_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -503,7 +609,7 @@ func (x *CreateEnvironmentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateEnvironmentResponse.ProtoReflect.Descriptor instead.
 func (*CreateEnvironmentResponse) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{9}
+	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *CreateEnvironmentResponse) GetEnvironment() *Environment {
@@ -522,7 +628,7 @@ type ListEnvironmentsRequest struct {
 
 func (x *ListEnvironmentsRequest) Reset() {
 	*x = ListEnvironmentsRequest{}
-	mi := &file_aetherix_v1_project_proto_msgTypes[10]
+	mi := &file_aetherix_v1_project_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -534,7 +640,7 @@ func (x *ListEnvironmentsRequest) String() string {
 func (*ListEnvironmentsRequest) ProtoMessage() {}
 
 func (x *ListEnvironmentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_project_proto_msgTypes[10]
+	mi := &file_aetherix_v1_project_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -547,7 +653,7 @@ func (x *ListEnvironmentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEnvironmentsRequest.ProtoReflect.Descriptor instead.
 func (*ListEnvironmentsRequest) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{10}
+	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ListEnvironmentsRequest) GetProject() string {
@@ -566,7 +672,7 @@ type ListEnvironmentsResponse struct {
 
 func (x *ListEnvironmentsResponse) Reset() {
 	*x = ListEnvironmentsResponse{}
-	mi := &file_aetherix_v1_project_proto_msgTypes[11]
+	mi := &file_aetherix_v1_project_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -578,7 +684,7 @@ func (x *ListEnvironmentsResponse) String() string {
 func (*ListEnvironmentsResponse) ProtoMessage() {}
 
 func (x *ListEnvironmentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_project_proto_msgTypes[11]
+	mi := &file_aetherix_v1_project_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -591,7 +697,7 @@ func (x *ListEnvironmentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEnvironmentsResponse.ProtoReflect.Descriptor instead.
 func (*ListEnvironmentsResponse) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{11}
+	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ListEnvironmentsResponse) GetEnvironments() []*Environment {
@@ -610,7 +716,7 @@ type DeleteEnvironmentRequest struct {
 
 func (x *DeleteEnvironmentRequest) Reset() {
 	*x = DeleteEnvironmentRequest{}
-	mi := &file_aetherix_v1_project_proto_msgTypes[12]
+	mi := &file_aetherix_v1_project_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -622,7 +728,7 @@ func (x *DeleteEnvironmentRequest) String() string {
 func (*DeleteEnvironmentRequest) ProtoMessage() {}
 
 func (x *DeleteEnvironmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_project_proto_msgTypes[12]
+	mi := &file_aetherix_v1_project_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -635,7 +741,7 @@ func (x *DeleteEnvironmentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteEnvironmentRequest.ProtoReflect.Descriptor instead.
 func (*DeleteEnvironmentRequest) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{12}
+	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *DeleteEnvironmentRequest) GetEnvironmentId() string {
@@ -653,7 +759,7 @@ type DeleteEnvironmentResponse struct {
 
 func (x *DeleteEnvironmentResponse) Reset() {
 	*x = DeleteEnvironmentResponse{}
-	mi := &file_aetherix_v1_project_proto_msgTypes[13]
+	mi := &file_aetherix_v1_project_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -665,7 +771,7 @@ func (x *DeleteEnvironmentResponse) String() string {
 func (*DeleteEnvironmentResponse) ProtoMessage() {}
 
 func (x *DeleteEnvironmentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_project_proto_msgTypes[13]
+	mi := &file_aetherix_v1_project_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -678,7 +784,7 @@ func (x *DeleteEnvironmentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteEnvironmentResponse.ProtoReflect.Descriptor instead.
 func (*DeleteEnvironmentResponse) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{13}
+	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{15}
 }
 
 type ListVariablesRequest struct {
@@ -691,7 +797,7 @@ type ListVariablesRequest struct {
 
 func (x *ListVariablesRequest) Reset() {
 	*x = ListVariablesRequest{}
-	mi := &file_aetherix_v1_project_proto_msgTypes[14]
+	mi := &file_aetherix_v1_project_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -703,7 +809,7 @@ func (x *ListVariablesRequest) String() string {
 func (*ListVariablesRequest) ProtoMessage() {}
 
 func (x *ListVariablesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_project_proto_msgTypes[14]
+	mi := &file_aetherix_v1_project_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -716,7 +822,7 @@ func (x *ListVariablesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListVariablesRequest.ProtoReflect.Descriptor instead.
 func (*ListVariablesRequest) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{14}
+	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ListVariablesRequest) GetEnvironmentId() string {
@@ -742,7 +848,7 @@ type ListVariablesResponse struct {
 
 func (x *ListVariablesResponse) Reset() {
 	*x = ListVariablesResponse{}
-	mi := &file_aetherix_v1_project_proto_msgTypes[15]
+	mi := &file_aetherix_v1_project_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -754,7 +860,7 @@ func (x *ListVariablesResponse) String() string {
 func (*ListVariablesResponse) ProtoMessage() {}
 
 func (x *ListVariablesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_project_proto_msgTypes[15]
+	mi := &file_aetherix_v1_project_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -767,7 +873,7 @@ func (x *ListVariablesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListVariablesResponse.ProtoReflect.Descriptor instead.
 func (*ListVariablesResponse) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{15}
+	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ListVariablesResponse) GetVariables() []*Variable {
@@ -790,7 +896,7 @@ type SetVariablesRequest struct {
 
 func (x *SetVariablesRequest) Reset() {
 	*x = SetVariablesRequest{}
-	mi := &file_aetherix_v1_project_proto_msgTypes[16]
+	mi := &file_aetherix_v1_project_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -802,7 +908,7 @@ func (x *SetVariablesRequest) String() string {
 func (*SetVariablesRequest) ProtoMessage() {}
 
 func (x *SetVariablesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_project_proto_msgTypes[16]
+	mi := &file_aetherix_v1_project_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -815,7 +921,7 @@ func (x *SetVariablesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetVariablesRequest.ProtoReflect.Descriptor instead.
 func (*SetVariablesRequest) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{16}
+	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *SetVariablesRequest) GetEnvironmentId() string {
@@ -855,7 +961,7 @@ type SetVariablesResponse struct {
 
 func (x *SetVariablesResponse) Reset() {
 	*x = SetVariablesResponse{}
-	mi := &file_aetherix_v1_project_proto_msgTypes[17]
+	mi := &file_aetherix_v1_project_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -867,7 +973,7 @@ func (x *SetVariablesResponse) String() string {
 func (*SetVariablesResponse) ProtoMessage() {}
 
 func (x *SetVariablesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_project_proto_msgTypes[17]
+	mi := &file_aetherix_v1_project_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -880,7 +986,7 @@ func (x *SetVariablesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetVariablesResponse.ProtoReflect.Descriptor instead.
 func (*SetVariablesResponse) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{17}
+	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *SetVariablesResponse) GetVariables() []*Variable {
@@ -901,7 +1007,7 @@ type DeleteVariableRequest struct {
 
 func (x *DeleteVariableRequest) Reset() {
 	*x = DeleteVariableRequest{}
-	mi := &file_aetherix_v1_project_proto_msgTypes[18]
+	mi := &file_aetherix_v1_project_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -913,7 +1019,7 @@ func (x *DeleteVariableRequest) String() string {
 func (*DeleteVariableRequest) ProtoMessage() {}
 
 func (x *DeleteVariableRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_project_proto_msgTypes[18]
+	mi := &file_aetherix_v1_project_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -926,7 +1032,7 @@ func (x *DeleteVariableRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteVariableRequest.ProtoReflect.Descriptor instead.
 func (*DeleteVariableRequest) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{18}
+	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *DeleteVariableRequest) GetEnvironmentId() string {
@@ -958,7 +1064,7 @@ type DeleteVariableResponse struct {
 
 func (x *DeleteVariableResponse) Reset() {
 	*x = DeleteVariableResponse{}
-	mi := &file_aetherix_v1_project_proto_msgTypes[19]
+	mi := &file_aetherix_v1_project_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -970,7 +1076,7 @@ func (x *DeleteVariableResponse) String() string {
 func (*DeleteVariableResponse) ProtoMessage() {}
 
 func (x *DeleteVariableResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_project_proto_msgTypes[19]
+	mi := &file_aetherix_v1_project_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -983,7 +1089,7 @@ func (x *DeleteVariableResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteVariableResponse.ProtoReflect.Descriptor instead.
 func (*DeleteVariableResponse) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{19}
+	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{21}
 }
 
 var File_aetherix_v1_project_proto protoreflect.FileDescriptor
@@ -1005,7 +1111,14 @@ const file_aetherix_v1_project_proto_rawDesc = "" +
 	"\bservices\x18\x03 \x03(\v2\x14.aetherix.v1.ServiceR\bservices\"\x15\n" +
 	"\x13ListProjectsRequest\"H\n" +
 	"\x14ListProjectsResponse\x120\n" +
-	"\bprojects\x18\x01 \x03(\v2\x14.aetherix.v1.ProjectR\bprojects\"J\n" +
+	"\bprojects\x18\x01 \x03(\v2\x14.aetherix.v1.ProjectR\bprojects\"{\n" +
+	"\x14UpdateProjectRequest\x12\x18\n" +
+	"\aproject\x18\x01 \x01(\tR\aproject\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12%\n" +
+	"\vdescription\x18\x03 \x01(\tH\x00R\vdescription\x88\x01\x01B\x0e\n" +
+	"\f_description\"G\n" +
+	"\x15UpdateProjectResponse\x12.\n" +
+	"\aproject\x18\x01 \x01(\v2\x14.aetherix.v1.ProjectR\aproject\"J\n" +
 	"\x14DeleteProjectRequest\x12\x18\n" +
 	"\aproject\x18\x01 \x01(\tR\aproject\x12\x18\n" +
 	"\aconfirm\x18\x02 \x01(\bR\aconfirm\"\x17\n" +
@@ -1044,12 +1157,13 @@ const file_aetherix_v1_project_proto_rawDesc = "" +
 	"\n" +
 	"service_id\x18\x02 \x01(\tR\tserviceId\x12\x10\n" +
 	"\x03key\x18\x03 \x01(\tR\x03key\"\x18\n" +
-	"\x16DeleteVariableResponse2\x95\a\n" +
+	"\x16DeleteVariableResponse2\xed\a\n" +
 	"\x0eProjectService\x12V\n" +
 	"\rCreateProject\x12!.aetherix.v1.CreateProjectRequest\x1a\".aetherix.v1.CreateProjectResponse\x12M\n" +
 	"\n" +
 	"GetProject\x12\x1e.aetherix.v1.GetProjectRequest\x1a\x1f.aetherix.v1.GetProjectResponse\x12S\n" +
 	"\fListProjects\x12 .aetherix.v1.ListProjectsRequest\x1a!.aetherix.v1.ListProjectsResponse\x12V\n" +
+	"\rUpdateProject\x12!.aetherix.v1.UpdateProjectRequest\x1a\".aetherix.v1.UpdateProjectResponse\x12V\n" +
 	"\rDeleteProject\x12!.aetherix.v1.DeleteProjectRequest\x1a\".aetherix.v1.DeleteProjectResponse\x12b\n" +
 	"\x11CreateEnvironment\x12%.aetherix.v1.CreateEnvironmentRequest\x1a&.aetherix.v1.CreateEnvironmentResponse\x12_\n" +
 	"\x10ListEnvironments\x12$.aetherix.v1.ListEnvironmentsRequest\x1a%.aetherix.v1.ListEnvironmentsResponse\x12b\n" +
@@ -1071,7 +1185,7 @@ func file_aetherix_v1_project_proto_rawDescGZIP() []byte {
 	return file_aetherix_v1_project_proto_rawDescData
 }
 
-var file_aetherix_v1_project_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_aetherix_v1_project_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_aetherix_v1_project_proto_goTypes = []any{
 	(*CreateProjectRequest)(nil),      // 0: aetherix.v1.CreateProjectRequest
 	(*CreateProjectResponse)(nil),     // 1: aetherix.v1.CreateProjectResponse
@@ -1079,62 +1193,67 @@ var file_aetherix_v1_project_proto_goTypes = []any{
 	(*GetProjectResponse)(nil),        // 3: aetherix.v1.GetProjectResponse
 	(*ListProjectsRequest)(nil),       // 4: aetherix.v1.ListProjectsRequest
 	(*ListProjectsResponse)(nil),      // 5: aetherix.v1.ListProjectsResponse
-	(*DeleteProjectRequest)(nil),      // 6: aetherix.v1.DeleteProjectRequest
-	(*DeleteProjectResponse)(nil),     // 7: aetherix.v1.DeleteProjectResponse
-	(*CreateEnvironmentRequest)(nil),  // 8: aetherix.v1.CreateEnvironmentRequest
-	(*CreateEnvironmentResponse)(nil), // 9: aetherix.v1.CreateEnvironmentResponse
-	(*ListEnvironmentsRequest)(nil),   // 10: aetherix.v1.ListEnvironmentsRequest
-	(*ListEnvironmentsResponse)(nil),  // 11: aetherix.v1.ListEnvironmentsResponse
-	(*DeleteEnvironmentRequest)(nil),  // 12: aetherix.v1.DeleteEnvironmentRequest
-	(*DeleteEnvironmentResponse)(nil), // 13: aetherix.v1.DeleteEnvironmentResponse
-	(*ListVariablesRequest)(nil),      // 14: aetherix.v1.ListVariablesRequest
-	(*ListVariablesResponse)(nil),     // 15: aetherix.v1.ListVariablesResponse
-	(*SetVariablesRequest)(nil),       // 16: aetherix.v1.SetVariablesRequest
-	(*SetVariablesResponse)(nil),      // 17: aetherix.v1.SetVariablesResponse
-	(*DeleteVariableRequest)(nil),     // 18: aetherix.v1.DeleteVariableRequest
-	(*DeleteVariableResponse)(nil),    // 19: aetherix.v1.DeleteVariableResponse
-	(*Project)(nil),                   // 20: aetherix.v1.Project
-	(*Environment)(nil),               // 21: aetherix.v1.Environment
-	(*Service)(nil),                   // 22: aetherix.v1.Service
-	(*Variable)(nil),                  // 23: aetherix.v1.Variable
+	(*UpdateProjectRequest)(nil),      // 6: aetherix.v1.UpdateProjectRequest
+	(*UpdateProjectResponse)(nil),     // 7: aetherix.v1.UpdateProjectResponse
+	(*DeleteProjectRequest)(nil),      // 8: aetherix.v1.DeleteProjectRequest
+	(*DeleteProjectResponse)(nil),     // 9: aetherix.v1.DeleteProjectResponse
+	(*CreateEnvironmentRequest)(nil),  // 10: aetherix.v1.CreateEnvironmentRequest
+	(*CreateEnvironmentResponse)(nil), // 11: aetherix.v1.CreateEnvironmentResponse
+	(*ListEnvironmentsRequest)(nil),   // 12: aetherix.v1.ListEnvironmentsRequest
+	(*ListEnvironmentsResponse)(nil),  // 13: aetherix.v1.ListEnvironmentsResponse
+	(*DeleteEnvironmentRequest)(nil),  // 14: aetherix.v1.DeleteEnvironmentRequest
+	(*DeleteEnvironmentResponse)(nil), // 15: aetherix.v1.DeleteEnvironmentResponse
+	(*ListVariablesRequest)(nil),      // 16: aetherix.v1.ListVariablesRequest
+	(*ListVariablesResponse)(nil),     // 17: aetherix.v1.ListVariablesResponse
+	(*SetVariablesRequest)(nil),       // 18: aetherix.v1.SetVariablesRequest
+	(*SetVariablesResponse)(nil),      // 19: aetherix.v1.SetVariablesResponse
+	(*DeleteVariableRequest)(nil),     // 20: aetherix.v1.DeleteVariableRequest
+	(*DeleteVariableResponse)(nil),    // 21: aetherix.v1.DeleteVariableResponse
+	(*Project)(nil),                   // 22: aetherix.v1.Project
+	(*Environment)(nil),               // 23: aetherix.v1.Environment
+	(*Service)(nil),                   // 24: aetherix.v1.Service
+	(*Variable)(nil),                  // 25: aetherix.v1.Variable
 }
 var file_aetherix_v1_project_proto_depIdxs = []int32{
-	20, // 0: aetherix.v1.CreateProjectResponse.project:type_name -> aetherix.v1.Project
-	21, // 1: aetherix.v1.CreateProjectResponse.environment:type_name -> aetherix.v1.Environment
-	20, // 2: aetherix.v1.GetProjectResponse.project:type_name -> aetherix.v1.Project
-	21, // 3: aetherix.v1.GetProjectResponse.environments:type_name -> aetherix.v1.Environment
-	22, // 4: aetherix.v1.GetProjectResponse.services:type_name -> aetherix.v1.Service
-	20, // 5: aetherix.v1.ListProjectsResponse.projects:type_name -> aetherix.v1.Project
-	21, // 6: aetherix.v1.CreateEnvironmentResponse.environment:type_name -> aetherix.v1.Environment
-	21, // 7: aetherix.v1.ListEnvironmentsResponse.environments:type_name -> aetherix.v1.Environment
-	23, // 8: aetherix.v1.ListVariablesResponse.variables:type_name -> aetherix.v1.Variable
-	23, // 9: aetherix.v1.SetVariablesRequest.variables:type_name -> aetherix.v1.Variable
-	23, // 10: aetherix.v1.SetVariablesResponse.variables:type_name -> aetherix.v1.Variable
-	0,  // 11: aetherix.v1.ProjectService.CreateProject:input_type -> aetherix.v1.CreateProjectRequest
-	2,  // 12: aetherix.v1.ProjectService.GetProject:input_type -> aetherix.v1.GetProjectRequest
-	4,  // 13: aetherix.v1.ProjectService.ListProjects:input_type -> aetherix.v1.ListProjectsRequest
-	6,  // 14: aetherix.v1.ProjectService.DeleteProject:input_type -> aetherix.v1.DeleteProjectRequest
-	8,  // 15: aetherix.v1.ProjectService.CreateEnvironment:input_type -> aetherix.v1.CreateEnvironmentRequest
-	10, // 16: aetherix.v1.ProjectService.ListEnvironments:input_type -> aetherix.v1.ListEnvironmentsRequest
-	12, // 17: aetherix.v1.ProjectService.DeleteEnvironment:input_type -> aetherix.v1.DeleteEnvironmentRequest
-	14, // 18: aetherix.v1.ProjectService.ListVariables:input_type -> aetherix.v1.ListVariablesRequest
-	16, // 19: aetherix.v1.ProjectService.SetVariables:input_type -> aetherix.v1.SetVariablesRequest
-	18, // 20: aetherix.v1.ProjectService.DeleteVariable:input_type -> aetherix.v1.DeleteVariableRequest
-	1,  // 21: aetherix.v1.ProjectService.CreateProject:output_type -> aetherix.v1.CreateProjectResponse
-	3,  // 22: aetherix.v1.ProjectService.GetProject:output_type -> aetherix.v1.GetProjectResponse
-	5,  // 23: aetherix.v1.ProjectService.ListProjects:output_type -> aetherix.v1.ListProjectsResponse
-	7,  // 24: aetherix.v1.ProjectService.DeleteProject:output_type -> aetherix.v1.DeleteProjectResponse
-	9,  // 25: aetherix.v1.ProjectService.CreateEnvironment:output_type -> aetherix.v1.CreateEnvironmentResponse
-	11, // 26: aetherix.v1.ProjectService.ListEnvironments:output_type -> aetherix.v1.ListEnvironmentsResponse
-	13, // 27: aetherix.v1.ProjectService.DeleteEnvironment:output_type -> aetherix.v1.DeleteEnvironmentResponse
-	15, // 28: aetherix.v1.ProjectService.ListVariables:output_type -> aetherix.v1.ListVariablesResponse
-	17, // 29: aetherix.v1.ProjectService.SetVariables:output_type -> aetherix.v1.SetVariablesResponse
-	19, // 30: aetherix.v1.ProjectService.DeleteVariable:output_type -> aetherix.v1.DeleteVariableResponse
-	21, // [21:31] is the sub-list for method output_type
-	11, // [11:21] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	22, // 0: aetherix.v1.CreateProjectResponse.project:type_name -> aetherix.v1.Project
+	23, // 1: aetherix.v1.CreateProjectResponse.environment:type_name -> aetherix.v1.Environment
+	22, // 2: aetherix.v1.GetProjectResponse.project:type_name -> aetherix.v1.Project
+	23, // 3: aetherix.v1.GetProjectResponse.environments:type_name -> aetherix.v1.Environment
+	24, // 4: aetherix.v1.GetProjectResponse.services:type_name -> aetherix.v1.Service
+	22, // 5: aetherix.v1.ListProjectsResponse.projects:type_name -> aetherix.v1.Project
+	22, // 6: aetherix.v1.UpdateProjectResponse.project:type_name -> aetherix.v1.Project
+	23, // 7: aetherix.v1.CreateEnvironmentResponse.environment:type_name -> aetherix.v1.Environment
+	23, // 8: aetherix.v1.ListEnvironmentsResponse.environments:type_name -> aetherix.v1.Environment
+	25, // 9: aetherix.v1.ListVariablesResponse.variables:type_name -> aetherix.v1.Variable
+	25, // 10: aetherix.v1.SetVariablesRequest.variables:type_name -> aetherix.v1.Variable
+	25, // 11: aetherix.v1.SetVariablesResponse.variables:type_name -> aetherix.v1.Variable
+	0,  // 12: aetherix.v1.ProjectService.CreateProject:input_type -> aetherix.v1.CreateProjectRequest
+	2,  // 13: aetherix.v1.ProjectService.GetProject:input_type -> aetherix.v1.GetProjectRequest
+	4,  // 14: aetherix.v1.ProjectService.ListProjects:input_type -> aetherix.v1.ListProjectsRequest
+	6,  // 15: aetherix.v1.ProjectService.UpdateProject:input_type -> aetherix.v1.UpdateProjectRequest
+	8,  // 16: aetherix.v1.ProjectService.DeleteProject:input_type -> aetherix.v1.DeleteProjectRequest
+	10, // 17: aetherix.v1.ProjectService.CreateEnvironment:input_type -> aetherix.v1.CreateEnvironmentRequest
+	12, // 18: aetherix.v1.ProjectService.ListEnvironments:input_type -> aetherix.v1.ListEnvironmentsRequest
+	14, // 19: aetherix.v1.ProjectService.DeleteEnvironment:input_type -> aetherix.v1.DeleteEnvironmentRequest
+	16, // 20: aetherix.v1.ProjectService.ListVariables:input_type -> aetherix.v1.ListVariablesRequest
+	18, // 21: aetherix.v1.ProjectService.SetVariables:input_type -> aetherix.v1.SetVariablesRequest
+	20, // 22: aetherix.v1.ProjectService.DeleteVariable:input_type -> aetherix.v1.DeleteVariableRequest
+	1,  // 23: aetherix.v1.ProjectService.CreateProject:output_type -> aetherix.v1.CreateProjectResponse
+	3,  // 24: aetherix.v1.ProjectService.GetProject:output_type -> aetherix.v1.GetProjectResponse
+	5,  // 25: aetherix.v1.ProjectService.ListProjects:output_type -> aetherix.v1.ListProjectsResponse
+	7,  // 26: aetherix.v1.ProjectService.UpdateProject:output_type -> aetherix.v1.UpdateProjectResponse
+	9,  // 27: aetherix.v1.ProjectService.DeleteProject:output_type -> aetherix.v1.DeleteProjectResponse
+	11, // 28: aetherix.v1.ProjectService.CreateEnvironment:output_type -> aetherix.v1.CreateEnvironmentResponse
+	13, // 29: aetherix.v1.ProjectService.ListEnvironments:output_type -> aetherix.v1.ListEnvironmentsResponse
+	15, // 30: aetherix.v1.ProjectService.DeleteEnvironment:output_type -> aetherix.v1.DeleteEnvironmentResponse
+	17, // 31: aetherix.v1.ProjectService.ListVariables:output_type -> aetherix.v1.ListVariablesResponse
+	19, // 32: aetherix.v1.ProjectService.SetVariables:output_type -> aetherix.v1.SetVariablesResponse
+	21, // 33: aetherix.v1.ProjectService.DeleteVariable:output_type -> aetherix.v1.DeleteVariableResponse
+	23, // [23:34] is the sub-list for method output_type
+	12, // [12:23] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_aetherix_v1_project_proto_init() }
@@ -1143,13 +1262,14 @@ func file_aetherix_v1_project_proto_init() {
 		return
 	}
 	file_aetherix_v1_types_proto_init()
+	file_aetherix_v1_project_proto_msgTypes[6].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_aetherix_v1_project_proto_rawDesc), len(file_aetherix_v1_project_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   20,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

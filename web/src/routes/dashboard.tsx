@@ -169,7 +169,7 @@ export function DashboardPage() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="truncate font-semibold tracking-tight">{p.name}</div>
-                          <div className="truncate text-xs text-muted-foreground">{p.description || 'No description'}</div>
+                          {p.description ? <div className="truncate text-xs text-muted-foreground">{p.description}</div> : null}
                         </div>
                         <div className="text-right text-xs">
                           <div className="font-medium tabular-nums">{serviceByProject.get(p.id) ?? 0} svc</div>

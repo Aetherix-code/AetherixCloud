@@ -135,7 +135,7 @@ func TestToolCatalogAnnotationsAndScopeFiltering(t *testing.T) {
 		"get_metrics", "list_machines", "get_machine", "get_cluster_status", "list_domains", "list_variables",
 		"get_build_concurrency", "list_s3_targets", "list_backups", "list_api_tokens",
 		"create_service", "deploy_service", "redeploy", "rollback", "scale_service", "set_variables", "add_domain", "restart_service",
-		"stop_service", "start_service", "update_service", "remove_domain", "cancel_deployment", "create_project", "deploy_compose",
+		"stop_service", "start_service", "update_service", "remove_domain", "cancel_deployment", "create_project", "update_project", "deploy_compose",
 		"create_join_command", "drain_machine", "cordon_machine", "remove_machine", "update_machine", "delete_service", "delete_project",
 		"update_cluster", "create_user", "list_users", "set_build_concurrency", "create_s3_target"} {
 		require.Contains(t, by, n, "tool %s", n)

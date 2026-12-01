@@ -54,6 +54,21 @@ test.describe('dashboard (VITE_MOCK=1)', () => {
     await expect(panel).toHaveCount(0)
   })
 
+  test('edit project renames and updates description', async ({ page }) => {
+    await reachProjects(page)
+    await page.getByRole('link', { name: /shop/i }).click()
+    await expect(page.getByRole('heading', { name: 'shop' })).toBeVisible()
+    await page.getByRole('button', { name: 'Edit project' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Edit project' })
+    await expect(dialog).toBeVisible()
+    await dialog.locator('input').nth(0).fill('storefront')
+    await dialog.locator('input').nth(1).fill('Renamed shop')
+    await dialog.getByRole('button', { name: 'Save' }).click()
+    await expect(dialog).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'storefront' })).toBeVisible()
+    await expect(page.getByText('Renamed shop')).toBeVisible()
+  })
+
   test('new service wizard opens on the source step', async ({ page }) => {
     await reachProjects(page)
     await page.getByRole('link', { name: /shop/i }).click()

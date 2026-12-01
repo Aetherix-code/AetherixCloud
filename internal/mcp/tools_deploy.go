@@ -386,18 +386,43 @@ func (s *Server) registerDeployTools() {
 		})
 
 	type createProjectIn struct {
-		Name string `json:"name" jsonschema:"project name"`
+		Name        string `json:"name" jsonschema:"project name"`
+		Description string `json:"description,omitempty" jsonschema:"optional project description"`
 	}
 	register(s, "create_project", "Create a project (with a default environment).", auth.LevelDeploy, write("Create project", false),
 		func(ctx context.Context, c *call, in createProjectIn) (any, error) {
 			if in.Name == "" {
 				return nil, errors.New("name is required")
 			}
-			r, err := c.api.Project.CreateProject(ctx, connect.NewRequest(&v1.CreateProjectRequest{Name: in.Name}))
+			r, err := c.api.Project.CreateProject(ctx, connect.NewRequest(&v1.CreateProjectRequest{Name: in.Name, Description: in.Description}))
 			if err != nil {
 				return nil, err
 			}
 			return map[string]any{"project": toAny(r.Msg.Project), "environment": toAny(r.Msg.Environment)}, nil
+		})
+
+	type updateProjectIn struct {
+		Project     string  `json:"project" jsonschema:"project name or ID"`
+		Name        string  `json:"name,omitempty" jsonschema:"new project name"`
+		Description *string `json:"description,omitempty" jsonschema:"new description; empty string clears"`
+	}
+	register(s, "update_project", "Rename a project and/or update its description.", auth.LevelDeploy, write("Update project", true),
+		func(ctx context.Context, c *call, in updateProjectIn) (any, error) {
+			if in.Project == "" {
+				return nil, errors.New("project is required")
+			}
+			if in.Name == "" && in.Description == nil {
+				return nil, errors.New("name or description is required")
+			}
+			req := &v1.UpdateProjectRequest{Project: in.Project, Name: in.Name}
+			if in.Description != nil {
+				req.Description = in.Description
+			}
+			r, err := c.api.Project.UpdateProject(ctx, connect.NewRequest(req))
+			if err != nil {
+				return nil, err
+			}
+			return map[string]any{"project": toAny(r.Msg.Project)}, nil
 		})
 
 	type simulatePushIn struct {

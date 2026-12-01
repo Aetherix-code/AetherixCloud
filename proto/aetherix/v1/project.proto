@@ -9,6 +9,7 @@ service ProjectService {
   rpc CreateProject(CreateProjectRequest) returns (CreateProjectResponse);
   rpc GetProject(GetProjectRequest) returns (GetProjectResponse);
   rpc ListProjects(ListProjectsRequest) returns (ListProjectsResponse);
+  rpc UpdateProject(UpdateProjectRequest) returns (UpdateProjectResponse);
   rpc DeleteProject(DeleteProjectRequest) returns (DeleteProjectResponse);
 
   rpc CreateEnvironment(CreateEnvironmentRequest) returns (CreateEnvironmentResponse);
@@ -45,6 +46,17 @@ message GetProjectResponse {
 message ListProjectsRequest {}
 message ListProjectsResponse {
   repeated Project projects = 1;
+}
+
+message UpdateProjectRequest {
+  string project = 1;  // ID or name
+  // Empty name is left unchanged.
+  string name = 2;
+  // When set, replaces the project description (including empty to clear).
+  optional string description = 3;
+}
+message UpdateProjectResponse {
+  Project project = 1;
 }
 
 message DeleteProjectRequest {
