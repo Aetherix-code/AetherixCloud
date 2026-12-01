@@ -149,6 +149,11 @@ func TestToolCatalogAnnotationsAndScopeFiltering(t *testing.T) {
 	require.True(t, *by["remove_machine"].Annotations.DestructiveHint)
 	require.False(t, *by["deploy_service"].Annotations.DestructiveHint)
 
+	// update_service.spec must be a JSON object (json.RawMessage wrongly schemas as byte[]).
+	specSchema := by["update_service"].InputSchema.(map[string]any)["properties"].(map[string]any)["spec"].(map[string]any)
+	require.Equal(t, "object", specSchema["type"], "spec=%v", specSchema)
+	require.Equal(t, true, specSchema["additionalProperties"])
+
 	names := func(tok string) map[string]bool {
 		cs := e.connect(t, tok)
 		ts, err := cs.ListTools(context.Background(), nil)
@@ -387,6 +392,15 @@ func TestDeployLifecycleToolsAndDomain(t *testing.T) {
 
 	_, res = call(t, admin, "redeploy", map[string]any{"service": "web", "project": "shop"})
 	require.False(t, res.IsError, text(res))
+
+	out, res = call(t, admin, "update_service", map[string]any{
+		"service": "web", "project": "shop",
+		"spec":        map[string]any{"replicas": 2},
+		"update_mask": []string{"replicas"},
+	})
+	require.False(t, res.IsError, text(res))
+	require.EqualValues(t, 2, out["service"].(map[string]any)["spec"].(map[string]any)["replicas"])
+
 	// second deploy creates history so rollback has a target
 	_, res = call(t, admin, "deploy_service", map[string]any{"service": "web", "project": "shop"})
 	require.False(t, res.IsError, text(res))

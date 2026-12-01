@@ -317,9 +317,11 @@ func (s *Server) registerDeployTools() {
 
 	type updateServiceIn struct {
 		ref
-		Spec       json.RawMessage `json:"spec" jsonschema:"ServiceSpec fields to apply (snake_case JSON, same shape as get_service.spec)"`
-		UpdateMask []string        `json:"update_mask,omitempty" jsonschema:"top-level ServiceSpec field names to replace; empty replaces the whole spec"`
-		Redeploy   bool            `json:"redeploy,omitempty" jsonschema:"deploy after updating so changes take effect"`
+		// Spec must be map[string]any (not json.RawMessage): RawMessage is []byte and
+		// jsonschema-go advertises it as an array of integers, which MCP clients reject.
+		Spec       map[string]any `json:"spec" jsonschema:"ServiceSpec fields to apply (snake_case JSON object, same shape as get_service.spec)"`
+		UpdateMask []string       `json:"update_mask,omitempty" jsonschema:"top-level ServiceSpec field names to replace; empty replaces the whole spec"`
+		Redeploy   bool           `json:"redeploy,omitempty" jsonschema:"deploy after updating so changes take effect"`
 	}
 	register(s, "update_service", "Update a service's spec (ports, volumes, resources, health checks, env, placement, …). Env secrets stay redacted on read.",
 		auth.LevelDeploy, write("Update service", true),
@@ -331,8 +333,12 @@ func (s *Server) registerDeployTools() {
 			if len(in.Spec) == 0 {
 				return nil, errors.New("spec is required")
 			}
+			raw, err := json.Marshal(in.Spec)
+			if err != nil {
+				return nil, err
+			}
 			spec := &v1.ServiceSpec{}
-			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(in.Spec, spec); err != nil {
+			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(raw, spec); err != nil {
 				return nil, err
 			}
 			r, err := c.api.Service.UpdateService(ctx, connect.NewRequest(&v1.UpdateServiceRequest{
