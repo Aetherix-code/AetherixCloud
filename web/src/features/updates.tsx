@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowUpCircle, CheckCircle2, ChevronDown, ExternalLink, RefreshCw } from 'lucide-react'
+import { ArrowUpCircle, CheckCircle2, ChevronDown, ExternalLink, Loader2, RefreshCw } from 'lucide-react'
 import { Page, PageHeader } from '@/components/layout'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -31,21 +31,38 @@ type MachineRow = {
 type RowState = {
   tone: Tone
   label: string
-  pulse?: boolean
+  /** Short phase under the badge while updating, e.g. Downloading. */
+  detail?: string
+  spinner?: boolean
   selectable: boolean
+}
+
+function phaseLabel(phase: string) {
+  switch (phase) {
+    case 'downloading': return 'Downloading'
+    case 'restarting': return 'Restarting'
+    case 'pending_restart': return 'Needs restart'
+    case 'failed': return 'Failed'
+    default: return phase ? phase.replace(/_/g, ' ') : ''
+  }
 }
 
 function rowState(m: MachineRow, target: string): RowState {
   const phase = (m.upgradeStatus || '').toLowerCase()
   const current = !!target && normVer(m.agentVersion) === target
-  if (phase === 'failed') return { tone: 'danger', label: 'failed', selectable: true }
-  if (phase === 'downloading' || phase === 'restarting') {
-    return { tone: 'info', label: phase, pulse: true, selectable: false }
+  if (phase === 'failed') return { tone: 'danger', label: 'Failed', selectable: true }
+  if (phase === 'downloading' || phase === 'restarting' || phase === 'pending_restart') {
+    return {
+      tone: phase === 'pending_restart' ? 'warning' : 'info',
+      label: 'Updating',
+      detail: phaseLabel(phase),
+      spinner: true,
+      selectable: false,
+    }
   }
-  if (phase === 'pending_restart') return { tone: 'warning', label: 'needs restart', pulse: true, selectable: false }
-  if (current) return { tone: 'success', label: 'current', selectable: false }
-  if (target) return { tone: 'warning', label: 'behind', selectable: true }
-  return { tone: 'neutral', label: 'idle', selectable: true }
+  if (current) return { tone: 'success', label: 'Current', selectable: false }
+  if (target) return { tone: 'warning', label: 'Update available', selectable: true }
+  return { tone: 'neutral', label: 'Idle', selectable: true }
 }
 
 function phaseHint(phase: string, message?: string) {
@@ -254,7 +271,7 @@ export function UpdatesSettings() {
                       : selected.length
                         ? `Upgrade ${selectedBehind.length} selected`
                         : behind.length
-                          ? `Upgrade ${behind.length} behind`
+                          ? `Upgrade ${behind.length} machine${behind.length === 1 ? '' : 's'}`
                           : 'Upgrade'}
                   </Button>
                 )}
@@ -335,7 +352,7 @@ export function UpdatesSettings() {
                 {selected.length
                   ? `${selectedBehind.length} selected for upgrade`
                   : behind.length
-                    ? `${behind.length} behind ${target || 'target'} — leave selection empty to upgrade all of them`
+                    ? `${behind.length} with an update available — leave selection empty to upgrade all of them`
                     : target
                       ? `Every machine is on ${target}`
                       : 'Versions from heartbeat'}
@@ -343,7 +360,7 @@ export function UpdatesSettings() {
             </div>
             {behind.length > 0 && (
               <div className="flex gap-1">
-                <Button type="button" size="sm" variant="ghost" onClick={selectAllBehind}>Select behind</Button>
+                <Button type="button" size="sm" variant="ghost" onClick={selectAllBehind}>Select available</Button>
                 {selected.length > 0 && (
                   <Button type="button" size="sm" variant="ghost" onClick={clearSelection}>Clear</Button>
                 )}
@@ -360,7 +377,8 @@ export function UpdatesSettings() {
                         const state = rowState(m, target)
                         const ver = m.agentVersion && m.agentVersion !== '—' ? normVer(m.agentVersion) : '—'
                         const checked = selected.includes(m.machineId)
-                        const hint = phaseHint((m.upgradeStatus || '').toLowerCase(), m.upgradeMessage)
+                        const phase = (m.upgradeStatus || '').toLowerCase()
+                        const hint = phaseHint(phase, m.upgradeMessage)
                         return (
                           <li key={m.machineId}>
                             <label
@@ -385,13 +403,24 @@ export function UpdatesSettings() {
                                   {target && ver !== target && ver !== '—' && (
                                     <span className="font-mono text-muted-foreground/80">→ {target}</span>
                                   )}
-                                  {hint ? <span className="truncate">· {hint}</span> : null}
+                                  {hint && !state.spinner ? <span className="truncate">· {hint}</span> : null}
                                 </div>
                               </div>
-                              <Badge tone={state.tone}>
-                                {state.label === 'current' ? <CheckCircle2 className="size-3" /> : <Dot tone={state.tone} pulse={state.pulse} />}
-                                {state.label}
-                              </Badge>
+                              <div className="shrink-0 text-right">
+                                <Badge tone={state.tone}>
+                                  {state.label === 'Current' ? (
+                                    <CheckCircle2 className="size-3" />
+                                  ) : state.spinner ? (
+                                    <Loader2 className="size-3 animate-spin" aria-hidden />
+                                  ) : (
+                                    <Dot tone={state.tone} />
+                                  )}
+                                  {state.label}
+                                </Badge>
+                                {state.detail ? (
+                                  <div className="mt-0.5 text-[11px] text-muted-foreground">{state.detail}</div>
+                                ) : null}
+                              </div>
                             </label>
                           </li>
                         )
