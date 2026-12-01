@@ -13,7 +13,7 @@ import (
 
 const defaultRepo = "Aetherix-code/AetherixCloud"
 
-// latestCacheTTL bounds GitHub Releases traffic when the UI polls CheckUpdates.
+// latestCacheTTL bounds GitHub Releases traffic for non-forced lookups.
 const latestCacheTTL = 10 * time.Minute
 
 // Release is a resolved GitHub release.
@@ -36,18 +36,21 @@ var (
 
 // CheckLatest resolves the newest non-draft release for repo.
 // channel is currently informational (both map to GitHub "latest").
-// Results are cached briefly so dashboard polling does not hammer GitHub.
-func CheckLatest(ctx context.Context, repo, channel string, hc *http.Client) (Release, error) {
+// When force is true the in-process cache is skipped (used by CheckUpdates so
+// "Check for updates" cannot stick on a tag published minutes earlier).
+func CheckLatest(ctx context.Context, repo, channel string, hc *http.Client, force bool) (Release, error) {
 	if repo == "" {
 		repo = defaultRepo
 	}
-	latestMu.Lock()
-	if time.Since(latestCache.at) < latestCacheTTL && latestCache.repo == repo && latestCache.channel == channel && latestCache.rel.Tag != "" {
-		rel := latestCache.rel
+	if !force {
+		latestMu.Lock()
+		if time.Since(latestCache.at) < latestCacheTTL && latestCache.repo == repo && latestCache.channel == channel && latestCache.rel.Tag != "" {
+			rel := latestCache.rel
+			latestMu.Unlock()
+			return rel, nil
+		}
 		latestMu.Unlock()
-		return rel, nil
 	}
-	latestMu.Unlock()
 
 	if hc == nil {
 		hc = &http.Client{Timeout: 20 * time.Second}

@@ -238,7 +238,9 @@ func (s *clusterSvc) CheckUpdates(ctx context.Context, req *connect.Request[v1.C
 	if repo == "" {
 		repo = os.Getenv("AETHERIX_REPO")
 	}
-	rel, err := upgrade.CheckLatest(ctx, repo, channel, nil)
+	// Always force-refresh: a 10m cache made "Check for updates" miss tags
+	// published right after a prior poll (e.g. still on v0.3.7 after v0.3.8).
+	rel, err := upgrade.CheckLatest(ctx, repo, channel, nil, true)
 	if err != nil {
 		return nil, connect.NewError(connect.CodeUnavailable, err)
 	}

@@ -28,6 +28,59 @@ func TestNormalizeEqual(t *testing.T) {
 	require.Equal(t, "aetherixcloud_0.4.0_linux_amd64.tar.gz", ArchiveName("v0.4.0", "amd64"))
 }
 
+func TestCheckLatestForceBypassesCache(t *testing.T) {
+	latestMu.Lock()
+	latestCache = struct {
+		at      time.Time
+		repo    string
+		channel string
+		rel     Release
+	}{}
+	latestMu.Unlock()
+
+	var hits int
+	tag := "v0.3.7"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		hits++
+		_, _ = fmt.Fprintf(w, `{"tag_name":%q,"html_url":"https://example/tag","body":"","published_at":"2026-01-01T00:00:00Z"}`, tag)
+	}))
+	defer srv.Close()
+
+	hc := &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		// Redirect GitHub Releases URL to the test server without parsing URLs.
+		req, err := http.NewRequestWithContext(r.Context(), r.Method, srv.URL, nil)
+		if err != nil {
+			return nil, err
+		}
+		for k, vs := range r.Header {
+			for _, v := range vs {
+				req.Header.Add(k, v)
+			}
+		}
+		return srv.Client().Do(req)
+	})}
+
+	rel, err := CheckLatest(context.Background(), "Aetherix-code/AetherixCloud", "latest", hc, false)
+	require.NoError(t, err)
+	require.Equal(t, "v0.3.7", rel.Tag)
+	require.Equal(t, 1, hits)
+
+	rel, err = CheckLatest(context.Background(), "Aetherix-code/AetherixCloud", "latest", hc, false)
+	require.NoError(t, err)
+	require.Equal(t, "v0.3.7", rel.Tag)
+	require.Equal(t, 1, hits, "cached lookup should not hit network")
+
+	tag = "v0.3.8"
+	rel, err = CheckLatest(context.Background(), "Aetherix-code/AetherixCloud", "latest", hc, true)
+	require.NoError(t, err)
+	require.Equal(t, "v0.3.8", rel.Tag)
+	require.Equal(t, 2, hits, "force should bypass cache")
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
 func TestConfigTargets(t *testing.T) {
 	ctx := context.Background()
 	st := store.NewMemory()

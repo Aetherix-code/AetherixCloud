@@ -693,7 +693,9 @@ export function UpdatesSettings() {
     setVersion(r.latestVersion)
     return r
   }, {
-    success: (r) => (r.updateAvailable ? `Update available: ${r.latestVersion}` : `On latest (${r.latestVersion})`),
+    success: (r) => (r.updateAvailable
+      ? `Update available: ${r.latestVersion} (running ${r.currentVersion || '—'})`
+      : `On latest (${r.latestVersion}; running ${r.currentVersion || '—'})`),
   })
   const start = useAction(
     () => api.cluster.startUpgrade({
