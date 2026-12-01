@@ -34,7 +34,7 @@ import (
 func hookGitHub(d *daemon.Daemon) {
 	routes := &build.Lazy{}
 	paths := append(github.Paths(), build.UploadPath, build.PlanPath, build.ListPath, build.ImagePath, build.ImagesConfigPath,
-		build.ConcurrencyConfigPath, aetherixv1connect.LogServiceStreamBuildLogsProcedure)
+		build.ImagesPrunePath, build.ConcurrencyConfigPath, aetherixv1connect.LogServiceStreamBuildLogsProcedure)
 	for _, p := range paths {
 		d.Hooks.Handlers[p] = routes
 	}
