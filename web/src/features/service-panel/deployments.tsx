@@ -25,6 +25,35 @@ export function sortDeploymentsNewestFirst(deps: Deployment[]): Deployment[] {
   })
 }
 
+function buildTime(b: ServiceBuild): number {
+  if (!b.created_at) return 0
+  const t = Date.parse(b.created_at)
+  return Number.isFinite(t) ? t : 0
+}
+
+/**
+ * Builds pinned above the deployment timeline: in-flight always, plus failures
+ * that are still "current" (newer than the newest deployment). Old failed builds
+ * must not sit above a successful deploy from hours/days later.
+ */
+export function pinnedServiceBuilds(builds: ServiceBuild[], deployments: Deployment[], limit = 5): ServiceBuild[] {
+  const newestDeployMs = deployments.reduce((max, d) => Math.max(max, tsDate(d.createdAt)?.getTime() ?? 0), 0)
+  return [...builds]
+    .filter((b) => {
+      if (b.status === 'queued' || b.status === 'running') return true
+      if (b.status !== 'failed') return false
+      // No deploy yet → keep failures visible. After a newer deploy, drop them.
+      return buildTime(b) > newestDeployMs
+    })
+    .sort((a, b) => {
+      const tb = buildTime(b)
+      const ta = buildTime(a)
+      if (tb !== ta) return tb - ta
+      return a.id < b.id ? 1 : a.id > b.id ? -1 : 0
+    })
+    .slice(0, limit)
+}
+
 export function duration(d: Deployment): string {
   const a = tsDate(d.createdAt)
   if (!a) return ''
@@ -48,7 +77,7 @@ export function DeploymentsTab({ service }: { service: Service }) {
   })
   const hasGithub = !!service.spec?.source?.github
   const hasImage = !!service.spec?.image
-  const activeBuilds = (buildsQ.data ?? []).filter((b) => b.status === 'queued' || b.status === 'running' || b.status === 'failed').slice(0, 5)
+  const activeBuilds = pinnedServiceBuilds(buildsQ.data ?? [], q.data ?? [])
   const redeploy = useAction(
     () => (hasGithub && !hasImage
       ? api.deploy.deploy({ serviceId: service.id })
