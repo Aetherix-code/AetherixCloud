@@ -326,7 +326,7 @@ func (s *Server) registerReadTools() {
 			return map[string]any{"repositories": listAny(r.Msg.Repositories)}, nil
 		})
 
-	register(s, "check_updates", "Check whether a newer AetherixCloud release is available.", auth.LevelAdmin, ro("Check updates"),
+	register(s, "check_updates", "Check whether a newer AetherixCloud release is available.", auth.LevelRead, ro("Check updates"),
 		func(ctx context.Context, c *call, _ empty) (any, error) {
 			r, err := c.api.Cluster.CheckUpdates(ctx, connect.NewRequest(&v1.CheckUpdatesRequest{}))
 			if err != nil {

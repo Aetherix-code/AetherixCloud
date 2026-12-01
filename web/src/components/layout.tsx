@@ -27,7 +27,7 @@ import { CommandPalette, openPaletteEvent } from '@/components/command-palette'
 import { useAuth } from '@/lib/auth'
 import { useLiveEvents } from '@/lib/live'
 import { isMock } from '@/lib/api'
-import { useMachines, useStatus } from '@/lib/queries'
+import { useCheckUpdates, useMachines, useStatus } from '@/lib/queries'
 import { useSidebarCollapsed } from '@/lib/sidebar'
 import { useTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
@@ -100,18 +100,36 @@ function BurgerButton({ collapsed, onClick }: { collapsed: boolean; onClick: () 
   )
 }
 
-function SidebarNavLink({ item, collapsed }: { item: NavLink; collapsed: boolean }) {
+function UpdateDot({ label = 'Update available' }: { label?: string }) {
+  return (
+    <span
+      className="size-1.5 shrink-0 rounded-full bg-warning"
+      title={label}
+      aria-label={label}
+    />
+  )
+}
+
+function SidebarNavLink({ item, collapsed, notice }: { item: NavLink; collapsed: boolean; notice?: boolean }) {
   const Icon = item.icon
   return (
     <Link
       to={item.to}
       className={navItemClass(collapsed)}
       activeOptions={item.exact ? { exact: true } : undefined}
-      title={collapsed ? item.label : undefined}
-      aria-label={item.label}
+      title={collapsed ? (notice ? `${item.label} (update available)` : item.label) : undefined}
+      aria-label={notice ? `${item.label}, update available` : item.label}
     >
-      <Icon className="size-4 shrink-0 opacity-80" />
-      {!collapsed && <span className="truncate">{item.label}</span>}
+      <span className="relative shrink-0">
+        <Icon className="size-4 opacity-80" />
+        {notice && collapsed && (
+          <span className="absolute -right-0.5 -top-0.5">
+            <UpdateDot />
+          </span>
+        )}
+      </span>
+      {!collapsed && <span className="min-w-0 flex-1 truncate">{item.label}</span>}
+      {notice && !collapsed && <UpdateDot />}
     </Link>
   )
 }
@@ -123,6 +141,7 @@ function Sidebar({
   live,
   collapsed,
   onToggle,
+  updateAvailable,
 }: {
   clusterName: string
   servedBy?: string
@@ -130,6 +149,7 @@ function Sidebar({
   live: boolean
   collapsed: boolean
   onToggle: () => void
+  updateAvailable?: boolean
 }) {
   return (
     <aside
@@ -170,7 +190,12 @@ function Sidebar({
           </div>
         )}
         {SETTINGS_NAV.map((item) => (
-          <SidebarNavLink key={item.to} item={item} collapsed={collapsed} />
+          <SidebarNavLink
+            key={item.to}
+            item={item}
+            collapsed={collapsed}
+            notice={updateAvailable && item.to === '/settings/updates'}
+          />
         ))}
       </nav>
 
@@ -191,7 +216,7 @@ function Sidebar({
   )
 }
 
-function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+function MoreSheet({ open, onClose, updateAvailable }: { open: boolean; onClose: () => void; updateAvailable?: boolean }) {
   if (!open) return null
   return (
     <div className="fixed inset-0 z-40 md:hidden" role="presentation">
@@ -212,10 +237,18 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
         <nav className="space-y-0.5" aria-label="Settings">
           {SETTINGS_NAV.map((item) => {
             const Icon = item.icon
+            const notice = updateAvailable && item.to === '/settings/updates'
             return (
-              <Link key={item.to} to={item.to} onClick={onClose} className={navItemClass(false)}>
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={onClose}
+                className={navItemClass(false)}
+                aria-label={notice ? `${item.label}, update available` : item.label}
+              >
                 <Icon className="size-4 shrink-0 opacity-80" />
                 <span>{item.short ?? item.label}</span>
+                {notice && <UpdateDot />}
               </Link>
             )
           })}
@@ -225,7 +258,7 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   )
 }
 
-function MobileBottomTabs({ onMore }: { onMore: () => void }) {
+function MobileBottomTabs({ onMore, updateAvailable }: { onMore: () => void; updateAvailable?: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const settingsOpen = pathname.startsWith('/settings')
 
@@ -258,8 +291,16 @@ function MobileBottomTabs({ onMore }: { onMore: () => void }) {
           'flex flex-1 flex-col items-center gap-0.5 px-1 py-2 text-[10px] transition-colors',
           settingsOpen ? 'font-semibold text-primary' : 'text-muted-foreground',
         )}
+        aria-label={updateAvailable ? 'More settings, update available' : 'More settings'}
       >
-        <Menu className="size-4" />
+        <span className="relative">
+          <Menu className="size-4" />
+          {updateAvailable && (
+            <span className="absolute -right-1 -top-0.5">
+              <UpdateDot />
+            </span>
+          )}
+        </span>
         <span>More</span>
       </button>
     </nav>
@@ -271,6 +312,8 @@ export function AppLayout() {
   const { live } = useLiveEvents(authStatus === 'authed')
   const status = useStatus()
   const machines = useMachines()
+  const checkUpdates = useCheckUpdates('latest', authStatus === 'authed')
+  const updateAvailable = !!checkUpdates.data?.updateAvailable
   const [theme, toggleTheme] = useTheme()
   const [collapsed, toggleCollapsed] = useSidebarCollapsed()
   const [moreOpen, setMoreOpen] = useState(false)
@@ -305,6 +348,7 @@ export function AppLayout() {
         live={live}
         collapsed={collapsed}
         onToggle={toggleCollapsed}
+        updateAvailable={updateAvailable}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="ax-topbar flex shrink-0 items-center gap-3 border-b border-border/70 px-4 py-3 md:px-5">
@@ -369,8 +413,8 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
-      <MobileBottomTabs onMore={() => setMoreOpen(true)} />
-      <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} />
+      <MobileBottomTabs onMore={() => setMoreOpen(true)} updateAvailable={updateAvailable} />
+      <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} updateAvailable={updateAvailable} />
       <CommandPalette />
     </div>
   )

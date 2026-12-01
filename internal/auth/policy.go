@@ -51,9 +51,10 @@ var explicit = map[string]Level{
 	"ClusterService/UpdateCluster":     LevelAdmin,
 	"ClusterService/Backup":            LevelAdmin, // dumps every table, including secrets
 	"ClusterService/Restore":           LevelAdmin, // replaces cluster state
-	"ClusterService/StartUpgrade":      LevelAdmin,
-	"ClusterService/CancelUpgrade":     LevelAdmin,
-	"ClusterService/CheckUpdates":      LevelAdmin,
+	"ClusterService/StartUpgrade":  LevelAdmin,
+	"ClusterService/CancelUpgrade": LevelAdmin,
+	// Read-only GitHub latest lookup (used by the sidebar update indicator).
+	"ClusterService/CheckUpdates": LevelRead,
 	"MachineService/CreateJoinToken":   LevelAdmin,
 	"MachineService/UpdateMachine":     LevelAdmin,
 	"MachineService/CordonMachine":     LevelAdmin,

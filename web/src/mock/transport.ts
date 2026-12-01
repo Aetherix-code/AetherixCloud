@@ -48,21 +48,18 @@ type UpgradeState = {
 let upgradeState: UpgradeState = { channel: 'latest', desiredVersion: '', downloadBase: '', machineIds: [] }
 
 function mockUpgradeStatus(db: MockDB, state: UpgradeState) {
-  const want = new Set(state.machineIds)
-  const machines = db.machines
-    .filter((m) => !want.size || want.has(m.id))
-    .map((m) => {
-      const onTarget = !!state.desiredVersion && m.agentVersion === state.desiredVersion
-      return {
-        machineId: m.id,
-        machineName: m.name,
-        agentVersion: m.agentVersion,
-        arch: m.arch,
-        upgradeStatus: m.upgradeStatus,
-        upgradeMessage: m.upgradeMessage,
-        onTarget,
-      }
-    })
+  const machines = db.machines.map((m) => {
+    const onTarget = !!state.desiredVersion && m.agentVersion === state.desiredVersion
+    return {
+      machineId: m.id,
+      machineName: m.name,
+      agentVersion: m.agentVersion,
+      arch: m.arch,
+      upgradeStatus: m.upgradeStatus,
+      upgradeMessage: m.upgradeMessage,
+      onTarget,
+    }
+  })
   return {
     channel: state.channel,
     desiredVersion: state.desiredVersion,

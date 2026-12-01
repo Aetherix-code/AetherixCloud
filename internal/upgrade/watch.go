@@ -209,19 +209,14 @@ func (w *Watcher) setStatus(ctx context.Context, status, msg string) error {
 }
 
 // StatusPayload builds GetUpgrade machine rows from store state.
+// Every machine is listed; MachineIDs only affects who applies the upgrade
+// (see Config.Targets), not who appears in the UI.
 func StatusPayload(ctx context.Context, st store.Store, cfg Config) (machines []*v1.MachineUpgrade, onTarget, total int32, err error) {
 	ms, err := store.ListMachines(ctx, st)
 	if err != nil {
 		return nil, 0, 0, err
 	}
-	want := map[string]bool{}
-	for _, id := range cfg.MachineIDs {
-		want[id] = true
-	}
 	for _, m := range ms {
-		if len(want) > 0 && !want[m.Id] {
-			continue
-		}
 		total++
 		ok := cfg.DesiredVersion != "" && Equal(m.AgentVersion, cfg.DesiredVersion)
 		if ok {

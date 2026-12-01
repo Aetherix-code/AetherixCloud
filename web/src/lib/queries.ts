@@ -19,10 +19,24 @@ export const keys = {
   grants: ['grants'] as const,
   ghApp: ['github', 'app'] as const,
   installations: ['github', 'installations'] as const,
+  checkUpdates: (channel = 'latest') => ['check-updates', channel] as const,
+  upgrade: ['upgrade'] as const,
 }
 
 export const useStatus = () => useQuery({ queryKey: keys.status, queryFn: () => api.cluster.getStatus({}), refetchInterval: 15000 })
 export const useMachines = () => useQuery({ queryKey: keys.machines, queryFn: async () => (await api.machines.listMachines({})).machines, refetchInterval: 10000 })
+/** Periodic GitHub latest check for the Updates page and sidebar indicator. */
+export const useCheckUpdates = (channel = 'latest', enabled = true) =>
+  useQuery({
+    queryKey: keys.checkUpdates(channel),
+    queryFn: () => api.cluster.checkUpdates({ channel }),
+    enabled,
+    refetchInterval: 30 * 60 * 1000,
+    staleTime: 10 * 60 * 1000,
+    retry: false,
+  })
+export const useUpgrade = () =>
+  useQuery({ queryKey: keys.upgrade, queryFn: () => api.cluster.getUpgrade({}), refetchInterval: 5000 })
 export const useProjects = () => useQuery({ queryKey: keys.projects, queryFn: async () => (await api.projects.listProjects({})).projects })
 export const useProject = (id: string) => useQuery({ queryKey: keys.project(id), queryFn: () => api.projects.getProject({ project: id }) })
 export const useServices = (projectId?: string) =>

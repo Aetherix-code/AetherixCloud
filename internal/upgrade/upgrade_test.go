@@ -40,6 +40,26 @@ func TestConfigTargets(t *testing.T) {
 	require.True(t, cfg.Targets("m1"))
 }
 
+func TestStatusPayloadListsAllMachines(t *testing.T) {
+	ctx := context.Background()
+	st := store.NewMemory()
+	require.NoError(t, store.PutMachine(ctx, st, &v1.Machine{Id: "m1", Name: "a", AgentVersion: "v0.3.5"}))
+	require.NoError(t, store.PutMachine(ctx, st, &v1.Machine{Id: "m2", Name: "b", AgentVersion: "v0.3.6"}))
+	// MachineIDs targets only m1 for apply — UI still lists both.
+	cfg := Config{DesiredVersion: "v0.3.6", MachineIDs: []string{"m1"}}
+	rows, onTarget, total, err := StatusPayload(ctx, st, cfg)
+	require.NoError(t, err)
+	require.Equal(t, int32(2), total)
+	require.Equal(t, int32(1), onTarget)
+	require.Len(t, rows, 2)
+	by := map[string]*v1.MachineUpgrade{}
+	for _, r := range rows {
+		by[r.MachineId] = r
+	}
+	require.False(t, by["m1"].OnTarget)
+	require.True(t, by["m2"].OnTarget)
+}
+
 func TestApplyInstallsBinaries(t *testing.T) {
 	dir := t.TempDir()
 	payload := buildReleaseTar(t, dir)

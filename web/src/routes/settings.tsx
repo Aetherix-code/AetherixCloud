@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowUpCircle, Bot, Check, Copy, Download, Pencil, Plus, RotateCcw, Trash2, Upload, UserPlus } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { Page, PageHeader } from '@/components/layout'
@@ -20,7 +20,10 @@ import {
   type BackupRun, type BuildImageArchiveConfig, type ClusterBackupSchedule, type S3Target,
 } from '@/lib/extras'
 import { githubManifestPostAction } from '@/lib/github-manifest'
-import { keys, useAction, useGithubApp, useGrants, useStatus, useTokens, useUsers } from '@/lib/queries'
+import {
+  keys, useAction, useCheckUpdates, useGithubApp, useGrants, useMachines, useStatus,
+  useTokens, useUpgrade, useUsers,
+} from '@/lib/queries'
 import { userRoleLabel } from '@/lib/status'
 import { copy, formatBytes, timeAgo, tsDate } from '@/lib/utils'
 
@@ -669,47 +672,49 @@ function normVer(v?: string) {
 
 export function UpdatesSettings() {
   const st = useStatus()
-  const machines = useQuery({
-    queryKey: keys.machines,
-    queryFn: async () => (await api.machines.listMachines({})).machines,
-    refetchInterval: 8000,
-  })
-  const upgrade = useQuery({
-    queryKey: ['upgrade'],
-    queryFn: () => api.cluster.getUpgrade({}),
-    refetchInterval: 5000,
-  })
+  const machines = useMachines()
+  const upgrade = useUpgrade()
   const [channel, setChannel] = useState('latest')
   const [version, setVersion] = useState('')
   const [mirror, setMirror] = useState('')
   const [selected, setSelected] = useState<string[]>([])
+  const checkQ = useCheckUpdates(channel)
+  const qc = useQueryClient()
 
-  const check = useAction(() => api.cluster.checkUpdates({ channel }), {
-    success: (r) => {
-      setVersion(r.latestVersion)
-      return r.updateAvailable ? `Update available: ${r.latestVersion}` : `On latest (${r.latestVersion})`
-    },
+  // Prefer an explicit target, then the last checked latest, then the cluster desired version.
+  useEffect(() => {
+    const latest = checkQ.data?.latestVersion
+    if (latest) setVersion((v) => v || latest)
+  }, [checkQ.data?.latestVersion])
+
+  const check = useAction(async () => {
+    const r = await api.cluster.checkUpdates({ channel })
+    await qc.invalidateQueries({ queryKey: keys.checkUpdates(channel) })
+    setVersion(r.latestVersion)
+    return r
+  }, {
+    success: (r) => (r.updateAvailable ? `Update available: ${r.latestVersion}` : `On latest (${r.latestVersion})`),
   })
   const start = useAction(
     () => api.cluster.startUpgrade({
       version,
       channel,
-      // Empty = all behind; otherwise only selected nodes that are not already on target.
+      // Empty = all behind; otherwise only selected nodes that are not already on the chosen target.
       machineIds: selected.length ? selected.filter((id) => {
         const row = rows.find((m) => m.machineId === id)
         return row && normVer(version) && normVer(row.agentVersion) !== normVer(version)
       }) : [],
       downloadBase: mirror.trim(),
     }),
-    { invalidate: [['upgrade'], keys.machines, keys.status], success: 'Upgrade started — nodes will self-update' },
+    { invalidate: [keys.upgrade, keys.machines, keys.status, keys.checkUpdates(channel)], success: 'Upgrade started — nodes will self-update' },
   )
   const cancel = useAction(() => api.cluster.cancelUpgrade({}), {
-    invalidate: [['upgrade'], keys.machines],
+    invalidate: [keys.upgrade, keys.machines],
     success: 'Upgrade cancelled',
   })
 
   const status = upgrade.data
-  const target = normVer(version || status?.desiredVersion)
+  const target = normVer(version || checkQ.data?.latestVersion || status?.desiredVersion)
   const rows = status?.machines?.length
     ? status.machines
     : (machines.data ?? []).map((m) => ({
@@ -722,8 +727,8 @@ export function UpdatesSettings() {
         onTarget: false,
       }))
 
-  const alreadyOnTarget = (agentVersion?: string) => !!target && normVer(agentVersion) === target
-  const upgradable = rows.filter((m) => !alreadyOnTarget(m.agentVersion))
+  const matchesTarget = (agentVersion?: string) => !!target && normVer(agentVersion) === target
+  const upgradable = rows.filter((m) => !matchesTarget(m.agentVersion))
   const selectedUpgradable = selected.length
     ? selected.filter((id) => upgradable.some((m) => m.machineId === id))
     : upgradable.map((m) => m.machineId)
@@ -731,12 +736,15 @@ export function UpdatesSettings() {
 
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
 
+  const latestLabel = checkQ.data?.latestVersion ? normVer(checkQ.data.latestVersion) : ''
+  const updateAvailable = !!checkQ.data?.updateAvailable
+
   return (
     <Page>
       <PageHeader
         title="Updates"
         hideTitle
-        description="Each node shows its aetherixd version. Machines already on the target release cannot be upgraded again."
+        description="Each node shows its aetherixd version. Badges compare against the target version below (checked latest or cluster desired)."
       />
       <div className="space-y-4">
         <Card>
@@ -744,7 +752,10 @@ export function UpdatesSettings() {
             <CardTitle className="flex items-center gap-2"><ArrowUpCircle className="size-4" />Release</CardTitle>
             <CardDescription>
               This API is serving {st.data?.version || '—'} from {st.data?.servedBy || '—'}.
-              {status?.desiredVersion ? ` Desired: ${status.desiredVersion} (${status.onTarget}/${status.total} on target).` : ''}
+              {latestLabel ? (updateAvailable ? ` Latest: ${latestLabel} available.` : ` Latest: ${latestLabel}.`) : ''}
+              {status?.desiredVersion
+                ? ` Cluster target: ${status.desiredVersion} (${status.onTarget}/${status.total} on target).`
+                : ''}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -796,8 +807,9 @@ export function UpdatesSettings() {
                   <div className="divide-y">
                     {rows.length === 0 && <p className="p-4 text-sm text-muted-foreground">No machines.</p>}
                     {rows.map((m) => {
-                      const current = alreadyOnTarget(m.agentVersion)
+                      const current = matchesTarget(m.agentVersion)
                       const verLabel = m.agentVersion && m.agentVersion !== '—' ? normVer(m.agentVersion) : '—'
+                      const phase = m.upgradeStatus || ''
                       return (
                         <label key={m.machineId} className={`flex items-center gap-3 p-3 text-sm ${current ? 'opacity-60' : 'cursor-pointer hover:bg-muted/40'}`}>
                           <Checkbox
@@ -815,10 +827,9 @@ export function UpdatesSettings() {
                             </div>
                           </div>
                           {current ? <Badge tone="success">up to date</Badge>
-                            : m.onTarget ? <Badge tone="success">on target</Badge>
-                              : m.upgradeStatus ? <Badge tone={m.upgradeStatus === 'failed' ? 'danger' : 'warning'}>{m.upgradeStatus}</Badge>
-                                : status?.desiredVersion ? <Badge tone="warning">behind</Badge>
-                                  : <Badge>idle</Badge>}
+                            : phase ? <Badge tone={phase === 'failed' ? 'danger' : 'warning'}>{phase}</Badge>
+                              : target ? <Badge tone="warning">behind</Badge>
+                                : <Badge>idle</Badge>}
                         </label>
                       )
                     })}
