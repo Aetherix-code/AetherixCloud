@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle, Check, Copy, Globe, HardDrive, Hammer, Pencil, Plus, RotateCw, Trash2 } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
@@ -11,6 +11,7 @@ import { toast } from '@/components/ui/toast'
 import { VolumeFields } from '@/features/volume-form'
 import { DeployStrategy, PortProtocol, ReplicaState, type Domain, type Replica, type Service, type ServicePort, type ServiceSpec, type VolumeMount } from '@/gen/aetherix/v1/types_pb'
 import { api } from '@/lib/api'
+import { guessHttpPort, guessHttpPortSource } from '@/lib/ports'
 import { keys, useAction, useMachines, useProject } from '@/lib/queries'
 import { detectPlan, loadBuildPlan } from '@/lib/railpack'
 import { emptyVolume, volumeFromSpec, volumeToSpec, volumeValid, type VolumeDraft } from '@/lib/volumes'
@@ -364,9 +365,19 @@ function ReschedulableSection({ service, replicas }: { service: Service; replica
 }
 
 function DomainsSection({ service, domains }: { service: Service; domains: Domain[] }) {
+  const suggested = guessHttpPort(service)
+  const suggestedSource = guessHttpPortSource(service)
   const [host, setHost] = useState('')
-  const [port, setPort] = useState(service.spec?.ports?.[0]?.containerPort || 8080)
+  const [port, setPort] = useState(suggested)
+  const [portTouched, setPortTouched] = useState(false)
   const [hints, setHints] = useState<string[]>([])
+  useEffect(() => {
+    if (!portTouched) setPort(suggested)
+  }, [suggested, portTouched])
+  const onPortChange = (value: number) => {
+    setPortTouched(true)
+    setPort(value)
+  }
   const hasDefault = domains.some((d) => d.generated)
   const add = useAction(() => api.services.addDomain({ serviceId: service.id, hostname: host, port }), {
     invalidate: [keys.service(service.id), ['project']],
@@ -379,6 +390,7 @@ function DomainsSection({ service, domains }: { service: Service; domains: Domai
     onSuccess: (r) => setHints(r.dnsHints),
   })
   const remove = useAction((id: string) => api.services.removeDomain({ domainId: id }), { invalidate: [keys.service(service.id), ['project']], success: 'Domain removed' })
+  const portHint = portTouched ? 'Where your app listens inside the container.' : `Suggested ${suggestedSource} — edit if wrong.`
   return (
     <Section
       title="Domains"
@@ -408,17 +420,23 @@ function DomainsSection({ service, domains }: { service: Service; domains: Domai
       </div>
       {!hasDefault && (
         <div className="flex flex-wrap items-end gap-2 rounded-md border border-dashed bg-muted/30 p-3">
-          <Field label="Container port" hint="Where your app listens inside the container.">
-            <Input className="w-28" type="number" value={port} onChange={(e) => setPort(Number(e.target.value))} />
+          <Field label="Container port" hint={portHint}>
+            <Input className="w-28" type="number" value={port} onChange={(e) => onPortChange(Number(e.target.value))} />
           </Field>
           <Button size="sm" variant="secondary" disabled={!port || enableDefault.isPending} onClick={() => enableDefault.mutate(undefined)}>
             Enable default HTTPS
           </Button>
         </div>
       )}
-      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); add.mutate(undefined) }}>
-        <Input value={host} onChange={(e) => setHost(e.target.value)} placeholder="app.example.com" aria-label="Custom hostname" />
-        <Input className="w-24" type="number" value={port} onChange={(e) => setPort(Number(e.target.value))} aria-label="Container port" />
+      <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); add.mutate(undefined) }}>
+        <div className="min-w-[12rem] flex-1">
+          <Field label="Custom hostname">
+            <Input value={host} onChange={(e) => setHost(e.target.value)} placeholder="app.example.com" aria-label="Custom hostname" />
+          </Field>
+        </div>
+        <Field label="Port" hint={!hasDefault ? undefined : portHint}>
+          <Input className="w-24" type="number" value={port} onChange={(e) => onPortChange(Number(e.target.value))} aria-label="Container port" />
+        </Field>
         <Button type="submit" size="sm" className="h-9" disabled={!host || !port || add.isPending}>Add domain</Button>
       </form>
       {hints.length > 0 && (
