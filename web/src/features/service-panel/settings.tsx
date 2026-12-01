@@ -1,19 +1,20 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, Globe, HardDrive, Hammer, Pencil, Plus, RotateCw, Trash2 } from 'lucide-react'
+import { AlertTriangle, Check, Copy, Globe, HardDrive, Hammer, Pencil, Plus, RotateCw, Trash2 } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, Input, Select } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
+import { toast } from '@/components/ui/toast'
 import { VolumeFields } from '@/features/volume-form'
 import { DeployStrategy, PortProtocol, ReplicaState, type Domain, type Replica, type Service, type ServicePort, type ServiceSpec, type VolumeMount } from '@/gen/aetherix/v1/types_pb'
 import { api } from '@/lib/api'
-import { keys, useAction, useMachines } from '@/lib/queries'
+import { keys, useAction, useMachines, useProject } from '@/lib/queries'
 import { detectPlan, loadBuildPlan } from '@/lib/railpack'
 import { emptyVolume, volumeFromSpec, volumeToSpec, volumeValid, type VolumeDraft } from '@/lib/volumes'
-import { formatBytes, tsDate } from '@/lib/utils'
+import { copy, formatBytes, tsDate } from '@/lib/utils'
 
 function Section({ title, description, children, icon }: { title: string; description?: string; children: React.ReactNode; icon?: React.ReactNode }) {
   return (
@@ -195,11 +196,44 @@ function BuildSection({ service }: { service: Service }) {
   )
 }
 
+function CopyHost({ host, hint }: { host: string; hint: string }) {
+  const [done, setDone] = useState(false)
+  return (
+    <div className="flex items-center gap-2 rounded-md border bg-muted/30 px-2.5 py-2">
+      <div className="min-w-0 flex-1">
+        <code className="block truncate font-mono text-xs">{host}</code>
+        <div className="mt-0.5 text-[11px] text-muted-foreground">{hint}</div>
+      </div>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="size-7 shrink-0"
+        aria-label={`Copy ${host}`}
+        onClick={() => {
+          void copy(host).then(() => {
+            setDone(true)
+            toast.success('Copied')
+            setTimeout(() => setDone(false), 1500)
+          })
+        }}
+      >
+        {done ? <Check /> : <Copy />}
+      </Button>
+    </div>
+  )
+}
+
 function PortsSection({ service }: { service: Service }) {
   const ports = service.spec?.ports ?? []
   const save = useSpecUpdate(service)
+  const project = useProject(service.projectId)
   const [mode, setMode] = useState('internal')
   const [containerPort, setContainerPort] = useState(ports[0]?.containerPort || 8080)
+  const svcName = (service.name || '').toLowerCase()
+  const projectName = (project.data?.project?.name || '').toLowerCase()
+  const shortHost = svcName ? `${svcName}.internal` : ''
+  const scopedHost = svcName && projectName ? `${svcName}.${projectName}.internal` : ''
 
   const add = () => {
     const row = {
@@ -220,8 +254,22 @@ function PortsSection({ service }: { service: Service }) {
       title="Ports & networking"
       description="Declare container ports for mesh DNS (internal) or a shared TCP proxy on every ingress node. Public web URLs are managed under Domains."
     >
+      {!!shortHost && (
+        <div className="space-y-2">
+          <div className="text-xs font-medium text-muted-foreground">Internal DNS</div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <CopyHost host={shortHost} hint="Every service with this name (all projects)" />
+            {scopedHost
+              ? <CopyHost host={scopedHost} hint="This service in this project" />
+              : <div className="rounded-md border border-dashed px-2.5 py-2 text-[11px] text-muted-foreground">Loading project name…</div>}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Resolves to running replica IPs on the mesh. Append a container port when connecting (e.g. <code className="rounded bg-muted px-1">{scopedHost || shortHost}:5432</code>).
+          </p>
+        </div>
+      )}
       <div className="divide-y rounded-md border">
-        {ports.length === 0 && <p className="p-3 text-sm text-muted-foreground">No ports declared. Services still reach each other as name.internal on the mesh.</p>}
+        {ports.length === 0 && <p className="p-3 text-sm text-muted-foreground">No ports declared. Services still reach each other via the DNS names above.</p>}
         {ports.map((p, i) => (
           <div key={`${p.mode}-${p.containerPort}-${i}`} className="flex items-center gap-2 p-2.5 text-sm">
             <Badge tone={p.mode === 'tcp' ? 'info' : undefined}>{p.mode || 'internal'}</Badge>
@@ -250,7 +298,7 @@ function PortsSection({ service }: { service: Service }) {
       )}
       {mode === 'internal' && (
         <p className="text-xs text-muted-foreground">
-          Reachable only inside the WireGuard mesh (e.g. other services via DNS). For a public website, add a domain below — no port mode required.
+          Reachable only inside the WireGuard mesh via the DNS names above. For a public website, add a domain below — no port mode required.
         </p>
       )}
       <div className="flex justify-end">
