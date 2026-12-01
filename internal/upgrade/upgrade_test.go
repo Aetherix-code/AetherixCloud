@@ -93,6 +93,37 @@ func TestConfigTargets(t *testing.T) {
 	require.True(t, cfg.Targets("m1"))
 }
 
+func TestMaybeCompleteClearsWhenTargetsDone(t *testing.T) {
+	ctx := context.Background()
+	st := store.NewMemory()
+	require.NoError(t, store.PutMachine(ctx, st, &v1.Machine{Id: "m1", Name: "a", AgentVersion: "v0.3.6"}))
+	require.NoError(t, store.PutMachine(ctx, st, &v1.Machine{Id: "m2", Name: "b", AgentVersion: "v0.3.5"}))
+	require.NoError(t, PutConfig(ctx, st, Config{DesiredVersion: "v0.3.6", MachineIDs: []string{"m1"}}))
+
+	cfg, err := GetConfig(ctx, st)
+	require.NoError(t, err)
+	cfg, cleared, err := MaybeComplete(ctx, st, cfg)
+	require.NoError(t, err)
+	require.True(t, cleared)
+	require.Empty(t, cfg.DesiredVersion)
+
+	// Incomplete target stays.
+	require.NoError(t, PutConfig(ctx, st, Config{DesiredVersion: "v0.3.6"}))
+	cfg, err = GetConfig(ctx, st)
+	require.NoError(t, err)
+	_, cleared, err = MaybeComplete(ctx, st, cfg)
+	require.NoError(t, err)
+	require.False(t, cleared)
+
+	// In-progress status blocks completion even when versions match.
+	require.NoError(t, store.PutMachine(ctx, st, &v1.Machine{Id: "m2", Name: "b", AgentVersion: "v0.3.6", UpgradeStatus: "downloading"}))
+	cfg, err = GetConfig(ctx, st)
+	require.NoError(t, err)
+	_, cleared, err = MaybeComplete(ctx, st, cfg)
+	require.NoError(t, err)
+	require.False(t, cleared)
+}
+
 func TestStatusPayloadListsAllMachines(t *testing.T) {
 	ctx := context.Background()
 	st := store.NewMemory()

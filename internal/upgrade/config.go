@@ -2,6 +2,7 @@ package upgrade
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"github.com/aetherix/aetherixcloud/internal/store"
@@ -57,4 +58,45 @@ func (c Config) Targets(machineID string) bool {
 		}
 	}
 	return false
+}
+
+// MaybeComplete clears DesiredVersion once every targeted machine is on the
+// target with no in-progress or failed upgrade status. Returns the (possibly
+// updated) config and whether it was cleared.
+func MaybeComplete(ctx context.Context, st store.Store, cfg Config) (Config, bool, error) {
+	if cfg.DesiredVersion == "" {
+		return cfg, false, nil
+	}
+	ms, err := store.ListMachines(ctx, st)
+	if err != nil {
+		return cfg, false, err
+	}
+	saw := false
+	for _, m := range ms {
+		if !cfg.Targets(m.Id) {
+			continue
+		}
+		saw = true
+		phase := strings.ToLower(m.UpgradeStatus)
+		switch phase {
+		case "downloading", "restarting", "pending_restart", "failed":
+			return cfg, false, nil
+		}
+		if !Equal(m.AgentVersion, cfg.DesiredVersion) {
+			return cfg, false, nil
+		}
+	}
+	if !saw {
+		if len(cfg.MachineIDs) == 0 {
+			return cfg, false, nil
+		}
+		// Targeted machines disappeared — clear the stale rollout below.
+	}
+	cfg.DesiredVersion = ""
+	cfg.MachineIDs = nil
+	cfg.StartedAt = time.Time{}
+	if err := PutConfig(ctx, st, cfg); err != nil {
+		return cfg, false, err
+	}
+	return cfg, true, nil
 }

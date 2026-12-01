@@ -153,12 +153,16 @@ export function UpdatesSettings() {
   })
 
   const start = useAction(
-    () => api.cluster.startUpgrade({
-      version: target,
-      channel,
-      machineIds: selected.length ? selectedBehind : [],
-      downloadBase: mirror.trim(),
-    }),
+    async () => {
+      const r = await api.cluster.startUpgrade({
+        version: target,
+        channel,
+        machineIds: selected.length ? selectedBehind : [],
+        downloadBase: mirror.trim(),
+      })
+      if (r.status) qc.setQueryData(keys.upgrade, r.status)
+      return r
+    },
     {
       invalidate: [keys.upgrade, keys.machines, keys.status, keys.checkUpdates(channel)],
       success: selected.length
@@ -293,18 +297,22 @@ export function UpdatesSettings() {
               </div>
             )}
 
-            {!!checkQ.data?.releaseUrl && (
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                <a
-                  href={checkQ.data.releaseUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-primary underline-offset-2 hover:underline"
-                >
-                  Release notes <ExternalLink className="size-3.5" />
-                </a>
-                {!!checkQ.data.releaseNotes && (
-                  <span className="line-clamp-2 text-xs text-muted-foreground">{checkQ.data.releaseNotes}</span>
+            {(!!checkQ.data?.releaseUrl || !!checkQ.data?.releaseNotes) && (
+              <div className="space-y-2 border-t pt-3">
+                {!!checkQ.data?.releaseUrl && (
+                  <a
+                    href={checkQ.data.releaseUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-sm text-primary underline-offset-2 hover:underline"
+                  >
+                    Release notes <ExternalLink className="size-3.5" />
+                  </a>
+                )}
+                {!!checkQ.data?.releaseNotes && (
+                  <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-md border bg-muted/40 p-3 font-sans text-xs leading-relaxed text-muted-foreground">
+                    {checkQ.data.releaseNotes}
+                  </pre>
                 )}
               </div>
             )}

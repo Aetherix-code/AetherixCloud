@@ -308,6 +308,17 @@ func (s *clusterSvc) StartUpgrade(ctx context.Context, req *connect.Request[v1.S
 	if err := upgrade.PutConfig(ctx, s.Store, cfg); err != nil {
 		return nil, internalErr(err)
 	}
+	// Seed status immediately so the UI flips to Updating without waiting for
+	// each node's upgrade watcher poll.
+	for _, id := range behind {
+		m, err := store.GetMachine(ctx, s.Store, id)
+		if err != nil {
+			continue
+		}
+		m.UpgradeStatus = "downloading"
+		m.UpgradeMessage = "fetching " + ver
+		_ = store.PutMachine(ctx, s.Store, m)
+	}
 	_ = store.PutEvent(ctx, s.Store, &v1.Event{
 		Id: newID(), Type: "cluster.upgrade.started",
 		Message: fmt.Sprintf("upgrade to %s started (%d machine(s))", ver, len(behind)),
@@ -344,6 +355,10 @@ func (s *clusterSvc) CancelUpgrade(ctx context.Context, _ *connect.Request[v1.Ca
 
 func (s *clusterSvc) upgradeStatus(ctx context.Context) (*v1.GetUpgradeResponse, error) {
 	cfg, err := upgrade.GetConfig(ctx, s.Store)
+	if err != nil {
+		return nil, internalErr(err)
+	}
+	cfg, _, err = upgrade.MaybeComplete(ctx, s.Store, cfg)
 	if err != nil {
 		return nil, internalErr(err)
 	}
