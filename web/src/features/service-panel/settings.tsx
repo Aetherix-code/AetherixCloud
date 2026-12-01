@@ -191,7 +191,7 @@ function BuildSection({ service }: { service: Service }) {
         <Input value={f.watch} onChange={set('watch')} placeholder="apps/web/**, packages/ui/**" className="font-mono text-xs" />
       </Field>
       <div className="flex justify-end gap-2">
-        <Button size="sm" disabled={save.isPending} onClick={() => save.mutate({ mask: ['build'], rebuild: true, spec: { build: { ...b, builder: f.builder, context: f.context.replace(/^\/+|\/+$/g, ''), dockerfile: f.dockerfile, buildCommand: f.buildCommand, startCommand: f.startCommand, platform: f.platform, watchPaths: f.watch.split(',').map((x) => x.trim()).filter(Boolean), imageRetain: b?.imageRetain ?? 0, imageS3TargetId: b?.imageS3TargetId ?? '' } } })}>Save & rebuild</Button>
+        <Button size="sm" disabled={save.isPending} onClick={() => save.mutate({ mask: ['build'], rebuild: true, spec: { build: { ...b, builder: f.builder, context: f.context.replace(/^\/+|\/+$/g, ''), dockerfile: f.dockerfile, buildCommand: f.buildCommand, startCommand: f.startCommand, platform: f.platform, watchPaths: f.watch.split(',').map((x) => x.trim()).filter(Boolean), imageRetain: b?.imageRetain ?? 0 } } })}>Save & rebuild</Button>
       </div>
     </Section>
   )

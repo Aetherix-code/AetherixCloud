@@ -14,10 +14,10 @@ import { Role } from '@/gen/aetherix/v1/types_pb'
 import { api, errMessage, isMock, isUnimplemented } from '@/lib/api'
 import { Checkbox, CheckboxField } from '@/components/ui/checkbox'
 import {
-  createS3Target, deleteS3Target, fetchBackups, fetchBuildImageArchive, fetchS3Targets,
+  createS3Target, deleteS3Target, fetchBackups, fetchS3Targets,
   restoreBackup, restoreClusterSnapshot, runBackupNow, runClusterBackupNow,
-  saveBuildImageArchive, saveClusterBackupSchedule, updateS3Target,
-  type BackupRun, type BuildImageArchiveConfig, type ClusterBackupSchedule, type S3Target,
+  saveClusterBackupSchedule, updateS3Target,
+  type BackupRun, type ClusterBackupSchedule, type S3Target,
 } from '@/lib/extras'
 import { githubManifestPostAction } from '@/lib/github-manifest'
 import {
@@ -311,14 +311,9 @@ const emptyTarget = (): Omit<S3Target, 'id' | 'created_at'> => ({
 
 export function S3TargetsSettings() {
   const q = useQuery({ queryKey: ['s3-targets'], queryFn: fetchS3Targets, retry: false, enabled: !isMock })
-  const imgQ = useQuery({ queryKey: ['build-images'], queryFn: fetchBuildImageArchive, retry: false, enabled: !isMock })
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<S3Target | null>(null)
   const [form, setForm] = useState(emptyTarget())
-  const [img, setImg] = useState<BuildImageArchiveConfig>({ enabled: false, target_id: '', retain: 5 })
-  useEffect(() => {
-    if (imgQ.data) setImg({ ...imgQ.data })
-  }, [imgQ.data])
 
   function startCreate() {
     setEditing(null)
@@ -343,15 +338,13 @@ export function S3TargetsSettings() {
     { invalidate: [['s3-targets'], ['backups']], success: editing ? 'Target updated' : 'Target created', onSuccess: () => setOpen(false) },
   )
   const del = useAction((id: string) => deleteS3Target(id), { invalidate: [['s3-targets'], ['backups']], success: 'Target removed' })
-  const saveImg = useAction(() => saveBuildImageArchive(img), { invalidate: [['build-images']], success: 'Build image settings saved' })
-  const list = q.data?.targets ?? []
 
   return (
     <Page>
       <PageHeader
         title="S3 Targets"
         hideTitle
-        description="Named S3-compatible destinations for volume backups, cluster snapshots, and optional build-image archives."
+        description="Named S3-compatible destinations for volume backups and cluster snapshots."
         actions={!q.isError ? <Button onClick={startCreate}><Plus />Add target</Button> : undefined}
       />
       <div className="space-y-4">
@@ -376,39 +369,6 @@ export function S3TargetsSettings() {
             ))}
           </Card>
         )}
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Build images</CardTitle>
-            <CardDescription>
-              Cluster-wide: after each successful build, archive the image to S3 and prune older local registry tags.
-              Keeps disk usage down on builders while retaining recent images for rollback. The currently deployed image stays local.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {imgQ.isError ? <p className="text-sm text-muted-foreground">Build image settings unavailable on this node.</p> : (
-              <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); saveImg.mutate(undefined) }}>
-                <CheckboxField checked={img.enabled} onCheckedChange={(on) => setImg({ ...img, enabled: on })}>
-                  Archive build images to S3
-                </CheckboxField>
-                {img.enabled && (
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <Field label="S3 target">
-                      <Select value={img.target_id} onChange={(e) => setImg({ ...img, target_id: e.target.value })}>
-                        <option value="">Default target</option>
-                        {list.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                      </Select>
-                    </Field>
-                    <Field label="Retain per app" hint="S3 archives and local tags kept per service.">
-                      <Input type="number" min={1} value={img.retain} onChange={(e) => setImg({ ...img, retain: Math.max(1, Number(e.target.value) || 5) })} />
-                    </Field>
-                  </div>
-                )}
-                <Button type="submit" size="sm" disabled={saveImg.isPending}>Save</Button>
-              </form>
-            )}
-          </CardContent>
-        </Card>
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

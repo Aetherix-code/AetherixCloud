@@ -3,19 +3,22 @@ package build
 import (
 	"testing"
 
-	"github.com/aetherix/aetherixcloud/internal/backup"
+	"github.com/aetherix/aetherixcloud/internal/store"
 	"github.com/stretchr/testify/require"
 )
 
-func TestArchiveObjectName(t *testing.T) {
-	require.Equal(t, "abcdef012345.tar.gz", archiveObjectName("sha256:abcdef0123456789", "127.0.0.1:5000/p/s:tag"))
-	require.Equal(t, "abc1234-deadbeef.tar.gz", archiveObjectName("", "127.0.0.1:5000/p/s:abc1234-deadbeef"))
-}
+func TestResolveImageRetain(t *testing.T) {
+	st := store.NewMemory()
+	retain, err := ResolveImageRetain(t.Context(), st, 0)
+	require.NoError(t, err)
+	require.Equal(t, DefaultImageRetain, retain)
 
-func TestS3ImageKey(t *testing.T) {
-	s3 := backup.S3Config{Prefix: "aetherix/"}
-	require.Equal(t, "aetherix/images/my-app/api/abc.tar.gz", s3ImageKey(s3, "My App", "api", "abc.tar.gz"))
-	require.Equal(t, "aetherix/images/my-app/api/", s3ImageKey(s3, "My App", "api", ""))
-	s3.Prefix = ""
-	require.Equal(t, "images/x/y/z.tar.gz", s3ImageKey(s3, "x", "y", "z.tar.gz"))
+	require.NoError(t, PutImageRetainConfig(t.Context(), st, ImageRetainConfig{Retain: 3}))
+	retain, err = ResolveImageRetain(t.Context(), st, 0)
+	require.NoError(t, err)
+	require.Equal(t, 3, retain)
+
+	retain, err = ResolveImageRetain(t.Context(), st, 9)
+	require.NoError(t, err)
+	require.Equal(t, 9, retain)
 }

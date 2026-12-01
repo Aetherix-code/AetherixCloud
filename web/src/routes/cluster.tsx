@@ -14,7 +14,10 @@ import { Switch } from '@/components/ui/switch'
 import { Empty, ListSkeleton, QueryError } from '@/components/ui/states'
 import { MachineRole, MachineState, ReplicaState, type Machine } from '@/gen/aetherix/v1/types_pb'
 import { api, isMock } from '@/lib/api'
-import { fetchBuildConcurrency, saveBuildConcurrency, type BuildConcurrencyConfig } from '@/lib/extras'
+import {
+  fetchBuildConcurrency, fetchBuildImageRetain, saveBuildConcurrency, saveBuildImageRetain,
+  type BuildConcurrencyConfig, type BuildImageRetainConfig,
+} from '@/lib/extras'
 import { keys, useAction, useMachines } from '@/lib/queries'
 import { isLastRoleHolder } from '@/lib/roles'
 import { MachineBadge, ReplicaBadge, roleDescription, roleLabel } from '@/lib/status'
@@ -68,11 +71,17 @@ function MachineCard({ m }: { m: Machine }) {
 export function ClusterPage() {
   const q = useMachines()
   const concQ = useQuery({ queryKey: ['build-concurrency'], queryFn: fetchBuildConcurrency, retry: false, enabled: !isMock })
+  const imgQ = useQuery({ queryKey: ['build-images'], queryFn: fetchBuildImageRetain, retry: false, enabled: !isMock })
   const [conc, setConc] = useState<BuildConcurrencyConfig>({ max_parallel: 2 })
+  const [img, setImg] = useState<BuildImageRetainConfig>({ retain: 5 })
   useEffect(() => {
     if (concQ.data) setConc({ ...concQ.data })
   }, [concQ.data])
+  useEffect(() => {
+    if (imgQ.data) setImg({ ...imgQ.data })
+  }, [imgQ.data])
   const saveConc = useAction(() => saveBuildConcurrency(conc), { invalidate: [['build-concurrency']], success: 'Build concurrency saved' })
+  const saveImg = useAction(() => saveBuildImageRetain(img), { invalidate: [['build-images']], success: 'Image retain saved' })
   const versions = [...new Set((q.data ?? []).map((m) => m.agentVersion?.replace(/^v/, '') || '').filter(Boolean))]
   const skew = versions.length > 1
   return (
@@ -127,6 +136,31 @@ export function ClusterPage() {
                 />
               </Field>
               <Button type="submit" size="sm" disabled={saveConc.isPending}>Save</Button>
+            </form>
+          )}
+        </CardContent>
+      </Card>
+      <Card className="mt-4">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><Layers className="size-4" />Image retain</CardTitle>
+          <CardDescription>
+            How many local registry image tags to keep per service after each successful build. Older tags are pruned; the currently deployed image stays local.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {imgQ.isError ? <p className="text-sm text-muted-foreground">Image retain settings unavailable on this node.</p> : (
+            <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); saveImg.mutate(undefined) }}>
+              <Field label="Retain per service" hint="Default 5. Applies after the next successful build.">
+                <Input
+                  type="number"
+                  min={1}
+                  max={100}
+                  className="w-28"
+                  value={img.retain}
+                  onChange={(e) => setImg({ retain: Math.min(100, Math.max(1, Number(e.target.value) || 5)) })}
+                />
+              </Field>
+              <Button type="submit" size="sm" disabled={saveImg.isPending}>Save</Button>
             </form>
           )}
         </CardContent>

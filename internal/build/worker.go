@@ -436,8 +436,8 @@ func (w *Worker) finish(ctx context.Context, b *v1.Build, svc *v1.Service, job *
 		fmt.Fprintf(log, "==> service %s vanished, not deploying\n", svc.Id)
 		return
 	}
-	// Optional S3 archive (BuildSpec.image_retain > 0 + Settings → S3 Targets).
-	w.archiveImage(ctx, cur, image, digest, log)
+	// Prune older local registry tags (cluster/settings retain, BuildSpec override).
+	w.pruneServiceImages(ctx, cur, image, log)
 
 	cur.Spec.Image = image
 	// Persist Railpack-detected start command when the user left it blank so

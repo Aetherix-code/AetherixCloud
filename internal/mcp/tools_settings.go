@@ -27,26 +27,23 @@ func (s *Server) registerSettingsTools() {
 			return c.httpJSON(ctx, "PUT", "/api/build-concurrency", map[string]any{"max_parallel": in.MaxParallel})
 		})
 
-	register(s, "get_build_images", "Cluster-wide build-image S3 archive settings.", auth.LevelRead, ro("Build images"),
+	register(s, "get_build_images", "Cluster-wide local registry image retain setting (tags kept per service).", auth.LevelRead, ro("Build images"),
 		func(ctx context.Context, c *call, _ empty) (any, error) {
 			return c.httpJSON(ctx, "GET", "/api/build-images", nil)
 		})
 
 	type imagesIn struct {
-		Enabled  bool   `json:"enabled"`
-		TargetID string `json:"target_id,omitempty" jsonschema:"S3 target id (empty = default)"`
-		Retain   int    `json:"retain,omitempty" jsonschema:"archives and local tags kept per app"`
+		Retain int `json:"retain" jsonschema:"local registry tags kept per service after each build (default 5)"`
 	}
-	register(s, "set_build_images", "Enable/configure S3 archive of build images and local tag pruning.", auth.LevelAdmin, write("Set build images", true),
+	register(s, "set_build_images", "Set how many local registry image tags to keep per service.", auth.LevelAdmin, write("Set build images", true),
 		func(ctx context.Context, c *call, in imagesIn) (any, error) {
-			body := map[string]any{"enabled": in.Enabled, "target_id": in.TargetID}
-			if in.Retain > 0 {
-				body["retain"] = in.Retain
+			if in.Retain <= 0 {
+				return nil, errors.New("retain must be >= 1")
 			}
-			return c.httpJSON(ctx, "PUT", "/api/build-images", body)
+			return c.httpJSON(ctx, "PUT", "/api/build-images", map[string]any{"retain": in.Retain})
 		})
 
-	register(s, "list_s3_targets", "Named S3-compatible destinations for backups and image archives.", auth.LevelRead, ro("List S3 targets"),
+	register(s, "list_s3_targets", "Named S3-compatible destinations for volume backups and cluster snapshots.", auth.LevelRead, ro("List S3 targets"),
 		func(ctx context.Context, c *call, _ empty) (any, error) {
 			return c.httpJSON(ctx, "GET", "/api/s3-targets", nil)
 		})

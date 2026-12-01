@@ -29,7 +29,7 @@ const (
 	ListPath = "/api/builds"
 	// ImagePath receives a `docker save` stream (ax build --local / ax image push).
 	ImagePath = "/api/builds/image"
-	// ImagesConfigPath is the cluster-wide S3 archive setting for build images.
+	// ImagesConfigPath is the cluster-wide local image retain setting.
 	ImagesConfigPath = "/api/build-images"
 	// ConcurrencyConfigPath is max parallel builds per builder (excess stay queued).
 	ConcurrencyConfigPath = "/api/build-concurrency"
@@ -496,7 +496,7 @@ func MuxOf(m map[string]http.Handler) http.Handler {
 func (a *API) handleImagesConfig(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
-		cfg, err := GetImageArchiveConfig(r.Context(), a.Store)
+		cfg, err := GetImageRetainConfig(r.Context(), a.Store)
 		if err != nil {
 			http.Error(w, err.Error(), 500)
 			return
@@ -510,12 +510,12 @@ func (a *API) handleImagesConfig(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		}
-		var cfg ImageArchiveConfig
+		var cfg ImageRetainConfig
 		if err := json.NewDecoder(r.Body).Decode(&cfg); err != nil {
 			http.Error(w, err.Error(), 400)
 			return
 		}
-		if err := PutImageArchiveConfig(r.Context(), a.Store, cfg); err != nil {
+		if err := PutImageRetainConfig(r.Context(), a.Store, cfg); err != nil {
 			http.Error(w, err.Error(), 500)
 			return
 		}

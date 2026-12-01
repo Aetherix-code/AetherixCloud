@@ -199,12 +199,11 @@ message BuildSpec {
   map<string, string> args = 7;
   repeated string watch_paths = 8;
   string platform = 9;
-  // How many successful build images to keep in the S3 archive for this
-  // service. 0 = do not archive. Prunes older objects after each upload.
+  // How many local registry tags to keep for this service after each build.
+  // 0 = use the cluster default (Settings → Cluster → image retain).
   int32 image_retain = 10;
-  // Settings → S3 Targets id used to store docker save archives.
-  // Empty = the default/first target (when image_retain > 0).
-  string image_s3_target_id = 11;
+  reserved 11;
+  reserved "image_s3_target_id";
 }
 
 // ServiceSource says where the image comes from.

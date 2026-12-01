@@ -121,9 +121,7 @@ export type BackupRun = {
   at: string
 }
 
-export type BuildImageArchiveConfig = {
-  enabled: boolean
-  target_id: string
+export type BuildImageRetainConfig = {
   retain: number
 }
 
@@ -131,11 +129,11 @@ export type BuildConcurrencyConfig = {
   max_parallel: number
 }
 
-export async function fetchBuildImageArchive(): Promise<BuildImageArchiveConfig> {
+export async function fetchBuildImageRetain(): Promise<BuildImageRetainConfig> {
   return getJSON('/api/build-images')
 }
 
-export async function saveBuildImageArchive(cfg: Partial<BuildImageArchiveConfig>): Promise<void> {
+export async function saveBuildImageRetain(cfg: Partial<BuildImageRetainConfig>): Promise<void> {
   await sendJSON('/api/build-images', 'PUT', cfg)
 }
 

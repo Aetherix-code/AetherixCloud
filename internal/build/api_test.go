@@ -187,7 +187,7 @@ func TestImageUploadLoadsTagsPushesAndDeploys(t *testing.T) {
 	for _, c := range rr.cmds {
 		names = append(names, c.Args[0])
 	}
-	require.Equal(t, []string{"load", "tag", "push"}, names)
+	require.Equal(t, []string{"load", "tag", "push", "images"}, names)
 	require.Equal(t, []string{"tag", "myapp:latest", res.Image}, rr.cmds[1].Args)
 	b, _ := GetBuild(context.Background(), st, res.BuildID)
 	require.Equal(t, StatusSucceeded, b.Status)

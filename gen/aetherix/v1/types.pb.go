@@ -1435,14 +1435,11 @@ type BuildSpec struct {
 	Args         map[string]string `protobuf:"bytes,7,rep,name=args,proto3" json:"args,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	WatchPaths   []string          `protobuf:"bytes,8,rep,name=watch_paths,json=watchPaths,proto3" json:"watch_paths,omitempty"`
 	Platform     string            `protobuf:"bytes,9,opt,name=platform,proto3" json:"platform,omitempty"`
-	// How many successful build images to keep in the S3 archive for this
-	// service. 0 = do not archive. Prunes older objects after each upload.
-	ImageRetain int32 `protobuf:"varint,10,opt,name=image_retain,json=imageRetain,proto3" json:"image_retain,omitempty"`
-	// Settings → S3 Targets id used to store docker save archives.
-	// Empty = the default/first target (when image_retain > 0).
-	ImageS3TargetId string `protobuf:"bytes,11,opt,name=image_s3_target_id,json=imageS3TargetId,proto3" json:"image_s3_target_id,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// How many local registry tags to keep for this service after each build.
+	// 0 = use the cluster default (Settings → Cluster → image retain).
+	ImageRetain   int32 `protobuf:"varint,10,opt,name=image_retain,json=imageRetain,proto3" json:"image_retain,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *BuildSpec) Reset() {
@@ -1543,13 +1540,6 @@ func (x *BuildSpec) GetImageRetain() int32 {
 		return x.ImageRetain
 	}
 	return 0
-}
-
-func (x *BuildSpec) GetImageS3TargetId() string {
-	if x != nil {
-		return x.ImageS3TargetId
-	}
-	return ""
 }
 
 // ServiceSource says where the image comes from.
@@ -2848,7 +2838,7 @@ const file_aetherix_v1_types_proto_rawDesc = "" +
 	"\x06labels\x18\x02 \x03(\v2\".aetherix.v1.Placement.LabelsEntryR\x06labels\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xbd\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xaa\x03\n" +
 	"\tBuildSpec\x12\x18\n" +
 	"\abuilder\x18\x01 \x01(\tR\abuilder\x12\x18\n" +
 	"\acontext\x18\x02 \x01(\tR\acontext\x12\x1e\n" +
@@ -2863,11 +2853,10 @@ const file_aetherix_v1_types_proto_rawDesc = "" +
 	"watchPaths\x12\x1a\n" +
 	"\bplatform\x18\t \x01(\tR\bplatform\x12!\n" +
 	"\fimage_retain\x18\n" +
-	" \x01(\x05R\vimageRetain\x12+\n" +
-	"\x12image_s3_target_id\x18\v \x01(\tR\x0fimageS3TargetId\x1a7\n" +
+	" \x01(\x05R\vimageRetain\x1a7\n" +
 	"\tArgsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"u\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01J\x04\b\v\x10\fR\x12image_s3_target_id\"u\n" +
 	"\rServiceSource\x12\x14\n" +
 	"\x05image\x18\x01 \x01(\tR\x05image\x121\n" +
 	"\x06github\x18\x02 \x01(\v2\x19.aetherix.v1.GitHubSourceR\x06github\x12\x1b\n" +
