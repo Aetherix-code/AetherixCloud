@@ -3,9 +3,12 @@ package ingress
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"encoding/json"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -277,6 +280,46 @@ func TestDefaultDomainsAndCertState(t *testing.T) {
 	require.NoError(t, stg.Put(ctx, "certificates/acme-v02/"+ds[0].Hostname+"/"+ds[0].Hostname+".crt", selfSigned(t, ds[0].Hostname, time.Now().Add(48*time.Hour))))
 	require.NoError(t, c.MaintainDomains(ctx))
 	ds, _ = store.ListDomains(ctx, st, "s1")
+	require.Equal(t, "active", ds[0].TlsState)
+	require.NotNil(t, ds[0].TlsExpiresAt)
+}
+
+func TestMaintainDomainsProbesLocalCertWhenStorageEmpty(t *testing.T) {
+	// Stock Caddy (no aetherix storage module) never writes certs into the store.
+	// MaintainDomains must TLS-probe the local listener so the UI can leave "pending".
+	ctx := context.Background()
+	st := store.NewMemory()
+	host := "app.example.com"
+	require.NoError(t, store.PutMachine(ctx, st, &v1.Machine{
+		Id: "m1", Name: "n1", Roles: []v1.MachineRole{v1.MachineRole_MACHINE_ROLE_INGRESS},
+		Endpoints: []string{"203.0.113.7:51820"},
+	}))
+	require.NoError(t, store.PutDomain(ctx, st, &v1.Domain{
+		Id: "d1", ServiceId: "s1", Hostname: host, Port: 80, TlsState: "pending",
+	}))
+
+	certPEM, keyPEM := selfSignedPair(t, host, time.Now().Add(48*time.Hour))
+	tlsCert, err := tls.X509KeyPair(certPEM, keyPEM)
+	require.NoError(t, err)
+	ln, err := tls.Listen("tcp", "127.0.0.1:0", &tls.Config{Certificates: []tls.Certificate{tlsCert}})
+	require.NoError(t, err)
+	defer ln.Close()
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			_ = c.(*tls.Conn).Handshake()
+			_ = c.Close()
+		}
+	}()
+	_, portStr, _ := net.SplitHostPort(ln.Addr().String())
+	port, _ := strconv.Atoi(portStr)
+
+	c := &Controller{Store: st, Self: "m1", Options: Options{HTTPSPort: port}}
+	require.NoError(t, c.MaintainDomains(ctx))
+	ds, _ := store.ListDomains(ctx, st, "")
 	require.Equal(t, "active", ds[0].TlsState)
 	require.NotNil(t, ds[0].TlsExpiresAt)
 }

@@ -210,7 +210,7 @@ export function seed(): MockDB {
     rep('rep_pg_a', 'svc_pg', 'dep_pg_1', 'mch_ams03', ReplicaState.STRANDED, 3, 'owner machine down; local volume is not reschedulable'),
     rep('rep_redis_a', 'svc_redis', 'dep_redis_1', 'mch_nyc01', ReplicaState.RUNNING, 1),
   ]
-  const dom = (id: string, serviceId: string, hostname: string, port: number, generated: boolean, tls = 'issued'): Domain =>
+  const dom = (id: string, serviceId: string, hostname: string, port: number, generated: boolean, tls = 'active'): Domain =>
     create(DomainSchema, { id, serviceId, hostname, port, generated, tlsState: tls, tlsExpiresAt: timestampFromDate(new Date(Date.now() + 86400000 * 60)) })
   const domains = [
     dom('dom_1', 'svc_web', 'web-shop.203-0-113-1.sslip.io', 3000, true),

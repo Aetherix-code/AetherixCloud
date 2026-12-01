@@ -3,9 +3,12 @@ package ingress
 import (
 	"context"
 	"crypto/sha256"
+	"crypto/tls"
 	"encoding/hex"
 	"encoding/json"
 	"log/slog"
+	"net"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -204,18 +207,22 @@ func (c *Controller) MaintainDomains(ctx context.Context) error {
 	if _, err := EnsureDomains(ctx, c.Store, ho); err != nil {
 		return err
 	}
-	if c.Storage == nil {
-		return nil
-	}
 	domains, err := store.ListDomains(ctx, c.Store, "")
 	if err != nil {
 		return err
 	}
+	self, _ := store.GetMachine(ctx, c.Store, c.Self)
+	canProbe := self != nil && IsIngress(self)
+	sharedStorage := c.Options.Storage != nil // Caddy persists certs into the store
 	for _, d := range domains {
-		exp, ok := c.Storage.CertExpiry(ctx, d.Hostname)
+		exp, ok := c.certExpiry(ctx, d.Hostname, canProbe)
 		want, wantExp := "pending", (*timestamppb.Timestamp)(nil)
 		if ok && exp.After(c.now()) {
 			want, wantExp = "active", timestamppb.New(exp)
+		} else if d.TlsState == "active" && !sharedStorage && !ok {
+			// Stock Caddy keeps certs on disk; a non-serving lease holder must
+			// not flip active domains back to pending.
+			continue
 		}
 		if d.TlsState == want && proto.Equal(d.TlsExpiresAt, wantExp) {
 			continue
@@ -227,6 +234,48 @@ func (c *Controller) MaintainDomains(ctx context.Context) error {
 		}
 	}
 	return nil
+}
+
+// certExpiry prefers shared Caddy storage, then a local TLS probe (stock Caddy).
+func (c *Controller) certExpiry(ctx context.Context, host string, canProbe bool) (time.Time, bool) {
+	if c.Storage != nil {
+		if exp, ok := c.Storage.CertExpiry(ctx, host); ok {
+			return exp, true
+		}
+	}
+	if canProbe {
+		return c.probeLocalCert(host)
+	}
+	return time.Time{}, false
+}
+
+// probeLocalCert dials the local Caddy HTTPS listener with SNI=host and returns
+// the presented leaf expiry. Used when Caddy was installed without the aetherix
+// storage module (certs never appear in the store, so the UI stayed "pending").
+func (c *Controller) probeLocalCert(host string) (time.Time, bool) {
+	if host == "" {
+		return time.Time{}, false
+	}
+	port := orInt(c.Options.HTTPSPort, 443)
+	d := &net.Dialer{Timeout: 2 * time.Second}
+	conn, err := tls.DialWithDialer(d, "tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)), &tls.Config{
+		ServerName:         host,
+		InsecureSkipVerify: true,
+		NextProtos:         []string{"h2", "http/1.1"},
+	})
+	if err != nil {
+		return time.Time{}, false
+	}
+	defer conn.Close()
+	certs := conn.ConnectionState().PeerCertificates
+	if len(certs) == 0 {
+		return time.Time{}, false
+	}
+	leaf := certs[0]
+	if err := leaf.VerifyHostname(host); err != nil {
+		return time.Time{}, false
+	}
+	return leaf.NotAfter, true
 }
 
 // Run blocks until ctx is done: the config pusher runs under the lease

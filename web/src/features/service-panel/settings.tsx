@@ -396,7 +396,12 @@ function DomainsSection({ service, domains }: { service: Service; domains: Domai
             <a className="min-w-0 flex-1 truncate hover:underline" href={`https://${d.hostname}`} target="_blank" rel="noreferrer">{d.hostname}</a>
             <span className="font-mono text-xs text-muted-foreground">→ :{d.port}</span>
             {d.generated && <Badge>default</Badge>}
-            <Badge tone={d.tlsState === 'issued' ? 'success' : 'warning'} title={tsDate(d.tlsExpiresAt)?.toLocaleDateString()}>{d.tlsState || 'pending'}</Badge>
+            <Badge
+              tone={d.tlsState === 'active' || d.tlsState === 'issued' ? 'success' : d.tlsState === 'error' ? 'danger' : 'warning'}
+              title={tsDate(d.tlsExpiresAt)?.toLocaleDateString()}
+            >
+              {d.tlsState || 'pending'}
+            </Badge>
             <Button variant="ghost" size="icon" className="size-7" aria-label={`Remove ${d.hostname}`} onClick={() => remove.mutate(d.id)}><Trash2 /></Button>
           </div>
         ))}
@@ -418,6 +423,13 @@ function DomainsSection({ service, domains }: { service: Service; domains: Domai
       </form>
       {hints.length > 0 && (
         <div className="rounded-md border bg-muted/40 p-2.5 text-xs"><div className="mb-1 font-medium">Point your DNS at this cluster:</div>{hints.map((h) => <div key={h}><code>{h}</code></div>)}</div>
+      )}
+      {domains.some((d) => !d.tlsState || d.tlsState === 'pending') && (
+        <p className="text-xs text-muted-foreground">
+          TLS stays <span className="font-medium">pending</span> until Caddy finishes ACME (Let’s Encrypt).
+          Ports 80 and 443 must be reachable on an ingress node, and at least one replica should be running.
+          sslip.io hostnames need a public ingress IP; custom domains need DNS pointing here.
+        </p>
       )}
     </Section>
   )
