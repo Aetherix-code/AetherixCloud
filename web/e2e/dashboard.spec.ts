@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 async function reachDashboard(page: Page) {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible({ timeout: 20_000 })
-  await expect(page.getByText('mock data')).toBeVisible()
+  await expect(page.getByText('mock', { exact: true })).toBeVisible()
 }
 
 async function reachProjects(page: Page) {
@@ -52,6 +52,21 @@ test.describe('dashboard (VITE_MOCK=1)', () => {
 
     await panel.getByRole('button', { name: 'Close panel' }).click()
     await expect(panel).toHaveCount(0)
+  })
+
+  test('new service wizard opens on the source step', async ({ page }) => {
+    await reachProjects(page)
+    await page.getByRole('link', { name: /shop/i }).click()
+    await expect(page.getByRole('heading', { name: 'shop' })).toBeVisible()
+    await page.getByRole('button', { name: 'New' }).click()
+    const dialog = page.getByRole('dialog', { name: 'New service' })
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole('button', { name: /GitHub repo/ })).toBeVisible()
+    await expect(dialog.getByRole('button', { name: /Docker image/ })).toBeVisible()
+    await expect(dialog.getByRole('button', { name: /Template/ })).toBeVisible()
+    await expect(dialog.getByText('Service name')).toHaveCount(0)
+    await dialog.getByRole('button', { name: 'Continue' }).click()
+    await expect(dialog.getByText('Service name')).toBeVisible()
   })
 
   test('cluster machine map', async ({ page }) => {

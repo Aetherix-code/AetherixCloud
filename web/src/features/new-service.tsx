@@ -59,7 +59,7 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
   onCreated: (serviceId: string) => void
 }) {
   const initialKind = (kind === 'image' || kind === 'template' || kind === 'github' ? kind : 'github') as SourceKind
-  const [step, setStep] = useState<Step>(kind ? 'configure' : 'source')
+  const [step, setStep] = useState<Step>('source')
   const [k, setK] = useState<SourceKind>(initialKind)
   const tpl = TEMPLATES.find((t) => t.id === template) ?? TEMPLATES[0]
   const [tplId, setTplId] = useState(tpl.id)
