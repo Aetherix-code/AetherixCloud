@@ -134,7 +134,7 @@ export function DeploymentsTab({ service }: { service: Service }) {
         <Card><Empty title="No deployments yet">{hasGithub ? 'A build must finish before the first deployment appears.' : 'Deploy this service to see its history here.'}</Empty></Card>
       ) : (
         <ol className="relative space-y-3 before:absolute before:bottom-2 before:left-[11px] before:top-2 before:w-px before:bg-border" aria-label="Deployment timeline">
-          {sortDeploymentsNewestFirst(q.data).map((d, i) => {
+          {sortDeploymentsNewestFirst(q.data).map((d) => {
             const active = d.id === service.activeDeploymentId
             return (
               <DeploymentItem
@@ -142,7 +142,7 @@ export function DeploymentsTab({ service }: { service: Service }) {
                 d={d}
                 service={service}
                 replicas={(reps.data ?? []).filter((r) => r.deploymentId === d.id)}
-                defaultOpen={i === 0 || active}
+                defaultOpen={active}
               />
             )
           })}
@@ -153,7 +153,7 @@ export function DeploymentsTab({ service }: { service: Service }) {
 }
 
 function BuildRow({ b }: { b: ServiceBuild }) {
-  const [open, setOpen] = useState(b.status === 'failed' || b.status === 'running')
+  const [open, setOpen] = useState(false)
   const tone = b.status === 'failed' ? 'danger' : b.status === 'running' ? 'info' : b.status === 'succeeded' ? 'success' : 'neutral'
   const follow = b.status === 'queued' || b.status === 'running'
   return (
