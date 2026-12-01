@@ -69,6 +69,18 @@ test.describe('dashboard (VITE_MOCK=1)', () => {
     await expect(dialog.getByText('Service name')).toBeVisible()
   })
 
+  test('updates page shows status-first layout', async ({ page }) => {
+    await reachDashboard(page)
+    await page.getByRole('link', { name: /Updates/i }).first().click()
+    await expect(page.getByRole('heading', { name: 'Updates' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /is available|Up to date|Checking|Cluster updates|Upgrading/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Check again/i })).toBeVisible()
+    await expect(page.getByText('Machines')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Options' })).toBeVisible()
+    await page.getByRole('button', { name: 'Options' }).click()
+    await expect(page.getByText('Target version')).toBeVisible()
+  })
+
   test('cluster machine map', async ({ page }) => {
     await reachDashboard(page)
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Cluster' }).click()

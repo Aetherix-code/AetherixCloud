@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowUpCircle, Bot, Check, Copy, Download, Pencil, Plus, RotateCcw, Trash2, Upload, UserPlus } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { Bot, Check, Copy, Download, Pencil, Plus, RotateCcw, Trash2, Upload, UserPlus } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { Page, PageHeader } from '@/components/layout'
 import { Badge } from '@/components/ui/badge'
@@ -12,7 +12,7 @@ import { Empty, ListSkeleton, NotAvailable, QueryError } from '@/components/ui/s
 import { toast } from '@/components/ui/toast'
 import { Role } from '@/gen/aetherix/v1/types_pb'
 import { api, errMessage, isMock, isUnimplemented } from '@/lib/api'
-import { Checkbox, CheckboxField } from '@/components/ui/checkbox'
+import { CheckboxField } from '@/components/ui/checkbox'
 import {
   createS3Target, deleteS3Target, fetchBackups, fetchS3Targets,
   restoreBackup, restoreClusterSnapshot, runBackupNow, runClusterBackupNow,
@@ -21,8 +21,8 @@ import {
 } from '@/lib/extras'
 import { githubManifestPostAction } from '@/lib/github-manifest'
 import {
-  keys, useAction, useCheckUpdates, useGithubApp, useGrants, useMachines, useStatus,
-  useTokens, useUpgrade, useUsers,
+  keys, useAction, useGithubApp, useGrants, useStatus,
+  useTokens, useUsers,
 } from '@/lib/queries'
 import { userRoleLabel } from '@/lib/status'
 import { copy, formatBytes, timeAgo, tsDate } from '@/lib/utils'
@@ -619,187 +619,6 @@ export function BackupsSettings() {
           </div>
         </DialogContent>
       </Dialog>
-    </Page>
-  )
-}
-
-// ---------------------------------------------------------------- Updates
-function normVer(v?: string) {
-  const s = (v || '').trim().replace(/^V/, '')
-  if (!s || s === '—' || s === 'dev') return s
-  return s.startsWith('v') ? s : (/^\d+\./.test(s) ? `v${s}` : s)
-}
-
-export function UpdatesSettings() {
-  const st = useStatus()
-  const machines = useMachines()
-  const upgrade = useUpgrade()
-  const [channel, setChannel] = useState('latest')
-  const [version, setVersion] = useState('')
-  const [mirror, setMirror] = useState('')
-  const [selected, setSelected] = useState<string[]>([])
-  const checkQ = useCheckUpdates(channel)
-  const qc = useQueryClient()
-
-  // Prefer an explicit target, then the last checked latest, then the cluster desired version.
-  useEffect(() => {
-    const latest = checkQ.data?.latestVersion
-    if (latest) setVersion((v) => v || latest)
-  }, [checkQ.data?.latestVersion])
-
-  const check = useAction(async () => {
-    const r = await api.cluster.checkUpdates({ channel })
-    await qc.invalidateQueries({ queryKey: keys.checkUpdates(channel) })
-    setVersion(r.latestVersion)
-    return r
-  }, {
-    success: (r) => (r.updateAvailable
-      ? `Update available: ${r.latestVersion} (running ${r.currentVersion || '—'})`
-      : `On latest (${r.latestVersion}; running ${r.currentVersion || '—'})`),
-  })
-  const start = useAction(
-    () => api.cluster.startUpgrade({
-      version,
-      channel,
-      // Empty = all behind; otherwise only selected nodes that are not already on the chosen target.
-      machineIds: selected.length ? selected.filter((id) => {
-        const row = rows.find((m) => m.machineId === id)
-        return row && normVer(version) && normVer(row.agentVersion) !== normVer(version)
-      }) : [],
-      downloadBase: mirror.trim(),
-    }),
-    { invalidate: [keys.upgrade, keys.machines, keys.status, keys.checkUpdates(channel)], success: 'Upgrade started — nodes will self-update' },
-  )
-  const cancel = useAction(() => api.cluster.cancelUpgrade({}), {
-    invalidate: [keys.upgrade, keys.machines],
-    success: 'Upgrade cancelled',
-  })
-
-  const status = upgrade.data
-  const target = normVer(version || checkQ.data?.latestVersion || status?.desiredVersion)
-  const rows = status?.machines?.length
-    ? status.machines
-    : (machines.data ?? []).map((m) => ({
-        machineId: m.id,
-        machineName: m.name,
-        agentVersion: m.agentVersion || '—',
-        arch: m.arch,
-        upgradeStatus: m.upgradeStatus,
-        upgradeMessage: m.upgradeMessage,
-        onTarget: false,
-      }))
-
-  const matchesTarget = (agentVersion?: string) => !!target && normVer(agentVersion) === target
-  const upgradable = rows.filter((m) => !matchesTarget(m.agentVersion))
-  const selectedUpgradable = selected.length
-    ? selected.filter((id) => upgradable.some((m) => m.machineId === id))
-    : upgradable.map((m) => m.machineId)
-  const canUpgrade = !!normVer(version) && selectedUpgradable.length > 0
-
-  const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
-
-  const latestLabel = checkQ.data?.latestVersion ? normVer(checkQ.data.latestVersion) : ''
-  const updateAvailable = !!checkQ.data?.updateAvailable
-
-  return (
-    <Page>
-      <PageHeader
-        title="Updates"
-        hideTitle
-        description="Each node shows its aetherixd version. Badges compare against the target version below (checked latest or cluster desired)."
-      />
-      <div className="space-y-4">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2"><ArrowUpCircle className="size-4" />Release</CardTitle>
-            <CardDescription>
-              This API is serving {st.data?.version || '—'} from {st.data?.servedBy || '—'}.
-              {latestLabel ? (updateAvailable ? ` Latest: ${latestLabel} available.` : ` Latest: ${latestLabel}.`) : ''}
-              {status?.desiredVersion
-                ? ` Cluster target: ${status.desiredVersion} (${status.onTarget}/${status.total} on target).`
-                : ''}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-3">
-              <Field label="Channel">
-                <Select value={channel} onChange={(e) => setChannel(e.target.value)}>
-                  <option value="latest">latest</option>
-                  <option value="stable">stable</option>
-                </Select>
-              </Field>
-              <Field label="Target version" hint="e.g. v0.1.0">
-                <Input value={version} onChange={(e) => setVersion(e.target.value)} placeholder="v0.1.0" />
-              </Field>
-              <Field label="Download mirror" hint="Optional; leave blank for GitHub Releases (Aetherix-code/AetherixCloud).">
-                <Input value={mirror} onChange={(e) => setMirror(e.target.value)} placeholder="https://…" />
-              </Field>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" variant="secondary" disabled={check.isPending} onClick={() => check.mutate(undefined)}>
-                Check for updates
-              </Button>
-              <Button size="sm" disabled={!canUpgrade || start.isPending} onClick={() => start.mutate(undefined)}>
-                Upgrade {selected.length ? `${selectedUpgradable.length} selected` : `${upgradable.length} behind`}
-              </Button>
-              {!!status?.desiredVersion && (
-                <Button size="sm" variant="ghost" disabled={cancel.isPending} onClick={() => cancel.mutate(undefined)}>
-                  Cancel target
-                </Button>
-              )}
-            </div>
-            {!!target && upgradable.length === 0 && rows.length > 0 && (
-              <p className="text-xs text-muted-foreground">Every machine is already on {target}.</p>
-            )}
-            <p className="text-xs text-muted-foreground">
-              Prefer downloading a cluster snapshot under Backups before a major upgrade. In local DinD (`AX_DEV`), binaries install then wait for a container restart.
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Machines</CardTitle>
-            <CardDescription>Version per node from heartbeat. Leave selection empty to upgrade every node that is behind the target.</CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
-            {upgrade.isLoading && machines.isLoading ? <div className="p-4"><ListSkeleton rows={3} /></div>
-              : upgrade.error && machines.error ? <div className="p-4"><QueryError error={upgrade.error} what="upgrade status" /></div>
-                : (
-                  <div className="divide-y">
-                    {rows.length === 0 && <p className="p-4 text-sm text-muted-foreground">No machines.</p>}
-                    {rows.map((m) => {
-                      const current = matchesTarget(m.agentVersion)
-                      const verLabel = m.agentVersion && m.agentVersion !== '—' ? normVer(m.agentVersion) : '—'
-                      const phase = m.upgradeStatus || ''
-                      return (
-                        <label key={m.machineId} className={`flex items-center gap-3 p-3 text-sm ${current ? 'opacity-60' : 'cursor-pointer hover:bg-muted/40'}`}>
-                          <Checkbox
-                            checked={selected.includes(m.machineId)}
-                            disabled={current}
-                            onCheckedChange={() => !current && toggle(m.machineId)}
-                            aria-label={`Select ${m.machineName}`}
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="font-medium">{m.machineName}</div>
-                            <div className="truncate text-xs text-muted-foreground">
-                              <span className="font-mono">aetherixd {verLabel}</span>
-                              {m.arch ? ` · ${m.arch}` : ''}
-                              {m.upgradeMessage ? ` · ${m.upgradeMessage}` : ''}
-                            </div>
-                          </div>
-                          {current ? <Badge tone="success">up to date</Badge>
-                            : phase ? <Badge tone={phase === 'failed' ? 'danger' : 'warning'}>{phase}</Badge>
-                              : target ? <Badge tone="warning">behind</Badge>
-                                : <Badge>idle</Badge>}
-                        </label>
-                      )
-                    })}
-                  </div>
-                )}
-          </CardContent>
-        </Card>
-      </div>
     </Page>
   )
 }

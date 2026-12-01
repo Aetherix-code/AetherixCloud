@@ -13,7 +13,8 @@ import { AuditSettings } from '@/routes/audit'
 import { ConsentPage } from '@/routes/consent'
 import { SetupPage } from '@/routes/setup'
 import { useSetupStatus } from '@/lib/queries'
-import { AgentsSettings, BackupsSettings, GeneralSettings, GithubSettings, S3TargetsSettings, UpdatesSettings, UsersSettings } from '@/routes/settings'
+import { UpdatesSettings } from '@/features/updates'
+import { AgentsSettings, BackupsSettings, GeneralSettings, GithubSettings, S3TargetsSettings, UsersSettings } from '@/routes/settings'
 
 const rootRoute = createRootRoute({ component: Outlet })
 
