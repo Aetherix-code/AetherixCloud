@@ -15,9 +15,10 @@ import { Empty, ListSkeleton, QueryError } from '@/components/ui/states'
 import { MachineRole, MachineState, ReplicaState, type Machine } from '@/gen/aetherix/v1/types_pb'
 import { api, isMock } from '@/lib/api'
 import {
-  fetchBuildConcurrency, fetchBuildImageRetain, saveBuildConcurrency, saveBuildImageRetain,
+  fetchBuildConcurrency, fetchBuildImageRetain, pruneUnusedImages, saveBuildConcurrency, saveBuildImageRetain,
   type BuildConcurrencyConfig, type BuildImageRetainConfig,
 } from '@/lib/extras'
+import { toast } from '@/components/ui/toast'
 import { keys, useAction, useMachines } from '@/lib/queries'
 import { isLastRoleHolder } from '@/lib/roles'
 import { MachineBadge, ReplicaBadge, roleDescription, roleLabel } from '@/lib/status'
@@ -82,6 +83,13 @@ export function ClusterPage() {
   }, [imgQ.data])
   const saveConc = useAction(() => saveBuildConcurrency(conc), { invalidate: [['build-concurrency']], success: 'Build concurrency saved' })
   const saveImg = useAction(() => saveBuildImageRetain(img), { invalidate: [['build-images']], success: 'Image retain saved' })
+  const pruneImg = useAction(async () => {
+    const res = await pruneUnusedImages()
+    const removed = (res.machines ?? []).reduce((n, m) => n + (m.removed?.length ?? 0), 0)
+    const errs = (res.machines ?? []).filter((m) => m.error)
+    if (errs.length) toast.error(`Pruned ${removed} image(s); ${errs.length} machine(s) failed`)
+    return { removed, machines: res.machines?.length ?? 0 }
+  }, { success: (r) => `Pruned ${r.removed} unused image(s) across ${r.machines} machine(s)` })
   const versions = [...new Set((q.data ?? []).map((m) => m.agentVersion?.replace(/^v/, '') || '').filter(Boolean))]
   const skew = versions.length > 1
   return (
@@ -147,7 +155,7 @@ export function ClusterPage() {
             How many local registry image tags to keep per service after each successful build. Older tags are pruned; the currently deployed image stays local.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
           {imgQ.isError ? <p className="text-sm text-muted-foreground">Image retain settings unavailable on this node.</p> : (
             <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); saveImg.mutate(undefined) }}>
               <Field label="Retain per service" hint="Default 5. Applies after the next successful build.">
@@ -163,6 +171,23 @@ export function ClusterPage() {
               <Button type="submit" size="sm" disabled={saveImg.isPending}>Save</Button>
             </form>
           )}
+          <div className="flex flex-wrap items-center gap-3 border-t pt-4">
+            <div className="min-w-0 flex-1 text-sm text-muted-foreground">
+              Remove tags beyond the retain limit, orphaned service images, and dangling layers on every live machine. Build cache is kept.
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={pruneImg.isPending || imgQ.isError}
+              onClick={() => {
+                if (!confirm('Prune unused images on all machines now? Currently deployed images and the retain set are kept.')) return
+                pruneImg.mutate(undefined)
+              }}
+            >
+              {pruneImg.isPending ? 'Pruning…' : 'Prune unused images'}
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </Page>

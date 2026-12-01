@@ -43,6 +43,11 @@ func (s *Server) registerSettingsTools() {
 			return c.httpJSON(ctx, "PUT", "/api/build-images", map[string]any{"retain": in.Retain})
 		})
 
+	register(s, "prune_build_images", "Prune unused local registry images on every live machine (retain policy + orphans + dangling layers).", auth.LevelAdmin, write("Prune build images", true),
+		func(ctx context.Context, c *call, _ empty) (any, error) {
+			return c.httpJSON(ctx, "POST", "/api/build-images/prune", nil)
+		})
+
 	register(s, "list_s3_targets", "Named S3-compatible destinations for volume backups and cluster snapshots.", auth.LevelRead, ro("List S3 targets"),
 		func(ctx context.Context, c *call, _ empty) (any, error) {
 			return c.httpJSON(ctx, "GET", "/api/s3-targets", nil)

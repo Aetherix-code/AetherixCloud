@@ -137,6 +137,22 @@ export async function saveBuildImageRetain(cfg: Partial<BuildImageRetainConfig>)
   await sendJSON('/api/build-images', 'PUT', cfg)
 }
 
+export type ImagePruneMachineResult = {
+  machine_id: string
+  removed?: string[]
+  kept: number
+  error?: string
+}
+
+export type ImagePruneResult = {
+  machines: ImagePruneMachineResult[]
+}
+
+/** Apply retain policy + remove orphan/dangling images on every live machine. */
+export async function pruneUnusedImages(): Promise<ImagePruneResult> {
+  return sendJSON('/api/build-images/prune', 'POST')
+}
+
 export async function fetchBuildConcurrency(): Promise<BuildConcurrencyConfig> {
   return getJSON('/api/build-concurrency')
 }

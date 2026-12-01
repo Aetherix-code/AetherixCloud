@@ -31,6 +31,8 @@ const (
 	ImagePath = "/api/builds/image"
 	// ImagesConfigPath is the cluster-wide local image retain setting.
 	ImagesConfigPath = "/api/build-images"
+	// ImagesPrunePath runs an unused-image prune on every live machine.
+	ImagesPrunePath = "/api/build-images/prune"
 	// ConcurrencyConfigPath is max parallel builds per builder (excess stay queued).
 	ConcurrencyConfigPath = "/api/build-concurrency"
 	// ResultPrefix starts the final line of an upload response body.
@@ -69,6 +71,7 @@ func (a *API) Handlers() map[string]http.Handler {
 		ListPath:              a.guard(http.HandlerFunc(a.handleListBuilds)),
 		ImagePath:             a.guard(http.HandlerFunc(a.handleImage)),
 		ImagesConfigPath:      a.guard(http.HandlerFunc(a.handleImagesConfig)),
+		ImagesPrunePath:       a.guard(http.HandlerFunc(a.handleImagesPrune)),
 		ConcurrencyConfigPath: a.guard(http.HandlerFunc(a.handleConcurrencyConfig)),
 	}
 }
@@ -524,6 +527,109 @@ func (a *API) handleImagesConfig(w http.ResponseWriter, r *http.Request) {
 	default:
 		http.Error(w, "method not allowed", 405)
 	}
+}
+
+// machinePruneResult is one node's contribution to a cluster prune.
+type machinePruneResult struct {
+	MachineID string   `json:"machine_id"`
+	Removed   []string `json:"removed,omitempty"`
+	Kept      int      `json:"kept"`
+	Error     string   `json:"error,omitempty"`
+}
+
+func (a *API) handleImagesPrune(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "POST only", http.StatusMethodNotAllowed)
+		return
+	}
+	if a.RequireAdmin != nil {
+		if err := a.RequireAdmin(r); err != nil {
+			http.Error(w, err.Error(), http.StatusForbidden)
+			return
+		}
+	}
+
+	// Peer hop: prune only this node.
+	if r.Header.Get(proxiedHeader) != "" {
+		res := a.pruneLocal(r.Context())
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(res)
+		return
+	}
+
+	ms, err := store.ListMachines(r.Context(), a.Store)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	out := struct {
+		Machines []machinePruneResult `json:"machines"`
+	}{}
+	sawSelf := false
+	for _, m := range ms {
+		if m.State == v1.MachineState_MACHINE_STATE_DOWN {
+			continue
+		}
+		if m.Id == a.Self {
+			sawSelf = true
+			out.Machines = append(out.Machines, a.pruneLocal(r.Context()))
+			continue
+		}
+		if m.MeshIp == "" || a.HTTPClient == nil || a.PeerURL == nil {
+			out.Machines = append(out.Machines, machinePruneResult{MachineID: m.Id, Error: "unreachable"})
+			continue
+		}
+		peer, err := a.prunePeer(r.Context(), m)
+		if err != nil {
+			out.Machines = append(out.Machines, machinePruneResult{MachineID: m.Id, Error: err.Error()})
+			continue
+		}
+		out.Machines = append(out.Machines, peer)
+	}
+	if !sawSelf {
+		out.Machines = append(out.Machines, a.pruneLocal(r.Context()))
+	}
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(out)
+}
+
+func (a *API) pruneLocal(ctx context.Context) machinePruneResult {
+	id := a.Self
+	if a.Worker == nil {
+		return machinePruneResult{MachineID: id, Error: "no build worker on this node"}
+	}
+	res := a.Worker.PruneUnusedImages(ctx, io.Discard)
+	return machinePruneResult{MachineID: a.Worker.Self, Removed: res.Removed, Kept: res.Kept, Error: res.Error}
+}
+
+func (a *API) prunePeer(ctx context.Context, m *v1.Machine) (machinePruneResult, error) {
+	u, err := url.Parse(a.PeerURL(m.MeshIp))
+	if err != nil {
+		return machinePruneResult{}, err
+	}
+	u.Path = ImagesPrunePath
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, u.String(), nil)
+	if err != nil {
+		return machinePruneResult{}, err
+	}
+	req.Header.Set(proxiedHeader, "1")
+	resp, err := a.HTTPClient.Do(req)
+	if err != nil {
+		return machinePruneResult{}, err
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode >= 300 {
+		return machinePruneResult{}, fmt.Errorf("%s: %s", resp.Status, strings.TrimSpace(string(body)))
+	}
+	var res machinePruneResult
+	if err := json.Unmarshal(body, &res); err != nil {
+		return machinePruneResult{}, err
+	}
+	if res.MachineID == "" {
+		res.MachineID = m.Id
+	}
+	return res, nil
 }
 
 func (a *API) handleConcurrencyConfig(w http.ResponseWriter, r *http.Request) {
