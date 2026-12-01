@@ -228,17 +228,8 @@ export function AgentsSettings() {
       <div className="space-y-4">
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-2"><Bot className="size-4" />Connector URL</CardTitle><CardDescription>Add as a custom connector in ChatGPT or Claude and sign in with your AetherixCloud account (OAuth 2.1). Served by every node.</CardDescription></CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent>
             <CopyBox text={url} />
-            <p className="text-xs text-muted-foreground">
-              Behind Cloudflare, three separate controls can block Claude after sign-in (OAuth uses{' '}
-              <code className="rounded bg-muted px-1">python-httpx</code>; post-auth <code className="rounded bg-muted px-1">/mcp</code> uses{' '}
-              <code className="rounded bg-muted px-1">Claude-User</code>): (1) Security → Settings → Bot traffic →{' '}
-              <span className="font-medium">AI Crawler and Agent access policies</span> → Agent = Allow; (2) Security → Bots →{' '}
-              <span className="font-medium">Bot Fight Mode</span> / Super Bot Fight Mode Off (or WAF Skip for{' '}
-              <code className="rounded bg-muted px-1">160.79.104.0/21</code>); (3) Caching → Browser Cache TTL = Respect Existing Headers, and purge{' '}
-              <code className="rounded bg-muted px-1">cloud.*</code> after upgrades.
-            </p>
           </CardContent>
         </Card>
         <Card>
