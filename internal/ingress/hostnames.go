@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	v1 "github.com/aetherix/aetherixcloud/gen/aetherix/v1"
+	"github.com/aetherix/aetherixcloud/internal/names"
 	"github.com/aetherix/aetherixcloud/internal/store"
 	"google.golang.org/protobuf/proto"
 )
@@ -27,24 +28,7 @@ type HostOptions struct {
 }
 
 // Slug makes a DNS label from a name.
-func Slug(s string) string {
-	var b strings.Builder
-	dash := false
-	for _, r := range strings.ToLower(s) {
-		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
-			b.WriteRune(r)
-			dash = false
-		} else if !dash && b.Len() > 0 {
-			b.WriteByte('-')
-			dash = true
-		}
-	}
-	out := strings.TrimRight(b.String(), "-")
-	if len(out) > 60 {
-		out = strings.TrimRight(out[:60], "-")
-	}
-	return out
-}
+func Slug(s string) string { return names.Slug(s) }
 
 // DefaultHostname returns the generated hostname for a service, or "" when no
 // suitable base is known (no cluster domain and no public IP outside dev).

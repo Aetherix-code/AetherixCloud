@@ -13,6 +13,7 @@ import (
 	v1 "github.com/aetherix/aetherixcloud/gen/aetherix/v1"
 	"github.com/aetherix/aetherixcloud/gen/aetherix/v1/aetherixv1connect"
 	"github.com/aetherix/aetherixcloud/internal/ingress"
+	"github.com/aetherix/aetherixcloud/internal/names"
 	"github.com/aetherix/aetherixcloud/internal/runtime"
 	"github.com/aetherix/aetherixcloud/internal/store"
 	"google.golang.org/protobuf/proto"
@@ -48,6 +49,9 @@ func NormalizeSpec(spec *v1.ServiceSpec) *v1.ServiceSpec {
 func (s *serviceSvc) CreateService(ctx context.Context, req *connect.Request[v1.CreateServiceRequest]) (*connect.Response[v1.CreateServiceResponse], error) {
 	if req.Msg.Name == "" {
 		return nil, errInvalid("name is required")
+	}
+	if !names.Valid(req.Msg.Name) {
+		return nil, errInvalid("name must be lowercase letters, digits, and dashes (DNS-safe, e.g. my-api)")
 	}
 	p, err := s.project(ctx, req.Msg.Project)
 	if err != nil {

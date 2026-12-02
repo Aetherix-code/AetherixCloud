@@ -69,6 +69,24 @@ func TestResolve(t *testing.T) {
 	require.False(t, auth)
 }
 
+func TestResolveSlugProjectName(t *testing.T) {
+	st := store.NewMemory()
+	ctx := context.Background()
+	require.NoError(t, store.PutProject(ctx, st, &v1.Project{Id: "p3", Name: "My App"}))
+	require.NoError(t, store.PutService(ctx, st, &v1.Service{Id: "s3", ProjectId: "p3", Name: "mysql"}))
+	require.NoError(t, store.PutReplica(ctx, st, &v1.Replica{
+		Id: "r5", ServiceId: "s3", ContainerIp: "10.210.1.200",
+		State: v1.ReplicaState_REPLICA_STATE_RUNNING, DesiredRunning: true,
+	}))
+	s := &Server{Store: st}
+
+	ips, auth, err := s.Resolve(ctx, "mysql.my-app.internal.")
+	require.NoError(t, err)
+	require.True(t, auth)
+	require.Len(t, ips, 1)
+	require.Equal(t, "10.210.1.200", ips[0].String())
+}
+
 func TestServeDNS(t *testing.T) {
 	s := setup(t)
 	q := new(mdns.Msg)

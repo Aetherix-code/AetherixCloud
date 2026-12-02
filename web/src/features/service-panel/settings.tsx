@@ -15,7 +15,7 @@ import { guessHttpPort, guessHttpPortSource } from '@/lib/ports'
 import { keys, useAction, useMachines, useProject } from '@/lib/queries'
 import { detectPlan, loadBuildPlan } from '@/lib/railpack'
 import { emptyVolume, volumeFromSpec, volumeToSpec, volumeValid, type VolumeDraft } from '@/lib/volumes'
-import { copy, formatBytes, tsDate } from '@/lib/utils'
+import { copy, dnsLabel, formatBytes, tsDate } from '@/lib/utils'
 
 function Section({ title, description, children, icon }: { title: string; description?: string; children: React.ReactNode; icon?: React.ReactNode }) {
   return (
@@ -231,8 +231,8 @@ function PortsSection({ service }: { service: Service }) {
   const project = useProject(service.projectId)
   const [mode, setMode] = useState('internal')
   const [containerPort, setContainerPort] = useState(ports[0]?.containerPort || 8080)
-  const svcName = (service.name || '').toLowerCase()
-  const projectName = (project.data?.project?.name || '').toLowerCase()
+  const svcName = dnsLabel(service.name || '')
+  const projectName = dnsLabel(project.data?.project?.name || '')
   const shortHost = svcName ? `${svcName}.internal` : ''
   const scopedHost = svcName && projectName ? `${svcName}.${projectName}.internal` : ''
 

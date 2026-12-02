@@ -5,6 +5,7 @@ import (
 
 	"connectrpc.com/connect"
 	v1 "github.com/aetherix/aetherixcloud/gen/aetherix/v1"
+	"github.com/aetherix/aetherixcloud/internal/names"
 	"github.com/aetherix/aetherixcloud/internal/store"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -14,6 +15,9 @@ type projectSvc struct{ *server }
 func (s *projectSvc) CreateProject(ctx context.Context, req *connect.Request[v1.CreateProjectRequest]) (*connect.Response[v1.CreateProjectResponse], error) {
 	if req.Msg.Name == "" {
 		return nil, errInvalid("name is required")
+	}
+	if !names.Valid(req.Msg.Name) {
+		return nil, errInvalid("name must be lowercase letters, digits, and dashes (DNS-safe, e.g. my-app)")
 	}
 	if ps, _ := store.ListProto[v1.Project](ctx, s.Store, store.TableProjects, store.Query{Where: map[string]string{"name": req.Msg.Name}}); len(ps) > 0 {
 		return nil, connect.NewError(connect.CodeAlreadyExists, errorf("project %q exists", req.Msg.Name))
@@ -54,6 +58,9 @@ func (s *projectSvc) UpdateProject(ctx context.Context, req *connect.Request[v1.
 		return nil, err
 	}
 	if name := req.Msg.Name; name != "" && name != p.Name {
+		if !names.Valid(name) {
+			return nil, errInvalid("name must be lowercase letters, digits, and dashes (DNS-safe, e.g. my-app)")
+		}
 		if ps, _ := store.ListProto[v1.Project](ctx, s.Store, store.TableProjects, store.Query{Where: map[string]string{"name": name}}); len(ps) > 0 {
 			return nil, connect.NewError(connect.CodeAlreadyExists, errorf("project %q exists", name))
 		}

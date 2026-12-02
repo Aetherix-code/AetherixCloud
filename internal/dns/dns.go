@@ -21,6 +21,7 @@ import (
 	"time"
 
 	v1 "github.com/aetherix/aetherixcloud/gen/aetherix/v1"
+	"github.com/aetherix/aetherixcloud/internal/names"
 	"github.com/aetherix/aetherixcloud/internal/store"
 	mdns "github.com/miekg/dns"
 )
@@ -61,22 +62,35 @@ func (s *Server) Resolve(ctx context.Context, name string) (ips []net.IP, author
 		}
 		return ips, true, nil
 	case len(labels) == 1 || len(labels) == 2:
-		where := map[string]string{"name": labels[0]}
+		where := map[string]string{}
 		if len(labels) == 2 {
-			ps, err := store.ListProto[v1.Project](ctx, s.Store, store.TableProjects, store.Query{Where: map[string]string{"name": labels[1]}})
+			ps, err := store.ListProto[v1.Project](ctx, s.Store, store.TableProjects, store.Query{})
 			if err != nil {
 				return nil, true, err
 			}
-			if len(ps) == 0 {
+			var projectID string
+			for _, p := range ps {
+				if names.Match(p.Name, labels[1]) {
+					projectID = p.Id
+					break
+				}
+			}
+			if projectID == "" {
 				return nil, true, nil
 			}
-			where["project_id"] = ps[0].Id
+			where["project_id"] = projectID
 		}
 		svcs, err := store.ListServices(ctx, s.Store, where)
 		if err != nil {
 			return nil, true, err
 		}
+		var matched []*v1.Service
 		for _, svc := range svcs {
+			if names.Match(svc.Name, labels[0]) {
+				matched = append(matched, svc)
+			}
+		}
+		for _, svc := range matched {
 			reps, err := store.ListReplicas(ctx, s.Store, map[string]string{"service_id": svc.Id})
 			if err != nil {
 				return nil, true, err

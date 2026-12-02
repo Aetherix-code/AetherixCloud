@@ -48,6 +48,23 @@ export function shortId(id: string): string {
   return id.length > 8 ? id.slice(0, 8) : id
 }
 
+/** DNS label for mesh hostnames (<service>.<project>.internal); matches server names.Slug. */
+export function dnsLabel(name: string): string {
+  let out = ''
+  let dash = false
+  for (const ch of name.toLowerCase()) {
+    if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')) {
+      out += ch
+      dash = false
+    } else if (!dash && out.length > 0) {
+      out += '-'
+      dash = true
+    }
+  }
+  out = out.replace(/-+$/g, '')
+  return out.length > 60 ? out.slice(0, 60).replace(/-+$/g, '') : out
+}
+
 export function copy(text: string) {
   return navigator.clipboard?.writeText(text)
 }
