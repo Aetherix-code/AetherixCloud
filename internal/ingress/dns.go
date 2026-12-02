@@ -12,6 +12,12 @@ type Resolver interface {
 	LookupHost(ctx context.Context, host string) ([]string, error)
 }
 
+// IsWildcardHostname reports whether hostname is a DNS wildcard (e.g. "*.example.com").
+// Those skip Let's Encrypt; TLS is expected at a CDN/proxy (or Caddy's internal CA on the origin).
+func IsWildcardHostname(hostname string) bool {
+	return strings.HasPrefix(strings.ToLower(strings.TrimSpace(hostname)), "*.")
+}
+
 // DNSHints explains which records a user must create for hostname. ips are
 // the ingress machines' public addresses; defaultHost (optional) is the
 // generated hostname usable as a CNAME target.
@@ -33,8 +39,8 @@ func DNSHints(hostname string, ips []string, defaultHost string) []string {
 	if len(out) == 0 {
 		out = append(out, fmt.Sprintf("Point an A/AAAA record for %s at any ingress machine's public IP", hostname))
 	}
-	if strings.HasPrefix(hostname, "*.") {
-		out = append(out, "wildcard hostnames need a DNS-01 provider (set AX_DNS_CLOUDFLARE_TOKEN)")
+	if IsWildcardHostname(hostname) {
+		out = append(out, "wildcard hostnames skip Let's Encrypt — terminate TLS at your CDN (e.g. Cloudflare proxy), or use an exact hostname instead")
 	}
 	return out
 }

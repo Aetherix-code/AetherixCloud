@@ -215,6 +215,17 @@ func (c *Controller) MaintainDomains(ctx context.Context) error {
 	canProbe := self != nil && IsIngress(self)
 	sharedStorage := c.Options.Storage != nil // Caddy persists certs into the store
 	for _, d := range domains {
+		if IsWildcardHostname(d.Hostname) {
+			if d.TlsState == "external" && d.TlsExpiresAt == nil {
+				continue
+			}
+			n := proto.Clone(d).(*v1.Domain)
+			n.TlsState, n.TlsExpiresAt = "external", nil
+			if err := store.PutDomain(ctx, c.Store, n); err != nil {
+				return err
+			}
+			continue
+		}
 		exp, ok := c.certExpiry(ctx, d.Hostname, canProbe)
 		want, wantExp := "pending", (*timestamppb.Timestamp)(nil)
 		if ok && exp.After(c.now()) {

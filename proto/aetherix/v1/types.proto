@@ -323,7 +323,7 @@ message Domain {
   string service_id = 2;
   string hostname = 3;
   int32 port = 4;
-  // "pending" | "active" | "error"
+  // "pending" | "active" | "error" | "external" (wildcard: no ACME; CDN/proxy TLS)
   string tls_state = 5;
   bool generated = 6;  // true for sslip.io / localhost defaults
   google.protobuf.Timestamp tls_expires_at = 7;

@@ -146,6 +146,19 @@ func TestGenerateDevAndDNS01AndStorage(t *testing.T) {
 	require.Contains(t, s, `"subjects":["*.apps.test"]`)
 	require.Contains(t, s, `"automate":["*.apps.test"]`)
 	require.Contains(t, s, `"api_token":"cf"`)
+
+	// Explicit "*.zone" domain routes use internal CA — no ACME / DNS-01 automate for that subject.
+	in = Input{Domains: []*v1.Domain{{Id: "w", Hostname: "*.apps.test"}, {Id: "x", Hostname: "web.apps.test"}},
+		Services: map[string]*v1.Service{},
+		Options:  Options{DNS01: &DNS01{Provider: "cloudflare", APIToken: "cf", Wildcards: []string{"apps.test"}}}}
+	cfg, _ = Generate(in)
+	raw, _ = json.Marshal(cfg)
+	s = string(raw)
+	require.Contains(t, s, `"subjects":["*.apps.test"]`)
+	require.Contains(t, s, `"module":"internal"`)
+	require.NotContains(t, s, `"automate"`)
+	require.True(t, IsWildcardHostname("*.Apps.Test"))
+	require.False(t, IsWildcardHostname("app.example.com"))
 }
 
 func TestDNSHintsAndVerify(t *testing.T) {
@@ -153,6 +166,8 @@ func TestDNSHintsAndVerify(t *testing.T) {
 	require.Contains(t, h[0], "A  203.0.113.7")
 	require.Contains(t, h[1], "CNAME")
 	require.Contains(t, DNSHints("x.localhost", nil, "")[0], "127.0.0.1")
+	wh := DNSHints("*.example.com", []string{"203.0.113.7"}, "")
+	require.Contains(t, wh[len(wh)-1], "skip Let")
 	r := fakeResolver{"app.example.com": {"203.0.113.7"}, "bad.example.com": {"9.9.9.9"}}
 	require.True(t, VerifyDomain(context.Background(), r, "app.example.com", []string{"203.0.113.7"}).Verified)
 	res := VerifyDomain(context.Background(), r, "bad.example.com", []string{"203.0.113.7"})

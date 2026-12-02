@@ -229,6 +229,22 @@ func tlsApp(o Options, hosts []string) map[string]any {
 	}
 	var policies []any
 	tlsCfg := map[string]any{}
+	// Explicit "*.zone" domain routes skip ACME (CDN/proxy terminates public TLS).
+	// Use Caddy's internal CA on the origin so Cloudflare Full still works.
+	var wildcardHosts []string
+	wildcardSet := map[string]bool{}
+	for _, h := range hosts {
+		if IsWildcardHostname(h) {
+			wildcardHosts = append(wildcardHosts, h)
+			wildcardSet[strings.ToLower(h)] = true
+		}
+	}
+	if len(wildcardHosts) > 0 {
+		policies = append(policies, map[string]any{
+			"subjects": wildcardHosts,
+			"issuers":  []any{map[string]any{"module": "internal"}},
+		})
+	}
 	if o.DNS01 != nil && o.DNS01.APIToken != "" {
 		prov := o.DNS01.Provider
 		if prov == "" {
@@ -237,9 +253,17 @@ func tlsApp(o Options, hosts []string) map[string]any {
 		var subjects []string
 		for _, z := range o.DNS01.Wildcards {
 			z = strings.Trim(strings.ToLower(z), ".")
+			subj := "*." + z
+			if wildcardSet[subj] {
+				// User added "*."+z as a domain route — skip ACME for that pattern.
+				continue
+			}
 			for _, h := range hosts {
+				if IsWildcardHostname(h) {
+					continue
+				}
 				if covered(h, z) {
-					subjects = append(subjects, "*."+z)
+					subjects = append(subjects, subj)
 					break
 				}
 			}

@@ -471,9 +471,16 @@ export function createMockTransport(): Transport {
       }),
       listDomains: (r) => ({ domains: db.domains.filter((d) => d.serviceId === r.serviceId) }),
       addDomain: (r) => {
-        const d = create(DomainSchema, { id: nid('dom'), serviceId: r.serviceId, hostname: r.hostname, port: r.port, tlsState: 'pending', tlsExpiresAt: timestampFromDate(new Date(Date.now() + 86400000 * 90)) })
+        const wildcard = r.hostname.startsWith('*.')
+        const d = create(DomainSchema, {
+          id: nid('dom'), serviceId: r.serviceId, hostname: r.hostname, port: r.port,
+          tlsState: wildcard ? 'external' : 'pending',
+          tlsExpiresAt: wildcard ? undefined : timestampFromDate(new Date(Date.now() + 86400000 * 90)),
+        })
         db.domains.push(d)
-        return { domain: d, dnsHints: [`${r.hostname}. CNAME web-shop.203-0-113-1.sslip.io.`, `or  A  203.0.113.1`] }
+        const hints = [`${r.hostname}. CNAME web-shop.203-0-113-1.sslip.io.`, `or  A  203.0.113.1`]
+        if (wildcard) hints.push('wildcard hostnames skip Let’s Encrypt — terminate TLS at your CDN (e.g. Cloudflare proxy)')
+        return { domain: d, dnsHints: hints }
       },
       removeDomain: (r) => {
         db.domains = db.domains.filter((d) => d.id !== r.domainId)

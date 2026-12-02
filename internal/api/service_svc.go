@@ -393,7 +393,12 @@ func (s *serviceSvc) AddDomain(ctx context.Context, req *connect.Request[v1.AddD
 		if strings.ContainsAny(host, " /:") {
 			return nil, errInvalid("invalid hostname %q", req.Msg.Hostname)
 		}
-		d = &v1.Domain{Id: newID(), ServiceId: svc.Id, Hostname: host, Port: req.Msg.Port, TlsState: "pending"}
+		tlsState := "pending"
+		if ingress.IsWildcardHostname(host) {
+			// Skip Let's Encrypt for "*.example.com"; public TLS is expected at a CDN/proxy.
+			tlsState = "external"
+		}
+		d = &v1.Domain{Id: newID(), ServiceId: svc.Id, Hostname: host, Port: req.Msg.Port, TlsState: tlsState}
 	}
 	if existing, _ := store.ListDomains(ctx, s.Store, ""); len(existing) > 0 {
 		for _, row := range existing {

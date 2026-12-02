@@ -403,20 +403,23 @@ function DomainsSection({ service, domains }: { service: Service; domains: Domai
             No public URL yet. Enable the default domain or add a custom hostname to expose this service over HTTPS.
           </p>
         )}
-        {domains.map((d) => (
+        {domains.map((d) => {
+          const wildcard = d.hostname.startsWith('*.') || d.tlsState === 'external'
+          return (
           <div key={d.id} className="flex items-center gap-2 p-2.5 text-sm">
-            <a className="min-w-0 flex-1 truncate hover:underline" href={`https://${d.hostname}`} target="_blank" rel="noreferrer">{d.hostname}</a>
+            <a className="min-w-0 flex-1 truncate hover:underline" href={`https://${d.hostname.replace(/^\*\./, '')}`} target="_blank" rel="noreferrer">{d.hostname}</a>
             <span className="font-mono text-xs text-muted-foreground">→ :{d.port}</span>
             {d.generated && <Badge>default</Badge>}
             <Badge
-              tone={d.tlsState === 'active' || d.tlsState === 'issued' ? 'success' : d.tlsState === 'error' ? 'danger' : 'warning'}
-              title={tsDate(d.tlsExpiresAt)?.toLocaleDateString()}
+              tone={wildcard ? 'info' : d.tlsState === 'active' || d.tlsState === 'issued' ? 'success' : d.tlsState === 'error' ? 'danger' : 'warning'}
+              title={wildcard ? 'Let’s Encrypt skipped — terminate TLS at your CDN/proxy' : tsDate(d.tlsExpiresAt)?.toLocaleDateString()}
             >
-              {d.tlsState || 'pending'}
+              {wildcard ? 'external' : (d.tlsState || 'pending')}
             </Badge>
             <Button variant="ghost" size="icon" className="size-7" aria-label={`Remove ${d.hostname}`} onClick={() => remove.mutate(d.id)}><Trash2 /></Button>
           </div>
-        ))}
+          )
+        })}
       </div>
       {!hasDefault && (
         <div className="flex flex-wrap items-end gap-2 rounded-md border border-dashed bg-muted/30 p-3">
@@ -431,7 +434,7 @@ function DomainsSection({ service, domains }: { service: Service; domains: Domai
       <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); add.mutate(undefined) }}>
         <div className="min-w-[12rem] flex-1">
           <Field label="Custom hostname">
-            <Input value={host} onChange={(e) => setHost(e.target.value)} placeholder="app.example.com" aria-label="Custom hostname" />
+            <Input value={host} onChange={(e) => setHost(e.target.value)} placeholder="app.example.com or *.example.com" aria-label="Custom hostname" />
           </Field>
         </div>
         <Field label="Port" hint={!hasDefault ? undefined : portHint}>
@@ -442,7 +445,13 @@ function DomainsSection({ service, domains }: { service: Service; domains: Domai
       {hints.length > 0 && (
         <div className="rounded-md border bg-muted/40 p-2.5 text-xs"><div className="mb-1 font-medium">Point your DNS at this cluster:</div>{hints.map((h) => <div key={h}><code>{h}</code></div>)}</div>
       )}
-      {domains.some((d) => !d.tlsState || d.tlsState === 'pending') && (
+      {(host.trim().startsWith('*.') || domains.some((d) => d.hostname.startsWith('*.') || d.tlsState === 'external')) && (
+        <p className="text-xs text-muted-foreground">
+          Wildcard domains (<code>*.example.com</code>) skip Let’s Encrypt.
+          Terminate TLS at your CDN/proxy (e.g. Cloudflare orange-cloud) and point DNS at this cluster — no proxy toggle needed for cert issuance.
+        </p>
+      )}
+      {domains.some((d) => (!d.tlsState || d.tlsState === 'pending') && !d.hostname.startsWith('*.') && d.tlsState !== 'external') && (
         <p className="text-xs text-muted-foreground">
           TLS stays <span className="font-medium">pending</span> until Caddy finishes ACME (Let’s Encrypt).
           Ports 80 and 443 must be reachable on an ingress node, and at least one replica should be running.
