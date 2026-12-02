@@ -12,7 +12,7 @@ import { api, errMessage } from '@/lib/api'
 import { keys } from '@/lib/queries'
 import { Dot } from '@/lib/status'
 import type { Tone } from '@/components/ui/badge'
-import { layoutServices } from '@/lib/layout'
+import { layoutServices, resolveCanvasPositions } from '@/lib/layout'
 import type { RefEdge } from '@/lib/refs'
 import { cn } from '@/lib/utils'
 
@@ -76,18 +76,6 @@ export function ProjectCanvas({ projectId, environmentId, services, replicas, do
   onSelect: (id?: string) => void
 }) {
   const qc = useQueryClient()
-  const initial = useCallback(
-    (s: Service, auto: Record<string, { x: number; y: number }>) => {
-      let saved: Record<string, { x: number; y: number }> = {}
-      try {
-        saved = JSON.parse(localStorage.getItem(posKey(projectId)) ?? '{}')
-      } catch {
-        /* ignore corrupt layout */
-      }
-      return saved[s.id] ?? auto[s.name]
-    },
-    [projectId],
-  )
 
   const [nodes, setNodes, onNodesChange] = useNodesState<ServiceNode>([])
   const [rfEdges, setEdges] = useEdgesState<Edge>([])
@@ -98,15 +86,29 @@ export function ProjectCanvas({ projectId, environmentId, services, replicas, do
 
   useEffect(() => {
     const auto = layoutServices(services.map((s) => s.name), edges)
+    let saved: Record<string, { x: number; y: number }> = {}
+    try {
+      saved = JSON.parse(localStorage.getItem(posKey(projectId)) ?? '{}')
+    } catch {
+      /* ignore corrupt layout */
+    }
+    const { positions, added } = resolveCanvasPositions(services, auto, saved)
+    if (Object.keys(added).length) {
+      try {
+        localStorage.setItem(posKey(projectId), JSON.stringify({ ...saved, ...added }))
+      } catch {
+        /* storage unavailable */
+      }
+    }
     setNodes(() =>
       services.map((s) => ({
         id: s.id,
         type: 'service' as const,
-        position: initial(s, auto),
+        position: positions[s.id] ?? { x: 0, y: 0 },
         data: { service: s, replicas: replicas.filter((r) => r.serviceId === s.id), domain: domains.find((d) => d.serviceId === s.id && !d.generated) ?? domains.find((d) => d.serviceId === s.id), selected: s.id === selected },
       })),
     )
-  }, [services, replicas, domains, selected, edges, initial, setNodes])
+  }, [services, replicas, domains, selected, edges, projectId, setNodes])
 
   useEffect(() => {
     const byName = new Map(services.map((s) => [s.name, s.id]))
