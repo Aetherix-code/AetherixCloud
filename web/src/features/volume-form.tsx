@@ -33,7 +33,7 @@ export function VolumeFields({ value, onChange, nameHint, className }: {
         </Field>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Size limit (MiB)" hint="0 = no limit. Applied when the volume is first created (Docker local driver size opt; needs host quotas to enforce).">
+        <Field label="Size limit (MiB)" hint="0 = no limit. Recorded at create time; enforced only if the host supports Docker volume quotas (e.g. XFS+pquota).">
           <Input type="number" min={0} value={value.sizeMiB} onChange={(e) => set('sizeMiB', Math.max(0, Number(e.target.value) || 0))} />
         </Field>
         <Field label="Backup policy">

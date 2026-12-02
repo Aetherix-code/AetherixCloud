@@ -230,8 +230,10 @@ func (d *Docker) CreateContainer(ctx context.Context, s ContainerSpec) (string, 
 }
 
 // ensureVolume creates a named Docker volume if missing. When sizeBytes > 0,
-// the local driver's "size" option is set (enforced only on hosts with quota
-// support). Existing volumes are left unchanged — Docker cannot resize them.
+// we request the local driver's "size" option and always record intent on a
+// label. If the host has no quota support (typical ext4/overlay2), Docker
+// rejects the size opt — we retry without it so the volume still comes up.
+// Existing volumes are left unchanged — Docker cannot resize them.
 func (d *Docker) ensureVolume(ctx context.Context, name string, sizeBytes int64) error {
 	_, err := d.cli.VolumeInspect(ctx, name)
 	if err == nil {
@@ -245,11 +247,24 @@ func (d *Docker) ensureVolume(ctx context.Context, name string, sizeBytes int64)
 		Labels: map[string]string{LabelManaged: "true"},
 	}
 	if sizeBytes > 0 {
-		opts.DriverOpts = map[string]string{"size": formatDockerSize(sizeBytes)}
 		opts.Labels["aetherix.size_bytes"] = strconv.FormatInt(sizeBytes, 10)
+		opts.DriverOpts = map[string]string{"size": formatDockerSize(sizeBytes)}
 	}
 	_, err = d.cli.VolumeCreate(ctx, opts)
+	if err != nil && sizeBytes > 0 && isQuotaUnsupported(err) {
+		opts.DriverOpts = nil
+		_, err = d.cli.VolumeCreate(ctx, opts)
+	}
 	return err
+}
+
+func isQuotaUnsupported(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := strings.ToLower(err.Error())
+	return strings.Contains(msg, "no quota support") ||
+		(strings.Contains(msg, "quota size requested") && strings.Contains(msg, "quota"))
 }
 
 // formatDockerSize converts bytes to a Docker local-driver size string (e.g. "10G").
