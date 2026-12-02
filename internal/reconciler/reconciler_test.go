@@ -210,6 +210,35 @@ func TestDeletedServiceRetiresReplicas(t *testing.T) {
 	require.Len(t, running(e, "m1"), 0)
 }
 
+func TestPruneDetachedVolumes(t *testing.T) {
+	e := newEnv(t, "m1")
+	svc := &v1.Service{Id: "svc00001", Name: "db"}
+	e.deploy(t, "d1", svc, &v1.ServiceSpec{
+		Image: "pg:1", Replicas: 1,
+		Volumes: []*v1.VolumeMount{{Source: "data", Target: "/data"}},
+	})
+	e.converge(t, 1)
+	vol := "ax-svc00001-data"
+	require.True(t, e.rt["m1"].Volumes[vol], "volume should exist after create")
+
+	// Detach: clear volumes from the service (and active deployment so the
+	// next start does not remount), then reconcile after containers are gone.
+	ctx := context.Background()
+	svc.Spec.Volumes = nil
+	require.NoError(t, store.PutService(ctx, e.st, svc))
+	dep, _ := store.GetDeployment(ctx, e.st, "d1")
+	dep.Spec.Volumes = nil
+	require.NoError(t, store.PutDeployment(ctx, e.st, dep))
+	reps, _ := store.ListReplicas(ctx, e.st, nil)
+	for _, row := range reps {
+		row.DesiredRunning = false
+		require.NoError(t, store.PutReplica(ctx, e.st, row))
+	}
+	require.NoError(t, e.rec["m1"].ReconcileOnce(ctx))
+	require.False(t, e.rt["m1"].Volumes[vol], "detached volume should be deleted")
+	require.Contains(t, e.rt["m1"].CallsWithPrefix("remove-volume:"), "remove-volume:"+vol)
+}
+
 func TestContainerSpecFor(t *testing.T) {
 	svc := &v1.Service{Id: "svc00001", Name: "web", ProjectId: "p"}
 	dep := &v1.Deployment{Id: "d", Spec: &v1.ServiceSpec{

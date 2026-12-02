@@ -478,8 +478,8 @@ function VolumesSection({ service }: { service: Service }) {
     save.mutate({ mask: ['volumes'], redeploy, spec: { volumes: next } }, { onSuccess: () => setEditing(null) })
   }
   const remove = (i: number) => {
-    if (!confirm(`Remove volume “${vols[i].source}”? The Docker volume is not deleted from disk.`)) return
-    save.mutate({ mask: ['volumes'], redeploy, spec: { volumes: vols.filter((_, j) => j !== i) } })
+    if (!confirm(`Remove volume “${vols[i].source}”? This unmounts it and deletes the Docker volume (data is lost).`)) return
+    save.mutate({ mask: ['volumes'], redeploy: true, spec: { volumes: vols.filter((_, j) => j !== i) } })
   }
 
   return (
@@ -491,7 +491,7 @@ function VolumesSection({ service }: { service: Service }) {
       <div className="rounded-md border border-dashed bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
         Volumes live under <strong className="font-medium text-foreground">Settings → Persistent storage</strong> on each service.
         Use <em>backup &amp; restore</em> if the service should reschedule after a node failure (requires an S3 target under Settings → S3 Targets; schedule and retain are set per volume).
-        Size limits are applied when the volume is first created.
+        Size limits are applied when the volume is first created. Removing a volume deletes its Docker data on the host.
       </div>
 
       <div className="divide-y rounded-md border">

@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"log/slog"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -200,7 +201,54 @@ func (r *Reconciler) ReconcileOnce(ctx context.Context) error {
 		}
 		note(r.observe(ctx, row, c))
 	}
+	note(r.pruneDetachedVolumes(ctx))
 	return firstErr
+}
+
+// pruneDetachedVolumes deletes managed Docker volumes on this node that no
+// service still references. Detaching a volume (or deleting a service) leaves
+// the named volume behind until this pass runs; in-use volumes are skipped and
+// retried on a later reconcile.
+func (r *Reconciler) pruneDetachedVolumes(ctx context.Context) error {
+	vols, err := r.cfg.Runtime.ListManagedVolumes(ctx)
+	if err != nil {
+		return err
+	}
+	if len(vols) == 0 {
+		return nil
+	}
+	desired, err := desiredNamedVolumes(ctx, r.cfg.Store)
+	if err != nil {
+		return err
+	}
+	for _, name := range vols {
+		if desired[name] {
+			continue
+		}
+		r.cfg.Logger.Info("removing detached volume", "volume", name)
+		if err := r.cfg.Runtime.RemoveVolume(ctx, name); err != nil && err != runtime.ErrNotFound {
+			// Still mounted (redeploy in progress): retry next pass; not a hard failure.
+			r.cfg.Logger.Debug("remove volume deferred", "volume", name, "err", err)
+		}
+	}
+	return nil
+}
+
+func desiredNamedVolumes(ctx context.Context, st store.Store) (map[string]bool, error) {
+	svcs, err := store.ListServices(ctx, st, nil)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]bool{}
+	for _, svc := range svcs {
+		for _, v := range svc.Spec.GetVolumes() {
+			if v.Source == "" || strings.HasPrefix(v.Source, "/") {
+				continue
+			}
+			out[VolumeName(svc, v)] = true
+		}
+	}
+	return out, nil
 }
 
 func (r *Reconciler) removeContainer(ctx context.Context, c runtime.Container) error {

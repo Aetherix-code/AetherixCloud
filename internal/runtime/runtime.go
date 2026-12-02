@@ -159,6 +159,11 @@ type Runtime interface {
 	StartContainer(ctx context.Context, id string) error
 	StopContainer(ctx context.Context, id string, timeout time.Duration) error
 	RemoveContainer(ctx context.Context, id string, force bool) error
+	// ListManagedVolumes returns names of Docker volumes labeled aetherix.managed.
+	ListManagedVolumes(ctx context.Context) ([]string, error)
+	// RemoveVolume deletes a named volume. Returns ErrNotFound if missing.
+	// Implementations should not force-remove volumes still in use by a container.
+	RemoveVolume(ctx context.Context, name string) error
 	StreamLogs(ctx context.Context, id string, opts LogOptions) (<-chan LogLine, error)
 	Exec(ctx context.Context, id string, opts ExecOptions) (ExecSession, error)
 	Close() error

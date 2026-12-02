@@ -18,6 +18,7 @@ type Fake struct {
 	Specs      map[string]ContainerSpec
 	Images     map[string]bool
 	Networks   map[string]NetworkSpec
+	Volumes    map[string]bool // managed named volumes
 	// Failures: image refs for which PullImage fails.
 	FailPull map[string]bool
 	// AutoHealthy: started containers report Health="healthy" immediately.
@@ -30,7 +31,8 @@ type Fake struct {
 func NewFake() *Fake {
 	return &Fake{
 		Containers: map[string]*Container{}, Specs: map[string]ContainerSpec{},
-		Images: map[string]bool{}, Networks: map[string]NetworkSpec{}, FailPull: map[string]bool{},
+		Images: map[string]bool{}, Networks: map[string]NetworkSpec{}, Volumes: map[string]bool{},
+		FailPull: map[string]bool{},
 	}
 }
 
@@ -111,6 +113,11 @@ func (f *Fake) CreateContainer(_ context.Context, spec ContainerSpec) (string, e
 	f.Containers[id] = &Container{ID: id, Name: spec.Name, Image: spec.Image, Labels: spec.Labels, State: "created",
 		IP: fmt.Sprintf("10.0.0.%d", f.seq)}
 	f.Specs[id] = spec
+	for _, m := range spec.Mounts {
+		if m.Source != "" && !strings.HasPrefix(m.Source, "/") {
+			f.Volumes[m.Source] = true
+		}
+	}
 	f.rec("create:" + spec.Name)
 	return id, nil
 }
@@ -152,6 +159,36 @@ func (f *Fake) RemoveContainer(_ context.Context, id string, _ bool) error {
 	delete(f.Containers, id)
 	delete(f.Specs, id)
 	f.rec("remove:" + id)
+	return nil
+}
+
+func (f *Fake) ListManagedVolumes(_ context.Context) ([]string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	out := make([]string, 0, len(f.Volumes))
+	for name := range f.Volumes {
+		out = append(out, name)
+	}
+	sort.Strings(out)
+	return out, nil
+}
+
+func (f *Fake) RemoveVolume(_ context.Context, name string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if !f.Volumes[name] {
+		return ErrNotFound
+	}
+	// Refuse while any container still mounts it (mirrors Docker without force).
+	for _, spec := range f.Specs {
+		for _, m := range spec.Mounts {
+			if m.Source == name {
+				return fmt.Errorf("volume %q is in use", name)
+			}
+		}
+	}
+	delete(f.Volumes, name)
+	f.rec("remove-volume:" + name)
 	return nil
 }
 

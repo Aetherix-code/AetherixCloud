@@ -313,6 +313,31 @@ func (d *Docker) RemoveContainer(ctx context.Context, id string, force bool) err
 	return notFound(d.cli.ContainerRemove(ctx, id, container.RemoveOptions{Force: force, RemoveVolumes: false}))
 }
 
+func (d *Docker) ListManagedVolumes(ctx context.Context) ([]string, error) {
+	vols, err := d.cli.VolumeList(ctx, volume.ListOptions{
+		Filters: filters.NewArgs(filters.Arg("label", LabelManaged+"=true")),
+	})
+	if err != nil {
+		return nil, err
+	}
+	out := make([]string, 0, len(vols.Volumes))
+	for _, v := range vols.Volumes {
+		out = append(out, v.Name)
+	}
+	return out, nil
+}
+
+func (d *Docker) RemoveVolume(ctx context.Context, name string) error {
+	err := d.cli.VolumeRemove(ctx, name, false)
+	if err == nil {
+		return nil
+	}
+	if client.IsErrNotFound(err) {
+		return ErrNotFound
+	}
+	return err
+}
+
 func (d *Docker) StreamLogs(ctx context.Context, id string, o LogOptions) (<-chan LogLine, error) {
 	j, err := d.cli.ContainerInspect(ctx, id)
 	if err != nil {
