@@ -400,6 +400,13 @@ export function createMockTransport(): Transport {
         db.variables = db.variables.filter((v) => !(v.environmentId === r.environmentId && v.serviceId === r.serviceId && v.key === r.key))
         return {}
       },
+      revealSecretVariable: (r) => {
+        if (!r.password) throw new ConnectError('password is required', Code.InvalidArgument)
+        if (r.password === 'wrong') throw new ConnectError('incorrect password', Code.PermissionDenied)
+        const v = db.variables.find((x) => x.environmentId === r.environmentId && x.serviceId === r.serviceId && x.key === r.key)
+        if (!v) throw notFound('variable', r.key)
+        return { key: v.key, value: v.value || `mock-${v.key.toLowerCase()}` }
+      },
     })
 
     service(ServiceService, {

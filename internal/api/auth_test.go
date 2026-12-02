@@ -77,6 +77,26 @@ func TestAuthFlowAndRBAC(t *testing.T) {
 	// developer: create ok, delete (admin) denied, user mgmt denied
 	cp, err := ps.CreateProject(ctx, bearer(dev, &v1.CreateProjectRequest{Name: "p"}))
 	require.NoError(t, err)
+	ss := aetherixv1connect.NewServiceServiceClient(f.srv.Client(), f.srv.URL)
+	svc, err := ss.CreateService(ctx, bearer(dev, &v1.CreateServiceRequest{
+		Project: cp.Msg.Project.Id, Name: "api", Deploy: false,
+		Spec: &v1.ServiceSpec{Image: "nginx:1", Replicas: 1},
+	}))
+	require.NoError(t, err)
+	_, err = ps.SetVariables(ctx, bearer(dev, &v1.SetVariablesRequest{
+		EnvironmentId: cp.Msg.Environment.Id, ServiceId: svc.Msg.Service.Id,
+		Variables: []*v1.Variable{{Key: "SECRET_KEY", Value: "super-secret", Secret: true}},
+	}))
+	require.NoError(t, err)
+	_, err = ps.RevealSecretVariable(ctx, bearer(dev, &v1.RevealSecretVariableRequest{
+		EnvironmentId: cp.Msg.Environment.Id, ServiceId: svc.Msg.Service.Id, Key: "SECRET_KEY", Password: "wrong",
+	}))
+	require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
+	revealed, err := ps.RevealSecretVariable(ctx, bearer(dev, &v1.RevealSecretVariableRequest{
+		EnvironmentId: cp.Msg.Environment.Id, ServiceId: svc.Msg.Service.Id, Key: "SECRET_KEY", Password: "password123",
+	}))
+	require.NoError(t, err)
+	require.Equal(t, "super-secret", revealed.Msg.Value)
 	_, err = ps.DeleteProject(ctx, bearer(dev, &v1.DeleteProjectRequest{Project: cp.Msg.Project.Id, Confirm: true}))
 	require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
 	_, err = as.ListUsers(ctx, bearer(dev, &v1.ListUsersRequest{}))
@@ -95,9 +115,13 @@ func TestAuthFlowAndRBAC(t *testing.T) {
 	require.NoError(t, err)
 	_, err = as.CreateApiToken(ctx, bearer(dev, &v1.CreateApiTokenRequest{Name: "x", Scopes: []string{"admin"}}))
 	require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
-	// deploy-scope token of a developer works for deploy, not for admin ops
+	// deploy-scope token of a developer works for deploy, not for admin ops / secret reveal
 	_, err = ps.CreateProject(ctx, bearer(tr.Msg.Plaintext, &v1.CreateProjectRequest{Name: "p2"}))
 	require.NoError(t, err)
+	_, err = ps.RevealSecretVariable(ctx, bearer(tr.Msg.Plaintext, &v1.RevealSecretVariableRequest{
+		EnvironmentId: cp.Msg.Environment.Id, ServiceId: svc.Msg.Service.Id, Key: "SECRET_KEY", Password: "password123",
+	}))
+	require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
 	_, err = ps.DeleteProject(ctx, bearer(tr.Msg.Plaintext, &v1.DeleteProjectRequest{Project: "p2", Confirm: true}))
 	require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
 	// an admin-scope token owned by a viewer is still limited by RBAC

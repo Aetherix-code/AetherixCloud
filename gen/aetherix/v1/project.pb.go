@@ -1092,6 +1092,127 @@ func (*DeleteVariableResponse) Descriptor() ([]byte, []int) {
 	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{21}
 }
 
+type RevealSecretVariableRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EnvironmentId string                 `protobuf:"bytes,1,opt,name=environment_id,json=environmentId,proto3" json:"environment_id,omitempty"`
+	ServiceId     string                 `protobuf:"bytes,2,opt,name=service_id,json=serviceId,proto3" json:"service_id,omitempty"`
+	Key           string                 `protobuf:"bytes,3,opt,name=key,proto3" json:"key,omitempty"`
+	// Dashboard account password (step-up auth). Not stored or logged.
+	Password      string `protobuf:"bytes,4,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevealSecretVariableRequest) Reset() {
+	*x = RevealSecretVariableRequest{}
+	mi := &file_aetherix_v1_project_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevealSecretVariableRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevealSecretVariableRequest) ProtoMessage() {}
+
+func (x *RevealSecretVariableRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aetherix_v1_project_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevealSecretVariableRequest.ProtoReflect.Descriptor instead.
+func (*RevealSecretVariableRequest) Descriptor() ([]byte, []int) {
+	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *RevealSecretVariableRequest) GetEnvironmentId() string {
+	if x != nil {
+		return x.EnvironmentId
+	}
+	return ""
+}
+
+func (x *RevealSecretVariableRequest) GetServiceId() string {
+	if x != nil {
+		return x.ServiceId
+	}
+	return ""
+}
+
+func (x *RevealSecretVariableRequest) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *RevealSecretVariableRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+type RevealSecretVariableResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	Value         string                 `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevealSecretVariableResponse) Reset() {
+	*x = RevealSecretVariableResponse{}
+	mi := &file_aetherix_v1_project_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevealSecretVariableResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevealSecretVariableResponse) ProtoMessage() {}
+
+func (x *RevealSecretVariableResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_aetherix_v1_project_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevealSecretVariableResponse.ProtoReflect.Descriptor instead.
+func (*RevealSecretVariableResponse) Descriptor() ([]byte, []int) {
+	return file_aetherix_v1_project_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *RevealSecretVariableResponse) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *RevealSecretVariableResponse) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
 var File_aetherix_v1_project_proto protoreflect.FileDescriptor
 
 const file_aetherix_v1_project_proto_rawDesc = "" +
@@ -1157,7 +1278,16 @@ const file_aetherix_v1_project_proto_rawDesc = "" +
 	"\n" +
 	"service_id\x18\x02 \x01(\tR\tserviceId\x12\x10\n" +
 	"\x03key\x18\x03 \x01(\tR\x03key\"\x18\n" +
-	"\x16DeleteVariableResponse2\xed\a\n" +
+	"\x16DeleteVariableResponse\"\x91\x01\n" +
+	"\x1bRevealSecretVariableRequest\x12%\n" +
+	"\x0eenvironment_id\x18\x01 \x01(\tR\renvironmentId\x12\x1d\n" +
+	"\n" +
+	"service_id\x18\x02 \x01(\tR\tserviceId\x12\x10\n" +
+	"\x03key\x18\x03 \x01(\tR\x03key\x12\x1a\n" +
+	"\bpassword\x18\x04 \x01(\tR\bpassword\"F\n" +
+	"\x1cRevealSecretVariableResponse\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value2\xda\b\n" +
 	"\x0eProjectService\x12V\n" +
 	"\rCreateProject\x12!.aetherix.v1.CreateProjectRequest\x1a\".aetherix.v1.CreateProjectResponse\x12M\n" +
 	"\n" +
@@ -1170,7 +1300,8 @@ const file_aetherix_v1_project_proto_rawDesc = "" +
 	"\x11DeleteEnvironment\x12%.aetherix.v1.DeleteEnvironmentRequest\x1a&.aetherix.v1.DeleteEnvironmentResponse\x12V\n" +
 	"\rListVariables\x12!.aetherix.v1.ListVariablesRequest\x1a\".aetherix.v1.ListVariablesResponse\x12S\n" +
 	"\fSetVariables\x12 .aetherix.v1.SetVariablesRequest\x1a!.aetherix.v1.SetVariablesResponse\x12Y\n" +
-	"\x0eDeleteVariable\x12\".aetherix.v1.DeleteVariableRequest\x1a#.aetherix.v1.DeleteVariableResponseB\xaa\x01\n" +
+	"\x0eDeleteVariable\x12\".aetherix.v1.DeleteVariableRequest\x1a#.aetherix.v1.DeleteVariableResponse\x12k\n" +
+	"\x14RevealSecretVariable\x12(.aetherix.v1.RevealSecretVariableRequest\x1a).aetherix.v1.RevealSecretVariableResponseB\xaa\x01\n" +
 	"\x0fcom.aetherix.v1B\fProjectProtoP\x01Z<github.com/aetherix/aetherixcloud/gen/aetherix/v1;aetherixv1\xa2\x02\x03AXX\xaa\x02\vAetherix.V1\xca\x02\vAetherix\\V1\xe2\x02\x17Aetherix\\V1\\GPBMetadata\xea\x02\fAetherix::V1b\x06proto3"
 
 var (
@@ -1185,48 +1316,50 @@ func file_aetherix_v1_project_proto_rawDescGZIP() []byte {
 	return file_aetherix_v1_project_proto_rawDescData
 }
 
-var file_aetherix_v1_project_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
+var file_aetherix_v1_project_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_aetherix_v1_project_proto_goTypes = []any{
-	(*CreateProjectRequest)(nil),      // 0: aetherix.v1.CreateProjectRequest
-	(*CreateProjectResponse)(nil),     // 1: aetherix.v1.CreateProjectResponse
-	(*GetProjectRequest)(nil),         // 2: aetherix.v1.GetProjectRequest
-	(*GetProjectResponse)(nil),        // 3: aetherix.v1.GetProjectResponse
-	(*ListProjectsRequest)(nil),       // 4: aetherix.v1.ListProjectsRequest
-	(*ListProjectsResponse)(nil),      // 5: aetherix.v1.ListProjectsResponse
-	(*UpdateProjectRequest)(nil),      // 6: aetherix.v1.UpdateProjectRequest
-	(*UpdateProjectResponse)(nil),     // 7: aetherix.v1.UpdateProjectResponse
-	(*DeleteProjectRequest)(nil),      // 8: aetherix.v1.DeleteProjectRequest
-	(*DeleteProjectResponse)(nil),     // 9: aetherix.v1.DeleteProjectResponse
-	(*CreateEnvironmentRequest)(nil),  // 10: aetherix.v1.CreateEnvironmentRequest
-	(*CreateEnvironmentResponse)(nil), // 11: aetherix.v1.CreateEnvironmentResponse
-	(*ListEnvironmentsRequest)(nil),   // 12: aetherix.v1.ListEnvironmentsRequest
-	(*ListEnvironmentsResponse)(nil),  // 13: aetherix.v1.ListEnvironmentsResponse
-	(*DeleteEnvironmentRequest)(nil),  // 14: aetherix.v1.DeleteEnvironmentRequest
-	(*DeleteEnvironmentResponse)(nil), // 15: aetherix.v1.DeleteEnvironmentResponse
-	(*ListVariablesRequest)(nil),      // 16: aetherix.v1.ListVariablesRequest
-	(*ListVariablesResponse)(nil),     // 17: aetherix.v1.ListVariablesResponse
-	(*SetVariablesRequest)(nil),       // 18: aetherix.v1.SetVariablesRequest
-	(*SetVariablesResponse)(nil),      // 19: aetherix.v1.SetVariablesResponse
-	(*DeleteVariableRequest)(nil),     // 20: aetherix.v1.DeleteVariableRequest
-	(*DeleteVariableResponse)(nil),    // 21: aetherix.v1.DeleteVariableResponse
-	(*Project)(nil),                   // 22: aetherix.v1.Project
-	(*Environment)(nil),               // 23: aetherix.v1.Environment
-	(*Service)(nil),                   // 24: aetherix.v1.Service
-	(*Variable)(nil),                  // 25: aetherix.v1.Variable
+	(*CreateProjectRequest)(nil),         // 0: aetherix.v1.CreateProjectRequest
+	(*CreateProjectResponse)(nil),        // 1: aetherix.v1.CreateProjectResponse
+	(*GetProjectRequest)(nil),            // 2: aetherix.v1.GetProjectRequest
+	(*GetProjectResponse)(nil),           // 3: aetherix.v1.GetProjectResponse
+	(*ListProjectsRequest)(nil),          // 4: aetherix.v1.ListProjectsRequest
+	(*ListProjectsResponse)(nil),         // 5: aetherix.v1.ListProjectsResponse
+	(*UpdateProjectRequest)(nil),         // 6: aetherix.v1.UpdateProjectRequest
+	(*UpdateProjectResponse)(nil),        // 7: aetherix.v1.UpdateProjectResponse
+	(*DeleteProjectRequest)(nil),         // 8: aetherix.v1.DeleteProjectRequest
+	(*DeleteProjectResponse)(nil),        // 9: aetherix.v1.DeleteProjectResponse
+	(*CreateEnvironmentRequest)(nil),     // 10: aetherix.v1.CreateEnvironmentRequest
+	(*CreateEnvironmentResponse)(nil),    // 11: aetherix.v1.CreateEnvironmentResponse
+	(*ListEnvironmentsRequest)(nil),      // 12: aetherix.v1.ListEnvironmentsRequest
+	(*ListEnvironmentsResponse)(nil),     // 13: aetherix.v1.ListEnvironmentsResponse
+	(*DeleteEnvironmentRequest)(nil),     // 14: aetherix.v1.DeleteEnvironmentRequest
+	(*DeleteEnvironmentResponse)(nil),    // 15: aetherix.v1.DeleteEnvironmentResponse
+	(*ListVariablesRequest)(nil),         // 16: aetherix.v1.ListVariablesRequest
+	(*ListVariablesResponse)(nil),        // 17: aetherix.v1.ListVariablesResponse
+	(*SetVariablesRequest)(nil),          // 18: aetherix.v1.SetVariablesRequest
+	(*SetVariablesResponse)(nil),         // 19: aetherix.v1.SetVariablesResponse
+	(*DeleteVariableRequest)(nil),        // 20: aetherix.v1.DeleteVariableRequest
+	(*DeleteVariableResponse)(nil),       // 21: aetherix.v1.DeleteVariableResponse
+	(*RevealSecretVariableRequest)(nil),  // 22: aetherix.v1.RevealSecretVariableRequest
+	(*RevealSecretVariableResponse)(nil), // 23: aetherix.v1.RevealSecretVariableResponse
+	(*Project)(nil),                      // 24: aetherix.v1.Project
+	(*Environment)(nil),                  // 25: aetherix.v1.Environment
+	(*Service)(nil),                      // 26: aetherix.v1.Service
+	(*Variable)(nil),                     // 27: aetherix.v1.Variable
 }
 var file_aetherix_v1_project_proto_depIdxs = []int32{
-	22, // 0: aetherix.v1.CreateProjectResponse.project:type_name -> aetherix.v1.Project
-	23, // 1: aetherix.v1.CreateProjectResponse.environment:type_name -> aetherix.v1.Environment
-	22, // 2: aetherix.v1.GetProjectResponse.project:type_name -> aetherix.v1.Project
-	23, // 3: aetherix.v1.GetProjectResponse.environments:type_name -> aetherix.v1.Environment
-	24, // 4: aetherix.v1.GetProjectResponse.services:type_name -> aetherix.v1.Service
-	22, // 5: aetherix.v1.ListProjectsResponse.projects:type_name -> aetherix.v1.Project
-	22, // 6: aetherix.v1.UpdateProjectResponse.project:type_name -> aetherix.v1.Project
-	23, // 7: aetherix.v1.CreateEnvironmentResponse.environment:type_name -> aetherix.v1.Environment
-	23, // 8: aetherix.v1.ListEnvironmentsResponse.environments:type_name -> aetherix.v1.Environment
-	25, // 9: aetherix.v1.ListVariablesResponse.variables:type_name -> aetherix.v1.Variable
-	25, // 10: aetherix.v1.SetVariablesRequest.variables:type_name -> aetherix.v1.Variable
-	25, // 11: aetherix.v1.SetVariablesResponse.variables:type_name -> aetherix.v1.Variable
+	24, // 0: aetherix.v1.CreateProjectResponse.project:type_name -> aetherix.v1.Project
+	25, // 1: aetherix.v1.CreateProjectResponse.environment:type_name -> aetherix.v1.Environment
+	24, // 2: aetherix.v1.GetProjectResponse.project:type_name -> aetherix.v1.Project
+	25, // 3: aetherix.v1.GetProjectResponse.environments:type_name -> aetherix.v1.Environment
+	26, // 4: aetherix.v1.GetProjectResponse.services:type_name -> aetherix.v1.Service
+	24, // 5: aetherix.v1.ListProjectsResponse.projects:type_name -> aetherix.v1.Project
+	24, // 6: aetherix.v1.UpdateProjectResponse.project:type_name -> aetherix.v1.Project
+	25, // 7: aetherix.v1.CreateEnvironmentResponse.environment:type_name -> aetherix.v1.Environment
+	25, // 8: aetherix.v1.ListEnvironmentsResponse.environments:type_name -> aetherix.v1.Environment
+	27, // 9: aetherix.v1.ListVariablesResponse.variables:type_name -> aetherix.v1.Variable
+	27, // 10: aetherix.v1.SetVariablesRequest.variables:type_name -> aetherix.v1.Variable
+	27, // 11: aetherix.v1.SetVariablesResponse.variables:type_name -> aetherix.v1.Variable
 	0,  // 12: aetherix.v1.ProjectService.CreateProject:input_type -> aetherix.v1.CreateProjectRequest
 	2,  // 13: aetherix.v1.ProjectService.GetProject:input_type -> aetherix.v1.GetProjectRequest
 	4,  // 14: aetherix.v1.ProjectService.ListProjects:input_type -> aetherix.v1.ListProjectsRequest
@@ -1238,19 +1371,21 @@ var file_aetherix_v1_project_proto_depIdxs = []int32{
 	16, // 20: aetherix.v1.ProjectService.ListVariables:input_type -> aetherix.v1.ListVariablesRequest
 	18, // 21: aetherix.v1.ProjectService.SetVariables:input_type -> aetherix.v1.SetVariablesRequest
 	20, // 22: aetherix.v1.ProjectService.DeleteVariable:input_type -> aetherix.v1.DeleteVariableRequest
-	1,  // 23: aetherix.v1.ProjectService.CreateProject:output_type -> aetherix.v1.CreateProjectResponse
-	3,  // 24: aetherix.v1.ProjectService.GetProject:output_type -> aetherix.v1.GetProjectResponse
-	5,  // 25: aetherix.v1.ProjectService.ListProjects:output_type -> aetherix.v1.ListProjectsResponse
-	7,  // 26: aetherix.v1.ProjectService.UpdateProject:output_type -> aetherix.v1.UpdateProjectResponse
-	9,  // 27: aetherix.v1.ProjectService.DeleteProject:output_type -> aetherix.v1.DeleteProjectResponse
-	11, // 28: aetherix.v1.ProjectService.CreateEnvironment:output_type -> aetherix.v1.CreateEnvironmentResponse
-	13, // 29: aetherix.v1.ProjectService.ListEnvironments:output_type -> aetherix.v1.ListEnvironmentsResponse
-	15, // 30: aetherix.v1.ProjectService.DeleteEnvironment:output_type -> aetherix.v1.DeleteEnvironmentResponse
-	17, // 31: aetherix.v1.ProjectService.ListVariables:output_type -> aetherix.v1.ListVariablesResponse
-	19, // 32: aetherix.v1.ProjectService.SetVariables:output_type -> aetherix.v1.SetVariablesResponse
-	21, // 33: aetherix.v1.ProjectService.DeleteVariable:output_type -> aetherix.v1.DeleteVariableResponse
-	23, // [23:34] is the sub-list for method output_type
-	12, // [12:23] is the sub-list for method input_type
+	22, // 23: aetherix.v1.ProjectService.RevealSecretVariable:input_type -> aetherix.v1.RevealSecretVariableRequest
+	1,  // 24: aetherix.v1.ProjectService.CreateProject:output_type -> aetherix.v1.CreateProjectResponse
+	3,  // 25: aetherix.v1.ProjectService.GetProject:output_type -> aetherix.v1.GetProjectResponse
+	5,  // 26: aetherix.v1.ProjectService.ListProjects:output_type -> aetherix.v1.ListProjectsResponse
+	7,  // 27: aetherix.v1.ProjectService.UpdateProject:output_type -> aetherix.v1.UpdateProjectResponse
+	9,  // 28: aetherix.v1.ProjectService.DeleteProject:output_type -> aetherix.v1.DeleteProjectResponse
+	11, // 29: aetherix.v1.ProjectService.CreateEnvironment:output_type -> aetherix.v1.CreateEnvironmentResponse
+	13, // 30: aetherix.v1.ProjectService.ListEnvironments:output_type -> aetherix.v1.ListEnvironmentsResponse
+	15, // 31: aetherix.v1.ProjectService.DeleteEnvironment:output_type -> aetherix.v1.DeleteEnvironmentResponse
+	17, // 32: aetherix.v1.ProjectService.ListVariables:output_type -> aetherix.v1.ListVariablesResponse
+	19, // 33: aetherix.v1.ProjectService.SetVariables:output_type -> aetherix.v1.SetVariablesResponse
+	21, // 34: aetherix.v1.ProjectService.DeleteVariable:output_type -> aetherix.v1.DeleteVariableResponse
+	23, // 35: aetherix.v1.ProjectService.RevealSecretVariable:output_type -> aetherix.v1.RevealSecretVariableResponse
+	24, // [24:36] is the sub-list for method output_type
+	12, // [12:24] is the sub-list for method input_type
 	12, // [12:12] is the sub-list for extension type_name
 	12, // [12:12] is the sub-list for extension extendee
 	0,  // [0:12] is the sub-list for field type_name
@@ -1269,7 +1404,7 @@ func file_aetherix_v1_project_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_aetherix_v1_project_proto_rawDesc), len(file_aetherix_v1_project_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   22,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -68,6 +68,9 @@ const (
 	// ProjectServiceDeleteVariableProcedure is the fully-qualified name of the ProjectService's
 	// DeleteVariable RPC.
 	ProjectServiceDeleteVariableProcedure = "/aetherix.v1.ProjectService/DeleteVariable"
+	// ProjectServiceRevealSecretVariableProcedure is the fully-qualified name of the ProjectService's
+	// RevealSecretVariable RPC.
+	ProjectServiceRevealSecretVariableProcedure = "/aetherix.v1.ProjectService/RevealSecretVariable"
 )
 
 // ProjectServiceClient is a client for the aetherix.v1.ProjectService service.
@@ -86,6 +89,9 @@ type ProjectServiceClient interface {
 	// encrypted with the cluster key and never returned afterwards.
 	SetVariables(context.Context, *connect.Request[v1.SetVariablesRequest]) (*connect.Response[v1.SetVariablesResponse], error)
 	DeleteVariable(context.Context, *connect.Request[v1.DeleteVariableRequest]) (*connect.Response[v1.DeleteVariableResponse], error)
+	// RevealSecretVariable returns one secret's plaintext after the caller
+	// re-enters their dashboard account password (session auth only).
+	RevealSecretVariable(context.Context, *connect.Request[v1.RevealSecretVariableRequest]) (*connect.Response[v1.RevealSecretVariableResponse], error)
 }
 
 // NewProjectServiceClient constructs a client for the aetherix.v1.ProjectService service. By
@@ -165,22 +171,29 @@ func NewProjectServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithSchema(projectServiceMethods.ByName("DeleteVariable")),
 			connect.WithClientOptions(opts...),
 		),
+		revealSecretVariable: connect.NewClient[v1.RevealSecretVariableRequest, v1.RevealSecretVariableResponse](
+			httpClient,
+			baseURL+ProjectServiceRevealSecretVariableProcedure,
+			connect.WithSchema(projectServiceMethods.ByName("RevealSecretVariable")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // projectServiceClient implements ProjectServiceClient.
 type projectServiceClient struct {
-	createProject     *connect.Client[v1.CreateProjectRequest, v1.CreateProjectResponse]
-	getProject        *connect.Client[v1.GetProjectRequest, v1.GetProjectResponse]
-	listProjects      *connect.Client[v1.ListProjectsRequest, v1.ListProjectsResponse]
-	updateProject     *connect.Client[v1.UpdateProjectRequest, v1.UpdateProjectResponse]
-	deleteProject     *connect.Client[v1.DeleteProjectRequest, v1.DeleteProjectResponse]
-	createEnvironment *connect.Client[v1.CreateEnvironmentRequest, v1.CreateEnvironmentResponse]
-	listEnvironments  *connect.Client[v1.ListEnvironmentsRequest, v1.ListEnvironmentsResponse]
-	deleteEnvironment *connect.Client[v1.DeleteEnvironmentRequest, v1.DeleteEnvironmentResponse]
-	listVariables     *connect.Client[v1.ListVariablesRequest, v1.ListVariablesResponse]
-	setVariables      *connect.Client[v1.SetVariablesRequest, v1.SetVariablesResponse]
-	deleteVariable    *connect.Client[v1.DeleteVariableRequest, v1.DeleteVariableResponse]
+	createProject        *connect.Client[v1.CreateProjectRequest, v1.CreateProjectResponse]
+	getProject           *connect.Client[v1.GetProjectRequest, v1.GetProjectResponse]
+	listProjects         *connect.Client[v1.ListProjectsRequest, v1.ListProjectsResponse]
+	updateProject        *connect.Client[v1.UpdateProjectRequest, v1.UpdateProjectResponse]
+	deleteProject        *connect.Client[v1.DeleteProjectRequest, v1.DeleteProjectResponse]
+	createEnvironment    *connect.Client[v1.CreateEnvironmentRequest, v1.CreateEnvironmentResponse]
+	listEnvironments     *connect.Client[v1.ListEnvironmentsRequest, v1.ListEnvironmentsResponse]
+	deleteEnvironment    *connect.Client[v1.DeleteEnvironmentRequest, v1.DeleteEnvironmentResponse]
+	listVariables        *connect.Client[v1.ListVariablesRequest, v1.ListVariablesResponse]
+	setVariables         *connect.Client[v1.SetVariablesRequest, v1.SetVariablesResponse]
+	deleteVariable       *connect.Client[v1.DeleteVariableRequest, v1.DeleteVariableResponse]
+	revealSecretVariable *connect.Client[v1.RevealSecretVariableRequest, v1.RevealSecretVariableResponse]
 }
 
 // CreateProject calls aetherix.v1.ProjectService.CreateProject.
@@ -238,6 +251,11 @@ func (c *projectServiceClient) DeleteVariable(ctx context.Context, req *connect.
 	return c.deleteVariable.CallUnary(ctx, req)
 }
 
+// RevealSecretVariable calls aetherix.v1.ProjectService.RevealSecretVariable.
+func (c *projectServiceClient) RevealSecretVariable(ctx context.Context, req *connect.Request[v1.RevealSecretVariableRequest]) (*connect.Response[v1.RevealSecretVariableResponse], error) {
+	return c.revealSecretVariable.CallUnary(ctx, req)
+}
+
 // ProjectServiceHandler is an implementation of the aetherix.v1.ProjectService service.
 type ProjectServiceHandler interface {
 	CreateProject(context.Context, *connect.Request[v1.CreateProjectRequest]) (*connect.Response[v1.CreateProjectResponse], error)
@@ -254,6 +272,9 @@ type ProjectServiceHandler interface {
 	// encrypted with the cluster key and never returned afterwards.
 	SetVariables(context.Context, *connect.Request[v1.SetVariablesRequest]) (*connect.Response[v1.SetVariablesResponse], error)
 	DeleteVariable(context.Context, *connect.Request[v1.DeleteVariableRequest]) (*connect.Response[v1.DeleteVariableResponse], error)
+	// RevealSecretVariable returns one secret's plaintext after the caller
+	// re-enters their dashboard account password (session auth only).
+	RevealSecretVariable(context.Context, *connect.Request[v1.RevealSecretVariableRequest]) (*connect.Response[v1.RevealSecretVariableResponse], error)
 }
 
 // NewProjectServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -329,6 +350,12 @@ func NewProjectServiceHandler(svc ProjectServiceHandler, opts ...connect.Handler
 		connect.WithSchema(projectServiceMethods.ByName("DeleteVariable")),
 		connect.WithHandlerOptions(opts...),
 	)
+	projectServiceRevealSecretVariableHandler := connect.NewUnaryHandler(
+		ProjectServiceRevealSecretVariableProcedure,
+		svc.RevealSecretVariable,
+		connect.WithSchema(projectServiceMethods.ByName("RevealSecretVariable")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/aetherix.v1.ProjectService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case ProjectServiceCreateProjectProcedure:
@@ -353,6 +380,8 @@ func NewProjectServiceHandler(svc ProjectServiceHandler, opts ...connect.Handler
 			projectServiceSetVariablesHandler.ServeHTTP(w, r)
 		case ProjectServiceDeleteVariableProcedure:
 			projectServiceDeleteVariableHandler.ServeHTTP(w, r)
+		case ProjectServiceRevealSecretVariableProcedure:
+			projectServiceRevealSecretVariableHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -404,4 +433,8 @@ func (UnimplementedProjectServiceHandler) SetVariables(context.Context, *connect
 
 func (UnimplementedProjectServiceHandler) DeleteVariable(context.Context, *connect.Request[v1.DeleteVariableRequest]) (*connect.Response[v1.DeleteVariableResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("aetherix.v1.ProjectService.DeleteVariable is not implemented"))
+}
+
+func (UnimplementedProjectServiceHandler) RevealSecretVariable(context.Context, *connect.Request[v1.RevealSecretVariableRequest]) (*connect.Response[v1.RevealSecretVariableResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("aetherix.v1.ProjectService.RevealSecretVariable is not implemented"))
 }

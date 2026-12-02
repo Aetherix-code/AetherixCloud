@@ -22,6 +22,9 @@ service ProjectService {
   // encrypted with the cluster key and never returned afterwards.
   rpc SetVariables(SetVariablesRequest) returns (SetVariablesResponse);
   rpc DeleteVariable(DeleteVariableRequest) returns (DeleteVariableResponse);
+  // RevealSecretVariable returns one secret's plaintext after the caller
+  // re-enters their dashboard account password (session auth only).
+  rpc RevealSecretVariable(RevealSecretVariableRequest) returns (RevealSecretVariableResponse);
 }
 
 message CreateProjectRequest {
@@ -113,3 +116,15 @@ message DeleteVariableRequest {
   string key = 3;
 }
 message DeleteVariableResponse {}
+
+message RevealSecretVariableRequest {
+  string environment_id = 1;
+  string service_id = 2;
+  string key = 3;
+  // Dashboard account password (step-up auth). Not stored or logged.
+  string password = 4;
+}
+message RevealSecretVariableResponse {
+  string key = 1;
+  string value = 2;
+}

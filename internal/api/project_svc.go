@@ -2,9 +2,11 @@ package api
 
 import (
 	"context"
+	"errors"
 
 	"connectrpc.com/connect"
 	v1 "github.com/aetherix/aetherixcloud/gen/aetherix/v1"
+	"github.com/aetherix/aetherixcloud/internal/auth"
 	"github.com/aetherix/aetherixcloud/internal/names"
 	"github.com/aetherix/aetherixcloud/internal/store"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -258,4 +260,52 @@ func (s *projectSvc) DeleteVariable(ctx context.Context, req *connect.Request[v1
 		}
 	}
 	return connect.NewResponse(&v1.DeleteVariableResponse{}), nil
+}
+
+func (s *projectSvc) RevealSecretVariable(ctx context.Context, req *connect.Request[v1.RevealSecretVariableRequest]) (*connect.Response[v1.RevealSecretVariableResponse], error) {
+	p := auth.FromContext(ctx)
+	if p == nil || p.Kind != auth.KindSession {
+		return nil, connect.NewError(connect.CodePermissionDenied, errorf("reveal requires a dashboard sign-in and your account password"))
+	}
+	if req.Msg.Key == "" {
+		return nil, errInvalid("key is required")
+	}
+	if req.Msg.Password == "" {
+		return nil, errInvalid("password is required")
+	}
+	u, err := auth.CheckPassword(ctx, s.Store, p.Email, req.Msg.Password)
+	if err != nil {
+		if errors.Is(err, auth.ErrBadLogin) {
+			return nil, connect.NewError(connect.CodePermissionDenied, errorf("incorrect password"))
+		}
+		return nil, internalErr(err)
+	}
+	if u.Id != p.UserID {
+		return nil, connect.NewError(connect.CodePermissionDenied, errorf("incorrect password"))
+	}
+	vars, err := store.ListProto[v1.Variable](ctx, s.Store, store.TableVariables, store.Query{Where: map[string]string{
+		"environment_id": req.Msg.EnvironmentId, "key": req.Msg.Key,
+	}})
+	if err != nil {
+		return nil, internalErr(err)
+	}
+	var v *v1.Variable
+	for _, x := range vars {
+		if x.ServiceId == req.Msg.ServiceId {
+			v = x
+			break
+		}
+	}
+	if v == nil {
+		return nil, errNotFound("variable", req.Msg.Key)
+	}
+	val := v.Value
+	if v.Secret {
+		plain, err := s.key.Open(v.Value)
+		if err != nil {
+			return nil, internalErr(err)
+		}
+		val = string(plain)
+	}
+	return connect.NewResponse(&v1.RevealSecretVariableResponse{Key: v.Key, Value: val}), nil
 }

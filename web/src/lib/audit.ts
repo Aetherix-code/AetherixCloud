@@ -30,6 +30,7 @@ const ACTION_LABELS: Record<string, string> = {
   'ProjectService/DeleteProject': 'Deleted project',
   'ProjectService/CreateEnvironment': 'Created environment',
   'ProjectService/DeleteEnvironment': 'Deleted environment',
+  'ProjectService/RevealSecretVariable': 'Revealed secret variable',
   'ServiceService/CreateService': 'Created service',
   'ServiceService/UpdateService': 'Updated service',
   'ServiceService/DeleteService': 'Deleted service',

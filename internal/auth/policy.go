@@ -79,6 +79,8 @@ var explicit = map[string]Level{
 	"GitHubService/SimulatePush":          LevelDeploy,
 	// reading variables is fine for viewers (secrets are redacted by the API)
 	"ProjectService/ListVariables": LevelRead,
+	// revealing a sealed secret needs deploy + password step-up (handler-enforced)
+	"ProjectService/RevealSecretVariable": LevelDeploy,
 }
 
 // RuleFor returns the rule of a procedure. Unknown read-looking methods

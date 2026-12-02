@@ -4,13 +4,15 @@ import { Eye, EyeOff, Link2, Plus, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { CheckboxField } from '@/components/ui/checkbox'
-import { Input, Select, Textarea } from '@/components/ui/input'
+import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog'
+import { Field, Input, Select, Textarea } from '@/components/ui/input'
 import { ListSkeleton, QueryError } from '@/components/ui/states'
 import type { Service, Variable } from '@/gen/aetherix/v1/types_pb'
-import { api } from '@/lib/api'
+import { api, errMessage } from '@/lib/api'
 import { keys, useAction, useVariables } from '@/lib/queries'
 import { parseEnvText, parseRefs, toEnvText } from '@/lib/refs'
 import { cn } from '@/lib/utils'
+import { toast } from '@/components/ui/toast'
 
 interface Row {
   key: string
@@ -36,7 +38,12 @@ function Editor({ service, environmentId, initial, services, allVars }: { servic
   const [rows, setRows] = useState<Row[]>(initial)
   const [raw, setRaw] = useState(false)
   const [rawText, setRawText] = useState('')
-  const [reveal, setReveal] = useState<Set<string>>(new Set())
+  const [revealLocal, setRevealLocal] = useState<Set<string>>(new Set())
+  const [revealed, setRevealed] = useState<Record<string, string>>({})
+  const [revealKey, setRevealKey] = useState<string | null>(null)
+  const [password, setPassword] = useState('')
+  const [revealErr, setRevealErr] = useState('')
+  const [revealing, setRevealing] = useState(false)
   const [redeploy, setRedeploy] = useState(true)
   const [refSvc, setRefSvc] = useState('')
   const [refKey, setRefKey] = useState('')
@@ -83,6 +90,40 @@ function Editor({ service, environmentId, initial, services, allVars }: { servic
     setTimeout(() => save.mutate(undefined), 0)
   }
 
+  const openReveal = (key: string) => {
+    setRevealKey(key)
+    setPassword('')
+    setRevealErr('')
+  }
+  const confirmReveal = async () => {
+    if (!revealKey) return
+    setRevealing(true)
+    setRevealErr('')
+    try {
+      const r = await api.projects.revealSecretVariable({
+        environmentId,
+        serviceId: service.id,
+        key: revealKey,
+        password,
+      })
+      setRevealed((prev) => ({ ...prev, [revealKey]: r.value }))
+      setRevealKey(null)
+      setPassword('')
+      toast.success(`Revealed ${revealKey}`)
+    } catch (e) {
+      setRevealErr(errMessage(e))
+    } finally {
+      setRevealing(false)
+    }
+  }
+  const hideRevealed = (key: string) => {
+    setRevealed((prev) => {
+      const next = { ...prev }
+      delete next[key]
+      return next
+    })
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -109,7 +150,10 @@ function Editor({ service, environmentId, initial, services, allVars }: { servic
         <div className="divide-y rounded-lg border">
           {rows.length === 0 && <p className="p-4 text-sm text-muted-foreground">No variables yet.</p>}
           {rows.map((r, i) => {
-            const isRevealed = reveal.has(r.key)
+            const serverRevealed = revealed[r.key]
+            const localShown = revealLocal.has(r.key)
+            const displayValue = serverRevealed ?? r.value
+            const hideInput = r.secret && !serverRevealed && !localShown && !r.isNew
             const refs = parseRefs(r.value)
             return (
               <div key={i} className="flex items-start gap-2 p-2">
@@ -117,19 +161,34 @@ function Editor({ service, environmentId, initial, services, allVars }: { servic
                 <div className="min-w-0 flex-1 space-y-1">
                   <Input
                     className={cn('font-mono text-xs')}
-                    type={r.secret && !isRevealed ? 'password' : 'text'}
-                    value={r.value}
-                    onChange={(e) => update(i, { value: e.target.value, redacted: false })}
-                    placeholder={r.redacted ? '•••••• (hidden, type to replace)' : 'value'}
+                    type={hideInput ? 'password' : 'text'}
+                    value={displayValue}
+                    onChange={(e) => {
+                      if (serverRevealed) hideRevealed(r.key)
+                      update(i, { value: e.target.value, redacted: false })
+                    }}
+                    placeholder={r.redacted && !serverRevealed ? '•••••• (hidden — reveal or type to replace)' : 'value'}
                     aria-label="Value"
                   />
                   {refs.length > 0 && <div className="flex flex-wrap gap-1">{refs.map((x, j) => <Badge key={j} tone="info">→ {x.service}.{x.key}</Badge>)}</div>}
                 </div>
-                <Button variant="ghost" size="icon" className="size-8" title={r.secret ? 'Secret (never shown after saving)' : 'Mark as secret'} aria-pressed={r.secret} onClick={() => update(i, { secret: !r.secret })}>
+                <Button variant="ghost" size="icon" className="size-8" title={r.secret ? 'Secret' : 'Mark as secret'} aria-pressed={r.secret} onClick={() => update(i, { secret: !r.secret })}>
                   {r.secret ? <EyeOff /> : <Eye />}
                 </Button>
-                {r.secret && r.value && (
-                  <Button variant="ghost" size="sm" className="h-8 px-2 text-xs" onClick={() => setReveal(new Set(isRevealed ? [...reveal].filter((k) => k !== r.key) : [...reveal, r.key]))}>{isRevealed ? 'hide' : 'show'}</Button>
+                {r.secret && r.redacted && !r.isNew && (
+                  serverRevealed
+                    ? <Button variant="ghost" size="sm" className="h-8 px-2 text-xs" onClick={() => hideRevealed(r.key)}>hide</Button>
+                    : <Button variant="ghost" size="sm" className="h-8 px-2 text-xs" onClick={() => openReveal(r.key)}>reveal</Button>
+                )}
+                {r.secret && r.value && !r.redacted && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 px-2 text-xs"
+                    onClick={() => setRevealLocal(new Set(localShown ? [...revealLocal].filter((k) => k !== r.key) : [...revealLocal, r.key]))}
+                  >
+                    {localShown ? 'hide' : 'show'}
+                  </Button>
                 )}
                 <Button variant="ghost" size="icon" className="size-8" aria-label={`Delete ${r.key}`} onClick={() => setRows(rows.filter((_, j) => j !== i))}><Trash2 /></Button>
               </div>
@@ -145,7 +204,42 @@ function Editor({ service, environmentId, initial, services, allVars }: { servic
         </CheckboxField>
         <Button size="sm" onClick={doSave} disabled={(!dirty && !raw) || save.isPending}>{save.isPending ? 'Saving…' : 'Save changes'}</Button>
       </div>
-      <p className="text-xs text-muted-foreground">Variables are available at build time and at runtime. Use <code className="rounded bg-muted px-1">{'${{service.KEY}}'}</code> to reference another service’s variable. References also draw the edges on the project canvas. Secret values are never sent back to the browser.</p>
+      <p className="text-xs text-muted-foreground">
+        Variables are available at build time and at runtime. Use <code className="rounded bg-muted px-1">{'${{service.KEY}}'}</code> to reference another service’s variable.
+        Saved secrets stay hidden until you reveal them with your account password.
+      </p>
+
+      <Dialog open={!!revealKey} onOpenChange={(o) => { if (!o) { setRevealKey(null); setPassword(''); setRevealErr('') } }}>
+        <DialogContent>
+          <DialogHeader
+            title={`Reveal ${revealKey}`}
+            description="Enter your dashboard account password to view this secret. The reveal is audited."
+          />
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void confirmReveal()
+            }}
+          >
+            <Field label="Account password">
+              <Input
+                type="password"
+                autoComplete="current-password"
+                autoFocus
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </Field>
+            {revealErr ? <p className="text-sm text-destructive">{revealErr}</p> : null}
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => setRevealKey(null)}>Cancel</Button>
+              <Button type="submit" disabled={revealing || !password}>{revealing ? 'Checking…' : 'Reveal'}</Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
