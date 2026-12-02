@@ -31,8 +31,6 @@ export const TEMPLATES: Template[] = [
   { id: 'minio', label: 'MinIO', image: 'minio/minio:latest', port: 9000, volume: '/data', command: ['server', '/data', '--console-address', ':9001'], env: { MINIO_ROOT_USER: 'admin' }, blurb: 'S3-compatible object storage; data at /data.' },
 ]
 
-const secretFor = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('')
-
 type SourceKind = 'github' | 'image' | 'template'
 type Step = 'source' | 'configure' | 'storage' | 'env' | 'review'
 
@@ -156,16 +154,29 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
                 volumes: t.volume
                   ? [volumeToSpec(addVolume && volumeValid(vol) ? vol : emptyVolume({ source: `${name}-data`, target: t.volume, persistence: 'local', sizeMiB: 10240 }))]
                   : volumes,
-                env: {
-                  ...t.env,
-                  ...extraEnv,
-                  ...(t.id === 'redis' ? {} : { [t.id === 'minio' ? 'MINIO_ROOT_PASSWORD' : t.id === 'mysql' ? 'MYSQL_ROOT_PASSWORD' : 'POSTGRES_PASSWORD']: secretFor() }),
-                },
+                env: { ...t.env, ...extraEnv },
               }
       // GitHub sources have no image yet: CreateService enqueues a build when deploy=true.
-      return api.services.createService({ project: projectId, environment: environment ?? '', name, spec, deploy: true })
+      // Template secrets (MYSQL_ROOT_PASSWORD, …) are generated server-side as sealed variables.
+      return api.services.createService({
+        project: projectId,
+        environment: environment ?? '',
+        name,
+        spec,
+        deploy: true,
+        template: k === 'template' ? t.id : '',
+      })
     },
-    { invalidate: [['project']], success: k === 'github' ? 'Service created; build queued' : 'Service created', onSuccess: (r) => r.service && onCreated(r.service.id) },
+    {
+      invalidate: [['project'], ['variables']],
+      success: (r) => {
+        if (k === 'github') return 'Service created; build queued'
+        const secrets = r.generatedSecrets?.filter(Boolean) ?? []
+        if (secrets.length) return `Service created; generated ${secrets.join(', ')}`
+        return 'Service created'
+      },
+      onSuccess: (r) => r.service && onCreated(r.service.id),
+    },
   )
 
   const stepIdx = STEPS.findIndex((s) => s.id === step)
@@ -330,7 +341,7 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
 
           {step === 'env' && (
             <div className="space-y-3">
-              <Field label="Environment variables" hint={k === 'template' ? 'Template defaults and generated secrets are added automatically. Extra KEY=value pairs here are merged in.' : 'Optional KEY=value pairs (one per line). Secrets can be refined after deploy under Variables.'}>
+              <Field label="Environment variables" hint={k === 'template' ? 'Template defaults are applied automatically. Passwords (MYSQL_ROOT_PASSWORD, POSTGRES_PASSWORD, …) are generated as sealed secrets on create — see Variables after deploy.' : 'Optional KEY=value pairs (one per line). Secrets can be refined after deploy under Variables.'}>
                 <Textarea rows={8} value={envText} onChange={(e) => setEnvText(e.target.value)} placeholder={'KEY=value\nANOTHER=1'} className="text-xs" />
               </Field>
             </div>

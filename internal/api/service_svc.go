@@ -16,6 +16,7 @@ import (
 	"github.com/aetherix/aetherixcloud/internal/names"
 	"github.com/aetherix/aetherixcloud/internal/runtime"
 	"github.com/aetherix/aetherixcloud/internal/store"
+	"github.com/aetherix/aetherixcloud/internal/templates"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -64,7 +65,17 @@ func (s *serviceSvc) CreateService(ctx context.Context, req *connect.Request[v1.
 	if existing, _ := store.ListServices(ctx, s.Store, map[string]string{"project_id": p.Id, "environment_id": env.Id, "name": req.Msg.Name}); len(existing) > 0 {
 		return nil, connect.NewError(connect.CodeAlreadyExists, errorf("service %q exists", req.Msg.Name))
 	}
+
+	var tpl *templates.Template
 	spec := NormalizeSpec(req.Msg.Spec)
+	if id := req.Msg.Template; id != "" {
+		t, ok := templates.Get(id)
+		if !ok {
+			return nil, errInvalid("%s", templates.ErrUnknown{ID: id}.Error())
+		}
+		tpl = &t
+		spec = mergeTemplateSpec(t, req.Msg.Name, req.Msg.Spec)
+	}
 	if err := AssignTCPPorts(ctx, s.Store, spec, ""); err != nil {
 		return nil, internalErr(err)
 	}
@@ -74,6 +85,21 @@ func (s *serviceSvc) CreateService(ctx context.Context, req *connect.Request[v1.
 		return nil, internalErr(err)
 	}
 	resp := &v1.CreateServiceResponse{Service: svc}
+	if tpl != nil && len(tpl.Secrets) > 0 {
+		ps := &projectSvc{s.server}
+		for _, v := range templates.SecretVariables(*tpl, env.Id, svc.Id) {
+			v.Id = newID()
+			if sealed, err := s.key.Seal([]byte(v.Value)); err != nil {
+				return nil, internalErr(err)
+			} else {
+				v.Value = sealed
+			}
+			if err := ps.putVar(ctx, v); err != nil {
+				return nil, internalErr(err)
+			}
+			resp.GeneratedSecrets = append(resp.GeneratedSecrets, v.Key)
+		}
+	}
 	if req.Msg.Deploy {
 		if needsGitHubBuild(svc) {
 			if _, err := s.BuildTrigger.Enqueue(ctx, svc.Id, ""); err != nil {
@@ -89,6 +115,40 @@ func (s *serviceSvc) CreateService(ctx context.Context, req *connect.Request[v1.
 		}
 	}
 	return connect.NewResponse(resp), nil
+}
+
+// mergeTemplateSpec builds the template base spec, then applies wizard overrides
+// (volumes, ports, command, non-secret env). Template secret keys are never
+// taken from the client spec — they are generated as sealed variables.
+func mergeTemplateSpec(t templates.Template, name string, override *v1.ServiceSpec) *v1.ServiceSpec {
+	spec := templates.Spec(t, name)
+	secret := map[string]bool{}
+	for _, k := range t.Secrets {
+		secret[k] = true
+		delete(spec.Env, k)
+	}
+	if override == nil {
+		return NormalizeSpec(spec)
+	}
+	if len(override.Volumes) > 0 {
+		spec.Volumes = override.Volumes
+	}
+	if len(override.Ports) > 0 {
+		spec.Ports = override.Ports
+	}
+	if len(override.Command) > 0 {
+		spec.Command = override.Command
+	}
+	for k, v := range override.Env {
+		if secret[k] {
+			continue
+		}
+		if spec.Env == nil {
+			spec.Env = map[string]string{}
+		}
+		spec.Env[k] = v
+	}
+	return NormalizeSpec(spec)
 }
 
 // needsGitHubBuild is true when the service is GitHub-sourced and has no image

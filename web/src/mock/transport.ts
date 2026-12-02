@@ -418,9 +418,20 @@ export function createMockTransport(): Transport {
         const s = create(ServiceSchema, { id: nid('svc'), projectId: p.id, environmentId: env?.id ?? '', name: r.name, spec: r.spec, createdAt: timestampNow(), updatedAt: timestampNow() })
         if (s.spec && !s.spec.replicas) s.spec.replicas = 1
         db.services.push(s)
+        const templateSecrets: Record<string, string[]> = {
+          postgres: ['POSTGRES_PASSWORD'],
+          mysql: ['MYSQL_ROOT_PASSWORD'],
+          minio: ['MINIO_ROOT_PASSWORD'],
+        }
+        const generatedSecrets = templateSecrets[r.template] ?? []
+        for (const key of generatedSecrets) {
+          db.variables.push(create(VariableSchema, {
+            id: nid('var'), environmentId: env?.id ?? '', serviceId: s.id, key, value: '', secret: true, redacted: true,
+          }))
+        }
         const d = r.deploy ? newDeployment(s.id, r.spec?.source?.github ? 'HEAD' : 'image', 'Initial deploy') : undefined
         db.replicas.push(create(ReplicaSchema, { id: nid('rep'), serviceId: s.id, deploymentId: d?.id ?? '', machineId: db.machines[0].id, containerId: 'c', state: ReplicaState.STARTING, desiredRunning: true, updatedAt: timestampNow() }))
-        return { service: s, deployment: d }
+        return { service: s, deployment: d, generatedSecrets }
       },
       updateService: (r) => {
         const s = svcOf(r.serviceId)

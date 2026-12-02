@@ -195,6 +195,26 @@ func TestServiceLifecycle(t *testing.T) {
 	_, err = ss.CreateService(ctx, connect.NewRequest(&v1.CreateServiceRequest{Project: "shop", Name: "noimg", Deploy: true}))
 	require.Equal(t, connect.CodeFailedPrecondition, connect.CodeOf(err))
 
+	// DB templates generate sealed password variables (e.g. MYSQL_ROOT_PASSWORD)
+	db, err := ss.CreateService(ctx, connect.NewRequest(&v1.CreateServiceRequest{
+		Project: "shop", Name: "mysql", Template: "mysql", Deploy: false}))
+	require.NoError(t, err)
+	require.Contains(t, db.Msg.GeneratedSecrets, "MYSQL_ROOT_PASSWORD")
+	require.NotContains(t, db.Msg.Service.Spec.Env, "MYSQL_ROOT_PASSWORD")
+	lvDB, err := ps.ListVariables(ctx, connect.NewRequest(&v1.ListVariablesRequest{
+		EnvironmentId: pr.Msg.Environment.Id, ServiceId: db.Msg.Service.Id}))
+	require.NoError(t, err)
+	foundRoot := false
+	for _, v := range lvDB.Msg.Variables {
+		if v.Key == "MYSQL_ROOT_PASSWORD" {
+			foundRoot = true
+			require.True(t, v.Secret)
+			require.True(t, v.Redacted)
+			require.Empty(t, v.Value)
+		}
+	}
+	require.True(t, foundRoot, "MYSQL_ROOT_PASSWORD variable missing")
+
 	f.converge(t)
 	gr, err := ss.GetService(ctx, connect.NewRequest(&v1.GetServiceRequest{Service: "web", Project: "shop"}))
 	require.NoError(t, err)

@@ -31,22 +31,15 @@ func (s *Server) registerDeployTools() {
 		auth.LevelDeploy, write("Create service", false),
 		func(ctx context.Context, c *call, in createServiceIn) (any, error) {
 			spec := &v1.ServiceSpec{Mode: v1.ServiceMode_SERVICE_MODE_REPLICATED, Replicas: int32(max(in.Replicas, 1)), Env: in.Env}
-			var secretKeys []string
+			template := ""
 			switch {
 			case in.Template != "":
-				t, ok := templates.Get(in.Template)
-				if !ok {
+				if _, ok := templates.Get(in.Template); !ok {
 					return nil, templates.ErrUnknown{ID: in.Template}
 				}
-				spec = templates.Spec(t, in.Name)
+				template = in.Template
+				// Spec overrides (env, replicas) are merged server-side with the template.
 				spec.Replicas = int32(max(in.Replicas, 1))
-				for k, v := range in.Env {
-					if spec.Env == nil {
-						spec.Env = map[string]string{}
-					}
-					spec.Env[k] = v
-				}
-				secretKeys = t.Secrets
 			case in.Image != "":
 				spec.Source = &v1.ServiceSource{Image: in.Image}
 				spec.Image = in.Image
@@ -59,38 +52,20 @@ func (s *Server) registerDeployTools() {
 			default:
 				return nil, errors.New("one of image, github_repo or template is required")
 			}
-			if in.Port > 0 && in.Template == "" {
+			if in.Port > 0 && template == "" {
 				spec.Ports = []*v1.ServicePort{{ContainerPort: int32(in.Port), Protocol: v1.PortProtocol_PORT_PROTOCOL_TCP, Mode: "https"}}
 			}
 			doDeploy := in.Deploy == nil || *in.Deploy
 			r, err := c.api.Service.CreateService(ctx, connect.NewRequest(&v1.CreateServiceRequest{
-				Project: in.Project, Environment: in.Environment, Name: in.Name, Spec: spec, Deploy: doDeploy && len(secretKeys) == 0}))
+				Project: in.Project, Environment: in.Environment, Name: in.Name, Spec: spec, Deploy: doDeploy, Template: template}))
 			if err != nil {
 				return nil, err
 			}
 			out := map[string]any{"service": toAny(redactedService(r.Msg.Service))}
-			if len(secretKeys) > 0 {
-				// generated credentials are stored as secret variables and never shown
-				envID, err := c.environmentID(ctx, in.Project, in.Environment)
-				if err != nil {
-					return nil, err
-				}
-				var vars []*v1.Variable
-				for _, k := range secretKeys {
-					vars = append(vars, &v1.Variable{Key: k, Value: templates.RandomSecret(), Secret: true})
-				}
-				if _, err := c.api.Project.SetVariables(ctx, connect.NewRequest(&v1.SetVariablesRequest{EnvironmentId: envID, ServiceId: r.Msg.Service.Id, Variables: vars})); err != nil {
-					return nil, err
-				}
-				out["generated_secret_variables"] = secretKeys
-				if doDeploy {
-					d, err := c.api.Deploy.Deploy(ctx, connect.NewRequest(&v1.DeployRequest{ServiceId: r.Msg.Service.Id}))
-					if err != nil {
-						return nil, err
-					}
-					out["deployment"] = toAny(redactedDeployment(d.Msg.Deployment))
-				}
-			} else if r.Msg.Deployment != nil {
+			if len(r.Msg.GeneratedSecrets) > 0 {
+				out["generated_secret_variables"] = r.Msg.GeneratedSecrets
+			}
+			if r.Msg.Deployment != nil {
 				out["deployment"] = toAny(redactedDeployment(r.Msg.Deployment))
 			}
 			return out, nil

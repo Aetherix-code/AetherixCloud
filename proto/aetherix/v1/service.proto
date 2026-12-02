@@ -36,10 +36,16 @@ message CreateServiceRequest {
   ServiceSpec spec = 4;
   // Deploy immediately after creating.
   bool deploy = 5;
+  // Optional catalog template (postgres, mysql, redis, minio). When set, the
+  // server builds the base spec from the template (merged with spec overrides)
+  // and generates secret variables (e.g. MYSQL_ROOT_PASSWORD) before deploy.
+  string template = 6;
 }
 message CreateServiceResponse {
   Service service = 1;
   Deployment deployment = 2;  // set when deploy = true
+  // Secret variable keys generated for a template (values are never returned).
+  repeated string generated_secrets = 3;
 }
 
 message GetServiceRequest {

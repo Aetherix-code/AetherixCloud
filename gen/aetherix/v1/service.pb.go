@@ -30,7 +30,11 @@ type CreateServiceRequest struct {
 	Name        string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
 	Spec        *ServiceSpec           `protobuf:"bytes,4,opt,name=spec,proto3" json:"spec,omitempty"`
 	// Deploy immediately after creating.
-	Deploy        bool `protobuf:"varint,5,opt,name=deploy,proto3" json:"deploy,omitempty"`
+	Deploy bool `protobuf:"varint,5,opt,name=deploy,proto3" json:"deploy,omitempty"`
+	// Optional catalog template (postgres, mysql, redis, minio). When set, the
+	// server builds the base spec from the template (merged with spec overrides)
+	// and generates secret variables (e.g. MYSQL_ROOT_PASSWORD) before deploy.
+	Template      string `protobuf:"bytes,6,opt,name=template,proto3" json:"template,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -100,12 +104,21 @@ func (x *CreateServiceRequest) GetDeploy() bool {
 	return false
 }
 
+func (x *CreateServiceRequest) GetTemplate() string {
+	if x != nil {
+		return x.Template
+	}
+	return ""
+}
+
 type CreateServiceResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Service       *Service               `protobuf:"bytes,1,opt,name=service,proto3" json:"service,omitempty"`
-	Deployment    *Deployment            `protobuf:"bytes,2,opt,name=deployment,proto3" json:"deployment,omitempty"` // set when deploy = true
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Service    *Service               `protobuf:"bytes,1,opt,name=service,proto3" json:"service,omitempty"`
+	Deployment *Deployment            `protobuf:"bytes,2,opt,name=deployment,proto3" json:"deployment,omitempty"` // set when deploy = true
+	// Secret variable keys generated for a template (values are never returned).
+	GeneratedSecrets []string `protobuf:"bytes,3,rep,name=generated_secrets,json=generatedSecrets,proto3" json:"generated_secrets,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *CreateServiceResponse) Reset() {
@@ -148,6 +161,13 @@ func (x *CreateServiceResponse) GetService() *Service {
 func (x *CreateServiceResponse) GetDeployment() *Deployment {
 	if x != nil {
 		return x.Deployment
+	}
+	return nil
+}
+
+func (x *CreateServiceResponse) GetGeneratedSecrets() []string {
+	if x != nil {
+		return x.GeneratedSecrets
 	}
 	return nil
 }
@@ -1466,18 +1486,20 @@ var File_aetherix_v1_service_proto protoreflect.FileDescriptor
 
 const file_aetherix_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"\x19aetherix/v1/service.proto\x12\vaetherix.v1\x1a\x17aetherix/v1/types.proto\"\xac\x01\n" +
+	"\x19aetherix/v1/service.proto\x12\vaetherix.v1\x1a\x17aetherix/v1/types.proto\"\xc8\x01\n" +
 	"\x14CreateServiceRequest\x12\x18\n" +
 	"\aproject\x18\x01 \x01(\tR\aproject\x12 \n" +
 	"\venvironment\x18\x02 \x01(\tR\venvironment\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12,\n" +
 	"\x04spec\x18\x04 \x01(\v2\x18.aetherix.v1.ServiceSpecR\x04spec\x12\x16\n" +
-	"\x06deploy\x18\x05 \x01(\bR\x06deploy\"\x80\x01\n" +
+	"\x06deploy\x18\x05 \x01(\bR\x06deploy\x12\x1a\n" +
+	"\btemplate\x18\x06 \x01(\tR\btemplate\"\xad\x01\n" +
 	"\x15CreateServiceResponse\x12.\n" +
 	"\aservice\x18\x01 \x01(\v2\x14.aetherix.v1.ServiceR\aservice\x127\n" +
 	"\n" +
 	"deployment\x18\x02 \x01(\v2\x17.aetherix.v1.DeploymentR\n" +
-	"deployment\"i\n" +
+	"deployment\x12+\n" +
+	"\x11generated_secrets\x18\x03 \x03(\tR\x10generatedSecrets\"i\n" +
 	"\x11GetServiceRequest\x12\x18\n" +
 	"\aservice\x18\x01 \x01(\tR\aservice\x12\x18\n" +
 	"\aproject\x18\x02 \x01(\tR\aproject\x12 \n" +
