@@ -26,7 +26,7 @@ export interface Template {
 
 export const TEMPLATES: Template[] = [
   { id: 'postgres', label: 'Postgres', image: 'postgres:16', port: 5432, volume: '/var/lib/postgresql/data', env: { POSTGRES_USER: 'app', POSTGRES_DB: 'app' }, blurb: 'Relational database with a data volume at /var/lib/postgresql/data.' },
-  { id: 'redis', label: 'Redis', image: 'redis:7', port: 6379, volume: '/data', env: {}, blurb: 'In-memory store; persistence volume at /data.' },
+  { id: 'redis', label: 'Redis', image: 'redis:7', port: 6379, volume: '/data', command: ['sh', '-c', 'exec redis-server --appendonly yes --dir /data --requirepass "$REDIS_PASSWORD"'], env: {}, blurb: 'In-memory store with a generated REDIS_PASSWORD; data at /data.' },
   { id: 'mysql', label: 'MySQL', image: 'mysql:8', port: 3306, volume: '/var/lib/mysql', env: { MYSQL_DATABASE: 'app' }, blurb: 'MySQL 8 with a data volume at /var/lib/mysql.' },
   { id: 'minio', label: 'MinIO', image: 'minio/minio:latest', port: 9000, volume: '/data', command: ['server', '/data', '--console-address', ':9001'], env: { MINIO_ROOT_USER: 'admin' }, blurb: 'S3-compatible object storage; data at /data.' },
 ]
@@ -341,7 +341,7 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
 
           {step === 'env' && (
             <div className="space-y-3">
-              <Field label="Environment variables" hint={k === 'template' ? 'Template defaults are applied automatically. Passwords (MYSQL_ROOT_PASSWORD, POSTGRES_PASSWORD, …) are generated as sealed secrets on create — see Variables after deploy.' : 'Optional KEY=value pairs (one per line). Secrets can be refined after deploy under Variables.'}>
+              <Field label="Environment variables" hint={k === 'template' ? 'Template defaults are applied automatically. Passwords (MYSQL_ROOT_PASSWORD, POSTGRES_PASSWORD, REDIS_PASSWORD, …) are generated as sealed secrets on create — see Variables after deploy.' : 'Optional KEY=value pairs (one per line). Secrets can be refined after deploy under Variables.'}>
                 <Textarea rows={8} value={envText} onChange={(e) => setEnvText(e.target.value)} placeholder={'KEY=value\nANOTHER=1'} className="text-xs" />
               </Field>
             </div>

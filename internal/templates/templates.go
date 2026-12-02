@@ -35,6 +35,9 @@ var catalog = map[string]Template{
 	},
 	"redis": {
 		ID: "redis", Label: "Redis", Image: "redis:7", Port: 6379, Volume: "/data",
+		// Shell form so REDIS_PASSWORD (sealed variable) is applied at start.
+		Command: []string{"sh", "-c", "exec redis-server --appendonly yes --dir /data --requirepass \"$REDIS_PASSWORD\""},
+		Secrets: []string{"REDIS_PASSWORD"},
 	},
 	"mysql": {
 		ID: "mysql", Label: "MySQL", Image: "mysql:8", Port: 3306, Volume: "/var/lib/mysql",

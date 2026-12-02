@@ -32,9 +32,11 @@ const Suffix = "internal."
 // Server is the resolver.
 type Server struct {
 	Store    store.Store
-	Upstream []string // "ip:port"; defaults to system resolv.conf / 1.1.1.1
-	TTL      uint32
-	Logger   *slog.Logger
+	Upstream []string // "ip:port"; empty => resolv.conf then 1.1.1.1/8.8.8.8
+	// Exclude are host IPs never used as upstreams (this node's mesh DNS IP).
+	Exclude []string
+	TTL     uint32
+	Logger  *slog.Logger
 
 	rr atomic.Uint64
 }
@@ -165,24 +167,9 @@ func (s *Server) ServeDNS(w mdns.ResponseWriter, r *mdns.Msg) {
 	_ = w.WriteMsg(m)
 }
 
-func (s *Server) upstreams() []string {
-	if len(s.Upstream) > 0 {
-		return s.Upstream
-	}
-	if cfg, err := mdns.ClientConfigFromFile("/etc/resolv.conf"); err == nil && len(cfg.Servers) > 0 {
-		var out []string
-		for _, sv := range cfg.Servers {
-			out = append(out, net.JoinHostPort(sv, cfg.Port))
-		}
-		return out
-	}
-	return []string{"1.1.1.1:53", "8.8.8.8:53"}
-}
-
 func (s *Server) forward(w mdns.ResponseWriter, r *mdns.Msg) {
-	c := &mdns.Client{Timeout: 3 * time.Second}
 	for _, up := range s.upstreams() {
-		if resp, _, err := c.Exchange(r, up); err == nil {
+		if resp, err := exchange(r, up); err == nil {
 			_ = w.WriteMsg(resp)
 			return
 		}
@@ -190,6 +177,18 @@ func (s *Server) forward(w mdns.ResponseWriter, r *mdns.Msg) {
 	m := new(mdns.Msg)
 	m.SetRcode(r, mdns.RcodeServerFailure)
 	_ = w.WriteMsg(m)
+}
+
+// exchange tries UDP then TCP (needed when SRV/TXT answers are truncated).
+func exchange(r *mdns.Msg, upstream string) (*mdns.Msg, error) {
+	c := &mdns.Client{Timeout: 3 * time.Second, Net: "udp"}
+	resp, _, err := c.Exchange(r, upstream)
+	if err == nil && resp != nil && !resp.Truncated {
+		return resp, nil
+	}
+	c.Net = "tcp"
+	resp, _, err = c.Exchange(r, upstream)
+	return resp, err
 }
 
 // ListenAndServe serves UDP and TCP on addr until ctx is done.

@@ -421,6 +421,7 @@ export function createMockTransport(): Transport {
         const templateSecrets: Record<string, string[]> = {
           postgres: ['POSTGRES_PASSWORD'],
           mysql: ['MYSQL_ROOT_PASSWORD'],
+          redis: ['REDIS_PASSWORD'],
           minio: ['MINIO_ROOT_PASSWORD'],
         }
         const generatedSecrets = templateSecrets[r.template] ?? []

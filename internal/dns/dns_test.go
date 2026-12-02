@@ -102,3 +102,18 @@ func TestServeDNS(t *testing.T) {
 	s.ServeDNS(w, q)
 	require.Equal(t, mdns.RcodeNameError, w.msg.Rcode)
 }
+
+func TestServeDNSForwardsExternalSRV(t *testing.T) {
+	// External SRV must not be answered from the .internal zone; with public
+	// upstreams it should recurse (Atlas mongodb+srv relies on this).
+	s := setup(t)
+	s.Upstream = []string{"1.1.1.1:53"}
+	q := new(mdns.Msg)
+	q.SetQuestion("_mongodb._tcp.cluster0.abcd.mongodb.net.", mdns.TypeSRV)
+	w := &rw{}
+	s.ServeDNS(w, q)
+	require.NotNil(t, w.msg)
+	// Either a real answer or NXDOMAIN from upstream — never a local SERVFAIL
+	// from treating the name as authoritative .internal.
+	require.NotEqual(t, mdns.RcodeServerFailure, w.msg.Rcode)
+}

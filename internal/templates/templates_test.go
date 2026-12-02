@@ -1,6 +1,7 @@
 package templates_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/aetherix/aetherixcloud/internal/templates"
@@ -26,5 +27,9 @@ func TestCatalog(t *testing.T) {
 	require.Equal(t, "MYSQL_ROOT_PASSWORD", vars[0].Key)
 	require.True(t, vars[0].Secret)
 	require.NotEmpty(t, vars[0].Value)
+	rd, ok := templates.Get("redis")
+	require.True(t, ok)
+	require.Contains(t, rd.Secrets, "REDIS_PASSWORD")
+	require.Contains(t, strings.Join(rd.Command, " "), "REDIS_PASSWORD")
 	require.NotEmpty(t, templates.RandomSecret())
 }

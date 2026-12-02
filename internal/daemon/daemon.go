@@ -293,7 +293,7 @@ func (d *Daemon) Run(ctx context.Context) error {
 
 	// ---- DNS
 	if !cfg.NoMesh {
-		dsrv := &dns.Server{Store: st, Logger: log}
+		dsrv := &dns.Server{Store: st, Logger: log, Exclude: []string{meshIP}}
 		spawn("dns", func(ctx context.Context) error { return dsrv.ListenAndServe(ctx, net.JoinHostPort(meshIP, "53")) })
 	}
 
