@@ -149,6 +149,9 @@ func (s *deploySvc) DeployCompose(ctx context.Context, req *connect.Request[v1.D
 		if err := store.PutService(ctx, s.Store, svc); err != nil {
 			return nil, internalErr(err)
 		}
+		if err := (&projectSvc{s.server}).putPlainVars(ctx, env.Id, svc.Id, cs.Env); err != nil {
+			return nil, err
+		}
 		if !changed {
 			continue
 		}

@@ -40,7 +40,7 @@ func (DirectPuller) Pull(ctx context.Context, rt runtime.Runtime, ref string) er
 }
 
 // EnvResolver produces the final environment for a replica (variable
-// references, secrets). Owned by the deploy worker; default merges spec.env.
+// references, secrets). Owned by the deploy worker; default is empty.
 type EnvResolver func(ctx context.Context, svc *v1.Service, spec *v1.ServiceSpec) (map[string]string, error)
 
 // Config configures a Reconciler.
@@ -88,8 +88,8 @@ func New(cfg Config) *Reconciler {
 		cfg.Now = time.Now
 	}
 	if cfg.Env == nil {
-		cfg.Env = func(_ context.Context, _ *v1.Service, spec *v1.ServiceSpec) (map[string]string, error) {
-			return spec.Env, nil
+		cfg.Env = func(_ context.Context, _ *v1.Service, _ *v1.ServiceSpec) (map[string]string, error) {
+			return map[string]string{}, nil
 		}
 	}
 	return &Reconciler{

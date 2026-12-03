@@ -85,8 +85,16 @@ func (s *serviceSvc) CreateService(ctx context.Context, req *connect.Request[v1.
 		return nil, internalErr(err)
 	}
 	resp := &v1.CreateServiceResponse{Service: svc}
+	ps := &projectSvc{s.server}
+	if tpl != nil {
+		for _, v := range templates.PlainVariables(*tpl, env.Id, svc.Id) {
+			v.Id = newID()
+			if err := ps.putVar(ctx, v); err != nil {
+				return nil, internalErr(err)
+			}
+		}
+	}
 	if tpl != nil && len(tpl.Secrets) > 0 {
-		ps := &projectSvc{s.server}
 		for _, v := range templates.SecretVariables(*tpl, env.Id, svc.Id) {
 			v.Id = newID()
 			if sealed, err := s.key.Seal([]byte(v.Value)); err != nil {
@@ -118,15 +126,9 @@ func (s *serviceSvc) CreateService(ctx context.Context, req *connect.Request[v1.
 }
 
 // mergeTemplateSpec builds the template base spec, then applies wizard overrides
-// (volumes, ports, command, non-secret env). Template secret keys are never
-// taken from the client spec — they are generated as sealed variables.
+// (volumes, ports, command). Template settings and secrets are stored as variables.
 func mergeTemplateSpec(t templates.Template, name string, override *v1.ServiceSpec) *v1.ServiceSpec {
 	spec := templates.Spec(t, name)
-	secret := map[string]bool{}
-	for _, k := range t.Secrets {
-		secret[k] = true
-		delete(spec.Env, k)
-	}
 	if override == nil {
 		return NormalizeSpec(spec)
 	}
@@ -138,15 +140,6 @@ func mergeTemplateSpec(t templates.Template, name string, override *v1.ServiceSp
 	}
 	if len(override.Command) > 0 {
 		spec.Command = override.Command
-	}
-	for k, v := range override.Env {
-		if secret[k] {
-			continue
-		}
-		if spec.Env == nil {
-			spec.Env = map[string]string{}
-		}
-		spec.Env[k] = v
 	}
 	return NormalizeSpec(spec)
 }

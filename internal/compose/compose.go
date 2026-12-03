@@ -46,6 +46,8 @@ type Service struct {
 	Name      string
 	Spec      *v1.ServiceSpec
 	DependsOn []string
+	// Env is stored as service variables, not on the spec.
+	Env map[string]string
 }
 
 type file struct {
@@ -275,7 +277,8 @@ func convert(name string, d *serviceDef, volPersist map[string]string, volSize m
 	if spec.Entrypoint, err = stringList(d.Entrypoint); err != nil {
 		return nil, nil, fmt.Errorf("entrypoint: %w", err)
 	}
-	if spec.Env, err = envMap(d.Environment, vars); err != nil {
+	env, err := envMap(d.Environment, vars)
+	if err != nil {
 		return nil, nil, fmt.Errorf("environment: %w", err)
 	}
 	spec.Labels = labelMap(d.Labels)
@@ -447,7 +450,7 @@ func convert(name string, d *serviceDef, volPersist map[string]string, volSize m
 		spec.Strategy = v1.DeployStrategy_DEPLOY_STRATEGY_STOP_FIRST
 	}
 
-	svc := &Service{Name: name, Spec: spec}
+	svc := &Service{Name: name, Spec: spec, Env: env}
 	switch dv := d.DependsOn.(type) {
 	case []any:
 		for _, e := range dv {

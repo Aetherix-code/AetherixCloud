@@ -126,10 +126,9 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
 
   const deployNow = useRef(true)
   const create = useAction(
-    (deploy: boolean) => {
+    async (deploy: boolean) => {
       deployNow.current = deploy
       const base = { mode: ServiceMode.REPLICATED, strategy: DeployStrategy.START_FIRST, replicas: 1 }
-      const extraEnv = Object.fromEntries(envPairs.map((p) => [p.key, p.value]))
       const volumes = addVolume && volumeValid(vol) ? [volumeToSpec(vol)] : []
       const root = rootDir.trim().replace(/^\/+|\/+$/g, '')
       const watch = watchPaths.split(',').map((x) => x.trim()).filter(Boolean)
@@ -145,9 +144,9 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
         : [{ containerPort: t.port, protocol: PortProtocol.TCP, mode: 'internal' as const }]
       const spec =
         k === 'github'
-          ? { ...base, source: { github: { repo, branch, installationId: repos.data?.find((r) => r.fullName === repo)?.installationId ?? 0n } }, build: githubBuild, volumes, env: extraEnv }
+          ? { ...base, source: { github: { repo, branch, installationId: repos.data?.find((r) => r.fullName === repo)?.installationId ?? 0n } }, build: githubBuild, volumes }
           : k === 'image'
-            ? { ...base, source: { image }, image, volumes, env: extraEnv }
+            ? { ...base, source: { image }, image, volumes }
             : {
                 ...base,
                 strategy: DeployStrategy.STOP_FIRST,
@@ -158,11 +157,10 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
                 volumes: t.volume
                   ? [volumeToSpec(addVolume && volumeValid(vol) ? vol : emptyVolume({ source: `${name}-data`, target: t.volume, persistence: 'local', sizeMiB: 10240 }))]
                   : volumes,
-                env: { ...t.env, ...extraEnv },
               }
       // GitHub sources have no image yet: CreateService enqueues a build when deploy=true.
-      // Template secrets (MYSQL_ROOT_PASSWORD, …) are generated server-side as sealed variables.
-      return api.services.createService({
+      // Template settings and passwords are stored as variables server-side.
+      const created = await api.services.createService({
         project: projectId,
         environment: environment ?? '',
         name,
@@ -170,6 +168,14 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
         deploy,
         template: k === 'template' ? t.id : '',
       })
+      if (envPairs.length && created.service) {
+        await api.projects.setVariables({
+          environmentId: created.service.environmentId,
+          serviceId: created.service.id,
+          variables: envPairs.map((p) => ({ key: p.key, value: p.value, secret: false })),
+        })
+      }
+      return created
     },
     {
       invalidate: [['project'], ['variables']],
@@ -349,7 +355,7 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
 
           {step === 'env' && (
             <div className="space-y-3">
-              <Field label="Environment variables" hint={k === 'template' ? 'Template defaults are applied automatically. Passwords (MYSQL_ROOT_PASSWORD, POSTGRES_PASSWORD, REDIS_PASSWORD, …) are generated as sealed secrets on create — see Variables after deploy.' : 'Optional KEY=value pairs (one per line). Secrets can be refined after deploy under Variables.'}>
+              <Field label="Environment variables" hint={k === 'template' ? 'Saved on the Variables tab. Template defaults and generated passwords (MYSQL_ROOT_PASSWORD, POSTGRES_PASSWORD, REDIS_PASSWORD, …) are added there automatically.' : 'Optional KEY=value pairs (one per line), saved on the Variables tab. Mark secrets there after create.'}>
                 <Textarea rows={8} value={envText} onChange={(e) => setEnvText(e.target.value)} placeholder={'KEY=value\nANOTHER=1'} className="text-xs" />
               </Field>
             </div>

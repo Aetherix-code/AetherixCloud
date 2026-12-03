@@ -79,7 +79,7 @@ func TestParseFull(t *testing.T) {
 	web := by["web"].Spec
 	require.Equal(t, "ghcr.io/acme/web:latest", web.Image)
 	require.Equal(t, []string{"node", "server.js"}, web.Command)
-	require.Equal(t, map[string]string{"DB_URL": "postgres://db/app", "DEBUG": "1", "PORT": "3000"}, web.Env)
+	require.Equal(t, map[string]string{"DB_URL": "postgres://db/app", "DEBUG": "1", "PORT": "3000"}, by["web"].Env)
 	require.Equal(t, int32(3), web.Replicas)
 	require.True(t, web.Reschedulable)
 	require.Equal(t, v1.DeployStrategy_DEPLOY_STRATEGY_STOP_FIRST, web.Strategy)

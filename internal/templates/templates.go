@@ -90,10 +90,6 @@ func Spec(t Template, name string) *v1.ServiceSpec {
 		Ports: []*v1.ServicePort{{
 			ContainerPort: t.Port, Protocol: v1.PortProtocol_PORT_PROTOCOL_TCP, Mode: "internal",
 		}},
-		Env: map[string]string{},
-	}
-	for k, v := range t.Env {
-		spec.Env[k] = v
 	}
 	if t.Volume != "" {
 		src := name + "-data"
@@ -113,6 +109,23 @@ func RandomSecret() string {
 	b := make([]byte, 24)
 	_, _ = rand.Read(b)
 	return base64.RawURLEncoding.EncodeToString(b)
+}
+
+// PlainVariables builds non-secret Variable rows for the template (POSTGRES_USER, …).
+func PlainVariables(t Template, environmentID, serviceID string) []*v1.Variable {
+	keys := make([]string, 0, len(t.Env))
+	for k := range t.Env {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	out := make([]*v1.Variable, 0, len(keys))
+	for _, k := range keys {
+		out = append(out, &v1.Variable{
+			EnvironmentId: environmentID, ServiceId: serviceID,
+			Key: k, Value: t.Env[k],
+		})
+	}
+	return out
 }
 
 // SecretVariables builds secret Variable rows for the template (values generated).

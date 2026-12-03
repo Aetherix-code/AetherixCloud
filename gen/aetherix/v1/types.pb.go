@@ -1681,7 +1681,6 @@ type ServiceSpec struct {
 	Volumes          []*VolumeMount         `protobuf:"bytes,10,rep,name=volumes,proto3" json:"volumes,omitempty"`
 	Command          []string               `protobuf:"bytes,11,rep,name=command,proto3" json:"command,omitempty"`
 	Entrypoint       []string               `protobuf:"bytes,12,rep,name=entrypoint,proto3" json:"entrypoint,omitempty"`
-	Env              map[string]string      `protobuf:"bytes,13,rep,name=env,proto3" json:"env,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	Labels           map[string]string      `protobuf:"bytes,14,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	Strategy         DeployStrategy         `protobuf:"varint,15,opt,name=strategy,proto3,enum=aetherix.v1.DeployStrategy" json:"strategy,omitempty"`
 	MaxSurge         int32                  `protobuf:"varint,16,opt,name=max_surge,json=maxSurge,proto3" json:"max_surge,omitempty"`
@@ -1805,13 +1804,6 @@ func (x *ServiceSpec) GetCommand() []string {
 func (x *ServiceSpec) GetEntrypoint() []string {
 	if x != nil {
 		return x.Entrypoint
-	}
-	return nil
-}
-
-func (x *ServiceSpec) GetEnv() map[string]string {
-	if x != nil {
-		return x.Env
 	}
 	return nil
 }
@@ -2857,7 +2849,7 @@ const file_aetherix_v1_types_proto_rawDesc = "" +
 	"\x06branch\x18\x02 \x01(\tR\x06branch\x12'\n" +
 	"\x0finstallation_id\x18\x03 \x01(\x03R\x0einstallationId\x12\x1f\n" +
 	"\vpr_previews\x18\x04 \x01(\bR\n" +
-	"prPreviews\"\xa1\b\n" +
+	"prPreviews\"\xbf\a\n" +
 	"\vServiceSpec\x122\n" +
 	"\x06source\x18\x01 \x01(\v2\x1a.aetherix.v1.ServiceSourceR\x06source\x12\x14\n" +
 	"\x05image\x18\x02 \x01(\tR\x05image\x12,\n" +
@@ -2873,8 +2865,7 @@ const file_aetherix_v1_types_proto_rawDesc = "" +
 	"\acommand\x18\v \x03(\tR\acommand\x12\x1e\n" +
 	"\n" +
 	"entrypoint\x18\f \x03(\tR\n" +
-	"entrypoint\x123\n" +
-	"\x03env\x18\r \x03(\v2!.aetherix.v1.ServiceSpec.EnvEntryR\x03env\x12<\n" +
+	"entrypoint\x12<\n" +
 	"\x06labels\x18\x0e \x03(\v2$.aetherix.v1.ServiceSpec.LabelsEntryR\x06labels\x127\n" +
 	"\bstrategy\x18\x0f \x01(\x0e2\x1b.aetherix.v1.DeployStrategyR\bstrategy\x12\x1b\n" +
 	"\tmax_surge\x18\x10 \x01(\x05R\bmaxSurge\x12,\n" +
@@ -2885,13 +2876,10 @@ const file_aetherix_v1_types_proto_rawDesc = "" +
 	"workingDir\x12%\n" +
 	"\x0erestart_policy\x18\x15 \x01(\tR\rrestartPolicy\x12\x1d\n" +
 	"\n" +
-	"depends_on\x18\x16 \x03(\tR\tdependsOn\x1a6\n" +
-	"\bEnvEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a9\n" +
+	"depends_on\x18\x16 \x03(\tR\tdependsOn\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc9\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01J\x04\b\r\x10\x0eR\x03env\"\xc9\x02\n" +
 	"\aService\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -3063,7 +3051,7 @@ func file_aetherix_v1_types_proto_rawDescGZIP() []byte {
 }
 
 var file_aetherix_v1_types_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
-var file_aetherix_v1_types_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
+var file_aetherix_v1_types_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
 var file_aetherix_v1_types_proto_goTypes = []any{
 	(MachineState)(0),             // 0: aetherix.v1.MachineState
 	(MachineRole)(0),              // 1: aetherix.v1.MachineRole
@@ -3098,10 +3086,9 @@ var file_aetherix_v1_types_proto_goTypes = []any{
 	nil,                           // 30: aetherix.v1.Machine.LabelsEntry
 	nil,                           // 31: aetherix.v1.Placement.LabelsEntry
 	nil,                           // 32: aetherix.v1.BuildSpec.ArgsEntry
-	nil,                           // 33: aetherix.v1.ServiceSpec.EnvEntry
-	nil,                           // 34: aetherix.v1.ServiceSpec.LabelsEntry
-	nil,                           // 35: aetherix.v1.Event.AttributesEntry
-	(*timestamppb.Timestamp)(nil), // 36: google.protobuf.Timestamp
+	nil,                           // 33: aetherix.v1.ServiceSpec.LabelsEntry
+	nil,                           // 34: aetherix.v1.Event.AttributesEntry
+	(*timestamppb.Timestamp)(nil), // 35: google.protobuf.Timestamp
 }
 var file_aetherix_v1_types_proto_depIdxs = []int32{
 	30, // 0: aetherix.v1.Machine.labels:type_name -> aetherix.v1.Machine.LabelsEntry
@@ -3109,11 +3096,11 @@ var file_aetherix_v1_types_proto_depIdxs = []int32{
 	8,  // 2: aetherix.v1.Machine.used:type_name -> aetherix.v1.Resources
 	1,  // 3: aetherix.v1.Machine.roles:type_name -> aetherix.v1.MachineRole
 	0,  // 4: aetherix.v1.Machine.state:type_name -> aetherix.v1.MachineState
-	36, // 5: aetherix.v1.Machine.last_seen:type_name -> google.protobuf.Timestamp
-	36, // 6: aetherix.v1.Machine.created_at:type_name -> google.protobuf.Timestamp
-	36, // 7: aetherix.v1.Cluster.created_at:type_name -> google.protobuf.Timestamp
-	36, // 8: aetherix.v1.Project.created_at:type_name -> google.protobuf.Timestamp
-	36, // 9: aetherix.v1.Environment.created_at:type_name -> google.protobuf.Timestamp
+	35, // 5: aetherix.v1.Machine.last_seen:type_name -> google.protobuf.Timestamp
+	35, // 6: aetherix.v1.Machine.created_at:type_name -> google.protobuf.Timestamp
+	35, // 7: aetherix.v1.Cluster.created_at:type_name -> google.protobuf.Timestamp
+	35, // 8: aetherix.v1.Project.created_at:type_name -> google.protobuf.Timestamp
+	35, // 9: aetherix.v1.Environment.created_at:type_name -> google.protobuf.Timestamp
 	4,  // 10: aetherix.v1.ServicePort.protocol:type_name -> aetherix.v1.PortProtocol
 	31, // 11: aetherix.v1.Placement.labels:type_name -> aetherix.v1.Placement.LabelsEntry
 	32, // 12: aetherix.v1.BuildSpec.args:type_name -> aetherix.v1.BuildSpec.ArgsEntry
@@ -3125,34 +3112,33 @@ var file_aetherix_v1_types_proto_depIdxs = []int32{
 	14, // 18: aetherix.v1.ServiceSpec.ports:type_name -> aetherix.v1.ServicePort
 	8,  // 19: aetherix.v1.ServiceSpec.resources:type_name -> aetherix.v1.Resources
 	16, // 20: aetherix.v1.ServiceSpec.volumes:type_name -> aetherix.v1.VolumeMount
-	33, // 21: aetherix.v1.ServiceSpec.env:type_name -> aetherix.v1.ServiceSpec.EnvEntry
-	34, // 22: aetherix.v1.ServiceSpec.labels:type_name -> aetherix.v1.ServiceSpec.LabelsEntry
-	3,  // 23: aetherix.v1.ServiceSpec.strategy:type_name -> aetherix.v1.DeployStrategy
-	18, // 24: aetherix.v1.ServiceSpec.build:type_name -> aetherix.v1.BuildSpec
-	21, // 25: aetherix.v1.Service.spec:type_name -> aetherix.v1.ServiceSpec
-	36, // 26: aetherix.v1.Service.created_at:type_name -> google.protobuf.Timestamp
-	36, // 27: aetherix.v1.Service.updated_at:type_name -> google.protobuf.Timestamp
-	21, // 28: aetherix.v1.Deployment.spec:type_name -> aetherix.v1.ServiceSpec
-	5,  // 29: aetherix.v1.Deployment.status:type_name -> aetherix.v1.DeploymentStatus
-	36, // 30: aetherix.v1.Deployment.created_at:type_name -> google.protobuf.Timestamp
-	36, // 31: aetherix.v1.Deployment.finished_at:type_name -> google.protobuf.Timestamp
-	6,  // 32: aetherix.v1.Replica.state:type_name -> aetherix.v1.ReplicaState
-	36, // 33: aetherix.v1.Replica.updated_at:type_name -> google.protobuf.Timestamp
-	36, // 34: aetherix.v1.Domain.tls_expires_at:type_name -> google.protobuf.Timestamp
-	36, // 35: aetherix.v1.Build.created_at:type_name -> google.protobuf.Timestamp
-	36, // 36: aetherix.v1.Build.finished_at:type_name -> google.protobuf.Timestamp
-	35, // 37: aetherix.v1.Event.attributes:type_name -> aetherix.v1.Event.AttributesEntry
-	36, // 38: aetherix.v1.Event.time:type_name -> google.protobuf.Timestamp
-	7,  // 39: aetherix.v1.User.role:type_name -> aetherix.v1.Role
-	36, // 40: aetherix.v1.User.created_at:type_name -> google.protobuf.Timestamp
-	36, // 41: aetherix.v1.ApiToken.created_at:type_name -> google.protobuf.Timestamp
-	36, // 42: aetherix.v1.ApiToken.expires_at:type_name -> google.protobuf.Timestamp
-	36, // 43: aetherix.v1.ApiToken.last_used_at:type_name -> google.protobuf.Timestamp
-	44, // [44:44] is the sub-list for method output_type
-	44, // [44:44] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+	33, // 21: aetherix.v1.ServiceSpec.labels:type_name -> aetherix.v1.ServiceSpec.LabelsEntry
+	3,  // 22: aetherix.v1.ServiceSpec.strategy:type_name -> aetherix.v1.DeployStrategy
+	18, // 23: aetherix.v1.ServiceSpec.build:type_name -> aetherix.v1.BuildSpec
+	21, // 24: aetherix.v1.Service.spec:type_name -> aetherix.v1.ServiceSpec
+	35, // 25: aetherix.v1.Service.created_at:type_name -> google.protobuf.Timestamp
+	35, // 26: aetherix.v1.Service.updated_at:type_name -> google.protobuf.Timestamp
+	21, // 27: aetherix.v1.Deployment.spec:type_name -> aetherix.v1.ServiceSpec
+	5,  // 28: aetherix.v1.Deployment.status:type_name -> aetherix.v1.DeploymentStatus
+	35, // 29: aetherix.v1.Deployment.created_at:type_name -> google.protobuf.Timestamp
+	35, // 30: aetherix.v1.Deployment.finished_at:type_name -> google.protobuf.Timestamp
+	6,  // 31: aetherix.v1.Replica.state:type_name -> aetherix.v1.ReplicaState
+	35, // 32: aetherix.v1.Replica.updated_at:type_name -> google.protobuf.Timestamp
+	35, // 33: aetherix.v1.Domain.tls_expires_at:type_name -> google.protobuf.Timestamp
+	35, // 34: aetherix.v1.Build.created_at:type_name -> google.protobuf.Timestamp
+	35, // 35: aetherix.v1.Build.finished_at:type_name -> google.protobuf.Timestamp
+	34, // 36: aetherix.v1.Event.attributes:type_name -> aetherix.v1.Event.AttributesEntry
+	35, // 37: aetherix.v1.Event.time:type_name -> google.protobuf.Timestamp
+	7,  // 38: aetherix.v1.User.role:type_name -> aetherix.v1.Role
+	35, // 39: aetherix.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	35, // 40: aetherix.v1.ApiToken.created_at:type_name -> google.protobuf.Timestamp
+	35, // 41: aetherix.v1.ApiToken.expires_at:type_name -> google.protobuf.Timestamp
+	35, // 42: aetherix.v1.ApiToken.last_used_at:type_name -> google.protobuf.Timestamp
+	43, // [43:43] is the sub-list for method output_type
+	43, // [43:43] is the sub-list for method input_type
+	43, // [43:43] is the sub-list for extension type_name
+	43, // [43:43] is the sub-list for extension extendee
+	0,  // [0:43] is the sub-list for field type_name
 }
 
 func init() { file_aetherix_v1_types_proto_init() }
@@ -3166,7 +3152,7 @@ func file_aetherix_v1_types_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_aetherix_v1_types_proto_rawDesc), len(file_aetherix_v1_types_proto_rawDesc)),
 			NumEnums:      8,
-			NumMessages:   28,
+			NumMessages:   27,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

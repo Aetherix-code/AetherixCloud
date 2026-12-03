@@ -29,15 +29,14 @@ describe('guessHttpPort', () => {
     expect(guessHttpPort(s)).toBe(8080)
   })
 
-  it('reads PORT env and skips DB-looking ports', () => {
+  it('uses a declared port when no web port is set', () => {
     const s = create(ServiceSchema, {
       name: 'app',
       spec: {
-        env: { PORT: '4000' },
         ports: [{ containerPort: 5432, protocol: PortProtocol.TCP, mode: 'internal' }],
       },
     })
-    expect(guessHttpPort(s)).toBe(4000)
+    expect(guessHttpPort(s)).toBe(5432)
   })
 
   it('falls back to 8080', () => {

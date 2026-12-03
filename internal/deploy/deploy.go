@@ -113,15 +113,12 @@ func Rollback(ctx context.Context, st store.Store, svc *v1.Service, targetID str
 	return Start(ctx, st, svc, StartOptions{ImageDigest: target.ImageDigest, PreviousID: svc.ActiveDeploymentId})
 }
 
-// ResolveEnv merges spec.env with the service's stored variables (shared
-// environment variables first, service variables override); secret values are
-// opened with key. Reference syntax (${{svc.VAR}}) is NOT resolved here.
+// ResolveEnv loads the service's stored variables (shared environment
+// variables first, service variables override); secret values are opened
+// with key. Reference syntax (${{svc.VAR}}) is NOT resolved here.
 func ResolveEnv(st store.Store, key secrets.Key) func(ctx context.Context, svc *v1.Service, spec *v1.ServiceSpec) (map[string]string, error) {
 	return func(ctx context.Context, svc *v1.Service, spec *v1.ServiceSpec) (map[string]string, error) {
 		env := map[string]string{}
-		for k, v := range spec.Env {
-			env[k] = v
-		}
 		vars, err := store.ListProto[v1.Variable](ctx, st, store.TableVariables, store.Query{Where: map[string]string{"environment_id": svc.EnvironmentId}})
 		if err != nil {
 			return nil, err

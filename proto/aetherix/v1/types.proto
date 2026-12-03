@@ -238,7 +238,8 @@ message ServiceSpec {
   repeated VolumeMount volumes = 10;
   repeated string command = 11;
   repeated string entrypoint = 12;
-  map<string, string> env = 13;
+  reserved 13;
+  reserved "env";
   map<string, string> labels = 14;
   DeployStrategy strategy = 15;
   int32 max_surge = 16;

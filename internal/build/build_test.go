@@ -202,8 +202,10 @@ func TestImageRef(t *testing.T) {
 func TestBuildSecretsIncludesAllVars(t *testing.T) {
 	w, st := newWorker(t, &fakeBK{}, fakeSource{}, nil)
 	svc := putSvc(t, st)
-	svc.Spec.Env = map[string]string{"FROM_SPEC": "s"}
 	require.NoError(t, store.PutService(context.Background(), st, svc))
+	require.NoError(t, store.PutProto(context.Background(), st, store.TableVariables, "v0",
+		map[string]string{"environment_id": "e1", "service_id": svc.Id, "key": "FROM_SPEC"},
+		&v1.Variable{Id: "v0", EnvironmentId: "e1", ServiceId: svc.Id, Key: "FROM_SPEC", Value: "s"}))
 	require.NoError(t, store.PutProto(context.Background(), st, store.TableVariables, "v1",
 		map[string]string{"environment_id": "e1", "service_id": "", "key": "SHARED"},
 		&v1.Variable{Id: "v1", EnvironmentId: "e1", Key: "SHARED", Value: "shared"}))

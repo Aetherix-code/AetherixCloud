@@ -19,12 +19,6 @@ export function guessHttpPort(service: Service): number {
   const hc = positive(service.spec?.healthCheck?.httpPort)
   if (hc) return hc
 
-  const env = service.spec?.env ?? {}
-  for (const key of ['PORT', 'port', 'HTTP_PORT', 'APP_PORT']) {
-    const n = positive(Number(env[key]))
-    if (n) return n
-  }
-
   const nonDb = ports.find((p) => {
     const port = positive(p.containerPort)
     if (!port || DB_PORTS.has(port)) return false
@@ -45,10 +39,6 @@ export function guessHttpPortSource(service: Service): string {
   const web = ports.find((p) => WEB_MODES.has((p.mode || '').toLowerCase()) && positive(p.containerPort))
   if (web) return `from ${web.mode || 'web'} port`
   if (positive(service.spec?.healthCheck?.httpPort)) return 'from health check'
-  const env = service.spec?.env ?? {}
-  for (const key of ['PORT', 'port', 'HTTP_PORT', 'APP_PORT']) {
-    if (positive(Number(env[key]))) return `from env ${key}`
-  }
   const nonDb = ports.find((p) => positive(p.containerPort) && !DB_PORTS.has(p.containerPort))
   if (nonDb) return 'from declared ports'
   if (ports.some((p: ServicePort) => positive(p.containerPort))) return 'from declared ports'

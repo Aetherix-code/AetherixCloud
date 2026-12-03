@@ -207,7 +207,7 @@ func (s *Server) registerDeployTools() {
 		Template          string            `json:"template,omitempty" jsonschema:"one of postgres, mysql, redis, minio (instead of image/github_repo)"`
 		Replicas          int               `json:"replicas,omitempty" jsonschema:"number of replicas (default 1)"`
 		Port              int               `json:"port,omitempty" jsonschema:"container port to expose over HTTPS"`
-		Env               map[string]string `json:"env,omitempty" jsonschema:"plain (non-secret) environment variables; use set_variables for secrets"`
+		Env               map[string]string `json:"env,omitempty" jsonschema:"plain environment variables stored in the service variables list; use set_variables for secrets"`
 		Build             *buildSettings    `json:"build,omitempty" jsonschema:"build settings for a GitHub service: dockerfile path, context, builder, watch paths"`
 		BuildCommand      string            `json:"build_command,omitempty" jsonschema:"build step override; same as build.build_command"`
 		BuildCommandCamel string            `json:"buildCommand,omitempty" jsonschema:"alias of build_command"`
@@ -216,7 +216,7 @@ func (s *Server) registerDeployTools() {
 	register(s, "create_service", "Create a service from a Docker image, a GitHub repo or a template (postgres, mysql, redis, minio) and optionally deploy it. For GitHub sources, set build.dockerfile and build.context (monorepo root) at creation.",
 		auth.LevelDeploy, write("Create service", false),
 		func(ctx context.Context, c *call, in createServiceIn) (any, error) {
-			spec := &v1.ServiceSpec{Mode: v1.ServiceMode_SERVICE_MODE_REPLICATED, Replicas: int32(max(in.Replicas, 1)), Env: in.Env}
+			spec := &v1.ServiceSpec{Mode: v1.ServiceMode_SERVICE_MODE_REPLICATED, Replicas: int32(max(in.Replicas, 1))}
 			template := ""
 			switch {
 			case in.Template != "":
@@ -252,6 +252,17 @@ func (s *Server) registerDeployTools() {
 				Project: in.Project, Environment: in.Environment, Name: in.Name, Spec: spec, Deploy: doDeploy, Template: template}))
 			if err != nil {
 				return nil, err
+			}
+			if len(in.Env) > 0 && r.Msg.Service != nil {
+				vars := make([]*v1.Variable, 0, len(in.Env))
+				for k, v := range in.Env {
+					vars = append(vars, &v1.Variable{Key: k, Value: v})
+				}
+				if _, err := c.api.Project.SetVariables(ctx, connect.NewRequest(&v1.SetVariablesRequest{
+					EnvironmentId: r.Msg.Service.EnvironmentId, ServiceId: r.Msg.Service.Id, Variables: vars,
+				})); err != nil {
+					return nil, err
+				}
 			}
 			out := map[string]any{"service": toAny(redactedService(r.Msg.Service))}
 			if len(r.Msg.GeneratedSecrets) > 0 {

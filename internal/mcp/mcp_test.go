@@ -226,7 +226,10 @@ func TestReadWriteFlowAndRedaction(t *testing.T) {
 	// env secrets never leave the server
 	require.NotContains(t, text(res), "hunter2-super")
 	require.NotContains(t, text(res), "pw123")
-	require.Contains(t, text(res), "ok")
+	varsOut, varsRes := call(t, cs, "list_variables", map[string]any{"project": "shop", "service": "web"})
+	require.False(t, varsRes.IsError, text(varsRes))
+	require.Contains(t, text(varsRes), "ok")
+	_ = varsOut
 
 	out, res = call(t, cs, "get_service", map[string]any{"service": "web", "project": "shop"})
 	require.False(t, res.IsError, text(res))

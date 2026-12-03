@@ -200,7 +200,6 @@ func TestServiceLifecycle(t *testing.T) {
 		Project: "shop", Name: "mysql", Template: "mysql", Deploy: false}))
 	require.NoError(t, err)
 	require.Contains(t, db.Msg.GeneratedSecrets, "MYSQL_ROOT_PASSWORD")
-	require.NotContains(t, db.Msg.Service.Spec.Env, "MYSQL_ROOT_PASSWORD")
 	lvDB, err := ps.ListVariables(ctx, connect.NewRequest(&v1.ListVariablesRequest{
 		EnvironmentId: pr.Msg.Environment.Id, ServiceId: db.Msg.Service.Id}))
 	require.NoError(t, err)
@@ -211,6 +210,10 @@ func TestServiceLifecycle(t *testing.T) {
 			require.True(t, v.Secret)
 			require.True(t, v.Redacted)
 			require.Empty(t, v.Value)
+		}
+		if v.Key == "MYSQL_DATABASE" {
+			require.False(t, v.Secret)
+			require.Equal(t, "app", v.Value)
 		}
 	}
 	require.True(t, foundRoot, "MYSQL_ROOT_PASSWORD variable missing")

@@ -53,7 +53,6 @@ func redactSpec(sp *v1.ServiceSpec) {
 	if sp == nil {
 		return
 	}
-	redactEnv(sp.Env)
 	redactEnv(sp.Labels)
 	if sp.Build != nil {
 		redactEnv(sp.Build.Args)

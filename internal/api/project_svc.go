@@ -178,6 +178,23 @@ func (s *projectSvc) DeleteEnvironment(ctx context.Context, req *connect.Request
 	return connect.NewResponse(&v1.DeleteEnvironmentResponse{}), nil
 }
 
+func (s *projectSvc) putPlainVars(ctx context.Context, environmentID, serviceID string, env map[string]string) error {
+	if len(env) == 0 {
+		return nil
+	}
+	vars := make([]*v1.Variable, 0, len(env))
+	for k, v := range env {
+		if k == "" {
+			continue
+		}
+		vars = append(vars, &v1.Variable{Key: k, Value: v})
+	}
+	_, err := s.SetVariables(ctx, connect.NewRequest(&v1.SetVariablesRequest{
+		EnvironmentId: environmentID, ServiceId: serviceID, Variables: vars,
+	}))
+	return err
+}
+
 func (s *projectSvc) putVar(ctx context.Context, v *v1.Variable) error {
 	return store.PutProto(ctx, s.Store, store.TableVariables, v.Id,
 		map[string]string{"environment_id": v.EnvironmentId, "service_id": v.ServiceId, "key": v.Key}, v)

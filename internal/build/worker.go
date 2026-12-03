@@ -501,19 +501,12 @@ func (w *Worker) event(ctx context.Context, typ string, b *v1.Build, msg string)
 }
 
 // buildSecrets collects every variable available to svc for the build:
-// spec.env, then shared environment variables, then service variables
-// (later wins). Values are passed to Railpack as --env and to BuildKit as
-// secrets (Dockerfile: RUN --mount=type=secret,id=KEY). BUILD_SECRET_FOO is
-// also exposed as FOO for older configs.
+// shared environment variables, then service variables (later wins).
+// Values are passed to Railpack as --env and to BuildKit as secrets
+// (Dockerfile: RUN --mount=type=secret,id=KEY). BUILD_SECRET_FOO is also
+// exposed as FOO for older configs.
 func (w *Worker) buildSecrets(ctx context.Context, svc *v1.Service) map[string]string {
 	out := map[string]string{}
-	if svc.Spec != nil {
-		for k, v := range svc.Spec.Env {
-			if k != "" {
-				out[k] = v
-			}
-		}
-	}
 	vars, err := store.ListProto[v1.Variable](ctx, w.Store, store.TableVariables, store.Query{Where: map[string]string{"environment_id": svc.EnvironmentId}})
 	if err != nil {
 		if len(out) == 0 {
