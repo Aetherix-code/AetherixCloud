@@ -107,7 +107,7 @@ export function DeploymentsTab({ service }: { service: Service }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" onClick={() => redeploy.mutate(undefined)} disabled={redeploy.isPending || (!running && !(hasGithub && !hasImage))}><Rocket />{hasGithub && !hasImage ? 'Build & deploy' : 'Redeploy'}</Button>
+        <Button size="sm" onClick={() => redeploy.mutate(undefined)} disabled={redeploy.isPending || (!running && !(hasGithub && !hasImage) && !!service.activeDeploymentId)}><Rocket />{hasGithub && !hasImage ? 'Build & deploy' : service.activeDeploymentId ? 'Redeploy' : 'Deploy'}</Button>
         {!global && (
           <>
             <Button size="sm" variant="secondary" disabled={!running || scale.isPending} onClick={stop}><Power />Stop app</Button>

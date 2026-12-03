@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Container, Database, GitBranch, HardDrive, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -125,8 +125,10 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
         : step === 'storage' ? storageOk
           : true
 
+  const deployNow = useRef(true)
   const create = useAction(
-    () => {
+    (deploy: boolean) => {
+      deployNow.current = deploy
       const base = { mode: ServiceMode.REPLICATED, strategy: DeployStrategy.START_FIRST, replicas: 1 }
       const extraEnv = Object.fromEntries(envPairs.map((p) => [p.key, p.value]))
       const volumes = addVolume && volumeValid(vol) ? [volumeToSpec(vol)] : []
@@ -167,13 +169,14 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
         environment: environment ?? '',
         name,
         spec,
-        deploy: true,
+        deploy,
         template: k === 'template' ? t.id : '',
       })
     },
     {
       invalidate: [['project'], ['variables']],
       success: (r) => {
+        if (!deployNow.current) return 'Service created. Deploy it from the Deployments tab when you are ready.'
         if (k === 'github') return 'Service created; build queued'
         const secrets = r.generatedSecrets?.filter(Boolean) ?? []
         if (secrets.length) return `Service created; generated ${secrets.join(', ')}`
@@ -384,9 +387,14 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
             {stepIdx === 0 ? 'Cancel' : <><ChevronLeft />Back</>}
           </Button>
           {step === 'review' ? (
-            <Button type="button" disabled={!configureOk || !storageOk || create.isPending} onClick={() => create.mutate(undefined)}>
-              {create.isPending ? 'Creating…' : 'Create & deploy'}
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button type="button" variant="secondary" disabled={!configureOk || !storageOk || create.isPending} onClick={() => create.mutate(false)}>
+                {create.isPending && !deployNow.current ? 'Creating…' : 'Create'}
+              </Button>
+              <Button type="button" disabled={!configureOk || !storageOk || create.isPending} onClick={() => create.mutate(true)}>
+                {create.isPending && deployNow.current ? 'Creating…' : 'Create & deploy'}
+              </Button>
+            </div>
           ) : (
             <Button type="button" disabled={!canNext} onClick={goNext}>Continue <ChevronRight /></Button>
           )}

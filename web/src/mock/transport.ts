@@ -438,7 +438,7 @@ export function createMockTransport(): Transport {
           }))
         }
         const d = r.deploy ? newDeployment(s.id, r.spec?.source?.github ? 'HEAD' : 'image', 'Initial deploy') : undefined
-        db.replicas.push(create(ReplicaSchema, { id: nid('rep'), serviceId: s.id, deploymentId: d?.id ?? '', machineId: db.machines[0].id, containerId: 'c', state: ReplicaState.STARTING, desiredRunning: true, updatedAt: timestampNow() }))
+        if (d) db.replicas.push(create(ReplicaSchema, { id: nid('rep'), serviceId: s.id, deploymentId: d.id, machineId: db.machines[0].id, containerId: 'c', state: ReplicaState.STARTING, desiredRunning: true, updatedAt: timestampNow() }))
         return { service: s, deployment: d, generatedSecrets }
       },
       updateService: (r) => {
