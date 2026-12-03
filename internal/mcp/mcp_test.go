@@ -153,6 +153,21 @@ func TestToolCatalogAnnotationsAndScopeFiltering(t *testing.T) {
 	specSchema := by["update_service"].InputSchema.(map[string]any)["properties"].(map[string]any)["spec"].(map[string]any)
 	require.Equal(t, "object", specSchema["type"], "spec=%v", specSchema)
 	require.Equal(t, true, specSchema["additionalProperties"])
+	for _, tool := range []string{"create_service", "update_service"} {
+		props := by[tool].InputSchema.(map[string]any)["properties"].(map[string]any)
+		buildSchema, ok := props["build"].(map[string]any)
+		require.True(t, ok, "%s missing build", tool)
+		switch typ := buildSchema["type"].(type) {
+		case string:
+			require.Equal(t, "object", typ)
+		case []any:
+			require.Contains(t, typ, "object")
+		default:
+			t.Fatalf("%s build type %T", tool, buildSchema["type"])
+		}
+		df := buildSchema["properties"].(map[string]any)["dockerfile"].(map[string]any)
+		require.Equal(t, "string", df["type"])
+	}
 
 	names := func(tok string) map[string]bool {
 		cs := e.connect(t, tok)
@@ -400,6 +415,27 @@ func TestDeployLifecycleToolsAndDomain(t *testing.T) {
 	})
 	require.False(t, res.IsError, text(res))
 	require.EqualValues(t, 2, out["service"].(map[string]any)["spec"].(map[string]any)["replicas"])
+
+	out, res = call(t, admin, "create_service", map[string]any{
+		"project": "shop", "name": "api", "github_repo": "acme/api", "deploy": false,
+		"build": map[string]any{"builder": "dockerfile", "context": "/services/api/", "dockerfile": "services/api/Dockerfile"},
+	})
+	require.False(t, res.IsError, text(res))
+	createdBuild := out["service"].(map[string]any)["spec"].(map[string]any)["build"].(map[string]any)
+	require.Equal(t, "dockerfile", createdBuild["builder"])
+	require.Equal(t, "services/api", createdBuild["context"])
+	require.Equal(t, "services/api/Dockerfile", createdBuild["dockerfile"])
+
+	out, res = call(t, admin, "update_service", map[string]any{
+		"service": "api", "project": "shop",
+		"build": map[string]any{"dockerfile": "Dockerfile.prod", "watch_paths": []any{"services/api/**"}},
+	})
+	require.False(t, res.IsError, text(res))
+	updatedBuild := out["service"].(map[string]any)["spec"].(map[string]any)["build"].(map[string]any)
+	require.Equal(t, "Dockerfile.prod", updatedBuild["dockerfile"])
+	require.Equal(t, "services/api", updatedBuild["context"])
+	require.Equal(t, "dockerfile", updatedBuild["builder"])
+	require.Equal(t, []any{"services/api/**"}, updatedBuild["watch_paths"])
 
 	// second deploy creates history so rollback has a target
 	_, res = call(t, admin, "deploy_service", map[string]any{"service": "web", "project": "shop"})

@@ -128,7 +128,7 @@ func (s *Server) registerPrompts() {
 		func(a map[string]string) string {
 			return fmt.Sprintf(`Deploy the GitHub repository %q on AetherixCloud.
 1. Call list_projects; use project %q if it exists, otherwise ask me which project to use.
-2. Call create_service with github_repo=%q (port %q if given) and deploy=true.
+2. Call create_service with github_repo=%q (port %q if given), build.dockerfile and build.context when the app is not at the repo root, and deploy=true.
 3. Ask me for any environment variables the app needs and set them with set_variables (use secrets for credentials).
 4. Watch list_deployments / get_deployment until the deployment is active or failed, calling get_build_logs and get_logs on failure.
 5. Report the public URL from list_domains.`, a["repo"], a["project"], a["repo"], a["port"])

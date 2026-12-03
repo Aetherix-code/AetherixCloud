@@ -4,14 +4,72 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
 	"sort"
+	"strings"
 
 	"connectrpc.com/connect"
 	v1 "github.com/aetherix/aetherixcloud/gen/aetherix/v1"
 	"github.com/aetherix/aetherixcloud/internal/auth"
 	"github.com/aetherix/aetherixcloud/internal/templates"
 	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
 )
+
+// buildSettings is the MCP shape of a service's BuildSpec.
+// On update, only fields that are set are applied; omitted fields stay as they are.
+type buildSettings struct {
+	Builder      string            `json:"builder,omitempty" jsonschema:"auto (default), dockerfile, railpack, or image"`
+	Context      string            `json:"context,omitempty" jsonschema:"root directory relative to the repo, e.g. apps/web"`
+	Dockerfile   string            `json:"dockerfile,omitempty" jsonschema:"Dockerfile path relative to the context, e.g. Dockerfile or docker/api.Dockerfile"`
+	Target       string            `json:"target,omitempty" jsonschema:"Dockerfile target stage"`
+	BuildCommand string            `json:"build_command,omitempty" jsonschema:"custom build command"`
+	StartCommand string            `json:"start_command,omitempty" jsonschema:"custom start command"`
+	Args         map[string]string `json:"args,omitempty" jsonschema:"Docker build-args"`
+	WatchPaths   []string          `json:"watch_paths,omitempty" jsonschema:"globs that trigger a rebuild"`
+	Platform     string            `json:"platform,omitempty" jsonschema:"target platform, e.g. linux/amd64"`
+	ImageRetain  int               `json:"image_retain,omitempty" jsonschema:"local registry tags to keep for this service (0 = cluster default / leave unchanged on update)"`
+}
+
+func applyBuild(dst *v1.BuildSpec, b *buildSettings) *v1.BuildSpec {
+	if b == nil {
+		return dst
+	}
+	if dst == nil {
+		dst = &v1.BuildSpec{}
+	}
+	if b.Builder != "" {
+		dst.Builder = b.Builder
+	}
+	if b.Context != "" {
+		dst.Context = strings.Trim(b.Context, "/")
+	}
+	if b.Dockerfile != "" {
+		dst.Dockerfile = b.Dockerfile
+	}
+	if b.Target != "" {
+		dst.Target = b.Target
+	}
+	if b.BuildCommand != "" {
+		dst.BuildCommand = b.BuildCommand
+	}
+	if b.StartCommand != "" {
+		dst.StartCommand = b.StartCommand
+	}
+	if b.Args != nil {
+		dst.Args = b.Args
+	}
+	if b.WatchPaths != nil {
+		dst.WatchPaths = b.WatchPaths
+	}
+	if b.Platform != "" {
+		dst.Platform = b.Platform
+	}
+	if b.ImageRetain > 0 {
+		dst.ImageRetain = int32(b.ImageRetain)
+	}
+	return dst
+}
 
 func (s *Server) registerDeployTools() {
 	type createServiceIn struct {
@@ -25,9 +83,10 @@ func (s *Server) registerDeployTools() {
 		Replicas     int               `json:"replicas,omitempty" jsonschema:"number of replicas (default 1)"`
 		Port         int               `json:"port,omitempty" jsonschema:"container port to expose over HTTPS"`
 		Env          map[string]string `json:"env,omitempty" jsonschema:"plain (non-secret) environment variables; use set_variables for secrets"`
+		Build        *buildSettings    `json:"build,omitempty" jsonschema:"build settings for a GitHub service: dockerfile path, context, builder, watch paths"`
 		Deploy       *bool             `json:"deploy,omitempty" jsonschema:"deploy right away (default true)"`
 	}
-	register(s, "create_service", "Create a service from a Docker image, a GitHub repo or a template (postgres, mysql, redis, minio) and optionally deploy it.",
+	register(s, "create_service", "Create a service from a Docker image, a GitHub repo or a template (postgres, mysql, redis, minio) and optionally deploy it. For GitHub sources, set build.dockerfile and build.context (monorepo root) at creation.",
 		auth.LevelDeploy, write("Create service", false),
 		func(ctx context.Context, c *call, in createServiceIn) (any, error) {
 			spec := &v1.ServiceSpec{Mode: v1.ServiceMode_SERVICE_MODE_REPLICATED, Replicas: int32(max(in.Replicas, 1)), Env: in.Env}
@@ -54,6 +113,9 @@ func (s *Server) registerDeployTools() {
 			}
 			if in.Port > 0 && template == "" {
 				spec.Ports = []*v1.ServicePort{{ContainerPort: int32(in.Port), Protocol: v1.PortProtocol_PORT_PROTOCOL_TCP, Mode: "https"}}
+			}
+			if in.Build != nil {
+				spec.Build = applyBuild(nil, in.Build)
 			}
 			doDeploy := in.Deploy == nil || *in.Deploy
 			r, err := c.api.Service.CreateService(ctx, connect.NewRequest(&v1.CreateServiceRequest{
@@ -294,27 +356,46 @@ func (s *Server) registerDeployTools() {
 		ref
 		// Spec must be map[string]any (not json.RawMessage): RawMessage is []byte and
 		// jsonschema-go advertises it as an array of integers, which MCP clients reject.
-		Spec       map[string]any `json:"spec" jsonschema:"ServiceSpec fields to apply (snake_case JSON object, same shape as get_service.spec)"`
-		UpdateMask []string       `json:"update_mask,omitempty" jsonschema:"top-level ServiceSpec field names to replace; empty replaces the whole spec"`
-		Redeploy   bool           `json:"redeploy,omitempty" jsonschema:"deploy after updating so changes take effect"`
+		Spec       map[string]any `json:"spec,omitempty" jsonschema:"ServiceSpec fields to apply (snake_case JSON object, same shape as get_service.spec). Optional when build is set."`
+		Build      *buildSettings `json:"build,omitempty" jsonschema:"build settings to change (dockerfile, context, builder, …). Omitted fields keep their current values. Takes effect on the next build (deploy_service), not a redeploy."`
+		UpdateMask []string       `json:"update_mask,omitempty" jsonschema:"top-level ServiceSpec field names to replace; empty replaces the whole spec. \"build\" is added automatically when build is set."`
+		Redeploy   bool           `json:"redeploy,omitempty" jsonschema:"roll out the current image after updating (does not rebuild). Use deploy_service to rebuild with new build settings."`
 	}
-	register(s, "update_service", "Update a service's spec (ports, volumes, resources, health checks, env, placement, …). Env secrets stay redacted on read.",
+	register(s, "update_service", "Update a service's spec (ports, volumes, resources, health checks, env, build settings, placement, …). Set build.dockerfile / build.context to change how a GitHub service is built. Env secrets stay redacted on read.",
 		auth.LevelDeploy, write("Update service", true),
 		func(ctx context.Context, c *call, in updateServiceIn) (any, error) {
 			svc, err := c.service(ctx, in.ref)
 			if err != nil {
 				return nil, err
 			}
-			if len(in.Spec) == 0 {
-				return nil, errors.New("spec is required")
-			}
-			raw, err := json.Marshal(in.Spec)
-			if err != nil {
-				return nil, err
+			if len(in.Spec) == 0 && in.Build == nil {
+				return nil, errors.New("spec or build is required")
 			}
 			spec := &v1.ServiceSpec{}
-			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(raw, spec); err != nil {
-				return nil, err
+			if len(in.Spec) > 0 {
+				raw, err := json.Marshal(in.Spec)
+				if err != nil {
+					return nil, err
+				}
+				if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(raw, spec); err != nil {
+					return nil, err
+				}
+			}
+			if in.Build != nil {
+				base := svc.Spec.GetBuild()
+				if spec.Build != nil {
+					base = spec.Build
+				}
+				var cloned *v1.BuildSpec
+				if base != nil {
+					cloned = proto.Clone(base).(*v1.BuildSpec)
+				}
+				spec.Build = applyBuild(cloned, in.Build)
+				if len(in.Spec) == 0 {
+					in.UpdateMask = []string{"build"}
+				} else if len(in.UpdateMask) > 0 && !slices.Contains(in.UpdateMask, "build") {
+					in.UpdateMask = append(in.UpdateMask, "build")
+				}
 			}
 			r, err := c.api.Service.UpdateService(ctx, connect.NewRequest(&v1.UpdateServiceRequest{
 				ServiceId: svc.Id, Spec: spec, UpdateMask: in.UpdateMask}))
