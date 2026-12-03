@@ -146,15 +146,11 @@ function splitArgs(s: string): string[] {
 }
 
 function formatCommand(cmd: string[]): string {
-  if (cmd.some((a) => /\s/.test(a))) return cmd.join('\n')
-  return cmd.join(' ')
+  return cmd.map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(' ')
 }
 
 function parseCommand(text: string): string[] {
-  const trimmed = text.trim()
-  if (!trimmed) return []
-  if (trimmed.includes('\n')) return trimmed.split('\n').map((s) => s.trim()).filter(Boolean)
-  return splitArgs(trimmed)
+  return splitArgs(text.replace(/\s+/g, ' ').trim())
 }
 
 function CommandSection({ service }: { service: Service }) {
@@ -172,8 +168,8 @@ function CommandForm({ service, saved }: { service: Service; saved: string[] }) 
       title="Start command"
       description="Overrides the image command. Leave empty to use the image default."
     >
-      <Field label="Command" hint="Space-separated, or one argument per line if an argument contains spaces.">
-        <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="supervisord -c /etc/supervisor/worker.conf" className="font-mono text-xs" />
+      <Field label="Command">
+        <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="npm run server" className="font-mono text-xs" />
       </Field>
       <div className="flex justify-end">
         <Button
