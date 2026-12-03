@@ -676,7 +676,12 @@ function DangerSection({ service }: { service: Service }) {
     <Section title="Danger zone">
       <div className="flex items-center justify-between"><span className="text-sm">Restart all replicas</span><Button size="sm" variant="outline" onClick={() => restart.mutate(undefined)}>Restart</Button></div>
       <div className="flex items-end gap-2">
-        <Field label={`Type “${service.name}” to delete`}><Input value={confirm} onChange={(e) => setConfirm(e.target.value)} /></Field>
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <p className="text-sm normal-case">
+            Type <span className="font-mono font-medium">{service.name}</span> to delete
+          </p>
+          <Input value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" spellCheck={false} aria-label={`Type ${service.name} to delete`} />
+        </div>
         <Button size="sm" variant="destructive" disabled={confirm !== service.name || del.isPending} onClick={() => del.mutate(undefined)}><Trash2 />Delete service</Button>
       </div>
     </Section>
