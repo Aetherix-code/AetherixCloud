@@ -181,9 +181,13 @@ function BuildSection({ service }: { service: Service }) {
         <Field label="Root directory" hint="Monorepo path relative to the repo root, e.g. apps/api"><Input value={f.context} onChange={set('context')} placeholder="apps/web" className="font-mono text-xs" /></Field>
         <Field label="Dockerfile path" hint="Relative to the root directory"><Input value={f.dockerfile} onChange={set('dockerfile')} placeholder="Dockerfile" className="font-mono text-xs" /></Field>
         <Field label="Platform"><Input value={f.platform} onChange={set('platform')} placeholder="linux/amd64" /></Field>
-        <Field label="Build command"><Input value={f.buildCommand} onChange={set('buildCommand')} className="font-mono text-xs" /></Field>
-        <Field label="Start command"><Input value={f.startCommand} onChange={set('startCommand')} className="font-mono text-xs" /></Field>
       </div>
+      <Field label="Build command" hint="Overrides the detected build step. Leave empty to use the plan above.">
+        <Input value={f.buildCommand} onChange={set('buildCommand')} placeholder="npm run build" className="font-mono text-xs" />
+      </Field>
+      <Field label="Start command" hint="Command that runs the app after the image starts. Leave empty to use the detected start command.">
+        <Input value={f.startCommand} onChange={set('startCommand')} placeholder="node server.js" className="font-mono text-xs" />
+      </Field>
       <Field
         label="Watch paths"
         hint="Comma-separated globs. Empty with a root directory defaults to <root>/** so sibling packages do not trigger rebuilds. Include shared packages explicitly, e.g. apps/web/**, packages/ui/**."
