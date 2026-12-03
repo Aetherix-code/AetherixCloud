@@ -510,7 +510,7 @@ func (s *Server) registerDeployTools() {
 		UpdateMask        []string       `json:"update_mask,omitempty" jsonschema:"top-level ServiceSpec field names to replace; empty replaces the whole spec. \"build\" is added automatically when build is set."`
 		Redeploy          bool           `json:"redeploy,omitempty" jsonschema:"roll out the current image after updating (does not rebuild). Use deploy_service to rebuild with new build settings."`
 	}
-	register(s, "update_service", "Update a service's spec (ports, volumes, resources, health checks, env, build settings, placement, …). Set start_command or build.start_command for the process that runs the app, and build.dockerfile / build.context for how a GitHub service is built. Env secrets stay redacted on read.",
+	register(s, "update_service", "Update a service's spec (ports, volumes, resources, health checks, env, build settings, placement, …). The runtime start command is spec.command (argv, update_mask [\"command\"]), shown as Start command in the dashboard. build.start_command is only the Railpack build-time start. Set build.dockerfile / build.context for how a GitHub service is built. Env secrets stay redacted on read.",
 		auth.LevelDeploy, write("Update service", true),
 		func(ctx context.Context, c *call, in updateServiceIn) (any, error) {
 			svc, err := c.service(ctx, in.ref)

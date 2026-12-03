@@ -44,6 +44,7 @@ export function SettingsTab({ service, replicas, domains }: { service: Service; 
   return (
     <div className="space-y-4">
       <SourceSection service={service} />
+      <CommandSection service={service} />
       <BuildSection service={service} />
       <PortsSection service={service} />
       <ScalingSection service={service} replicas={replicas} />
@@ -111,6 +112,76 @@ function SourceSection({ service }: { service: Service }) {
           })}
         >
           Save image & redeploy
+        </Button>
+      </div>
+    </Section>
+  )
+}
+
+function splitArgs(s: string): string[] {
+  const out: string[] = []
+  let cur = ''
+  let quote: '"' | "'" | '' = ''
+  for (const c of s) {
+    if (quote) {
+      if (c === quote) quote = ''
+      else cur += c
+      continue
+    }
+    if (c === '"' || c === "'") {
+      quote = c
+      continue
+    }
+    if (c === ' ' || c === '\t') {
+      if (cur) {
+        out.push(cur)
+        cur = ''
+      }
+      continue
+    }
+    cur += c
+  }
+  if (cur) out.push(cur)
+  return out
+}
+
+function formatCommand(cmd: string[]): string {
+  if (cmd.some((a) => /\s/.test(a))) return cmd.join('\n')
+  return cmd.join(' ')
+}
+
+function parseCommand(text: string): string[] {
+  const trimmed = text.trim()
+  if (!trimmed) return []
+  if (trimmed.includes('\n')) return trimmed.split('\n').map((s) => s.trim()).filter(Boolean)
+  return splitArgs(trimmed)
+}
+
+function CommandSection({ service }: { service: Service }) {
+  const saved = service.spec?.command ?? []
+  return <CommandForm key={saved.join('\0')} service={service} saved={saved} />
+}
+
+function CommandForm({ service, saved }: { service: Service; saved: string[] }) {
+  const [text, setText] = useState(formatCommand(saved))
+  const save = useSpecUpdate(service)
+  const next = parseCommand(text)
+  const dirty = next.join('\0') !== saved.join('\0')
+  return (
+    <Section
+      title="Start command"
+      description="Overrides the image command. Leave empty to use the image default."
+    >
+      <Field label="Command" hint="Space-separated, or one argument per line if an argument contains spaces.">
+        <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="supervisord -c /etc/supervisor/worker.conf" className="font-mono text-xs" />
+      </Field>
+      <div className="flex justify-end">
+        <Button
+          size="sm"
+          disabled={!dirty || save.isPending}
+          onClick={() => save.mutate({ mask: ['command'], redeploy: true, spec: { command: next } })}
+        >
+          {save.isPending ? 'Saving…' : 'Save & redeploy'}
         </Button>
       </div>
     </Section>
@@ -193,7 +264,7 @@ function BuildSectionForm({ service }: { service: Service }) {
       <Field label="Build command" hint="Overrides the detected build step. Leave empty to use the plan above.">
         <Input value={f.buildCommand} onChange={set('buildCommand')} placeholder="npm run build" className="font-mono text-xs" />
       </Field>
-      <Field label="Start command" hint="Command that runs the app after the image starts. Leave empty to use the detected start command.">
+      <Field label="Build start command" hint="Baked into the image by Railpack. The container command above overrides what actually runs.">
         <Input value={f.startCommand} onChange={set('startCommand')} placeholder="node server.js" className="font-mono text-xs" />
       </Field>
       <Field
