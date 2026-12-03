@@ -139,7 +139,7 @@ export function seed(): MockDB {
       source: gh('acme/shop-worker'),
       image: 'registry.internal/shop/worker@sha256:aa91c4',
       replicas: 1,
-      build: { builder: 'railpack', context: '', startCommand: 'node dist/worker.js' },
+      build: { builder: 'railpack', context: '' },
       reschedulable: true,
     } as never, 'dep_worker_1'),
     svc('svc_pg', 'postgres', {

@@ -25,8 +25,6 @@ type buildSettings struct {
 	Target            string            `json:"target,omitempty" jsonschema:"Dockerfile target stage"`
 	BuildCommand      string            `json:"build_command,omitempty" jsonschema:"custom build command"`
 	BuildCommandCamel string            `json:"buildCommand,omitempty" jsonschema:"alias of build_command"`
-	StartCommand      string            `json:"start_command,omitempty" jsonschema:"command that runs the app"`
-	StartCommandCamel string            `json:"startCommand,omitempty" jsonschema:"alias of start_command"`
 	Args              map[string]string `json:"args,omitempty" jsonschema:"Docker build-args"`
 	WatchPaths        []string          `json:"watch_paths,omitempty" jsonschema:"globs that trigger a rebuild"`
 	WatchPathsCamel   []string          `json:"watchPaths,omitempty" jsonschema:"alias of watch_paths"`
@@ -42,9 +40,6 @@ func (b *buildSettings) normalize() {
 	}
 	if b.BuildCommand == "" {
 		b.BuildCommand = b.BuildCommandCamel
-	}
-	if b.StartCommand == "" {
-		b.StartCommand = b.StartCommandCamel
 	}
 	if b.WatchPaths == nil {
 		b.WatchPaths = b.WatchPathsCamel
@@ -79,10 +74,9 @@ func commandsFromSpec(spec map[string]any) *buildSettings {
 		}
 	}
 	pick(&b.BuildCommand, "build_command", "buildCommand")
-	pick(&b.StartCommand, "start_command", "startCommand")
 	b.normalize()
 	if b.Builder == "" && b.Context == "" && b.Dockerfile == "" && b.Target == "" &&
-		b.BuildCommand == "" && b.StartCommand == "" && b.Platform == "" &&
+		b.BuildCommand == "" && b.Platform == "" &&
 		len(b.Args) == 0 && len(b.WatchPaths) == 0 && b.ImageRetain == 0 {
 		return nil
 	}
@@ -113,9 +107,6 @@ func mergeBuild(base, over *buildSettings) *buildSettings {
 	}
 	if over.BuildCommand != "" {
 		out.BuildCommand = over.BuildCommand
-	}
-	if over.StartCommand != "" {
-		out.StartCommand = over.StartCommand
 	}
 	if over.Args != nil {
 		out.Args = over.Args
@@ -149,7 +140,7 @@ func specIsBuildPatch(spec map[string]any) bool {
 	}
 	for k := range spec {
 		switch k {
-		case "build", "start_command", "startCommand", "build_command", "buildCommand":
+		case "build", "build_command", "buildCommand":
 		default:
 			return false
 		}
@@ -163,7 +154,7 @@ func buildTouched(b *buildSettings) bool {
 	}
 	b.normalize()
 	return b.Builder != "" || b.Context != "" || b.Dockerfile != "" || b.Target != "" ||
-		b.BuildCommand != "" || b.StartCommand != "" || b.Platform != "" ||
+		b.BuildCommand != "" || b.Platform != "" ||
 		len(b.Args) > 0 || len(b.WatchPaths) > 0 || b.ImageRetain > 0
 }
 
@@ -189,9 +180,6 @@ func applyBuild(dst *v1.BuildSpec, b *buildSettings) *v1.BuildSpec {
 	}
 	if b.BuildCommand != "" {
 		dst.BuildCommand = b.BuildCommand
-	}
-	if b.StartCommand != "" {
-		dst.StartCommand = b.StartCommand
 	}
 	if b.Args != nil {
 		dst.Args = b.Args
@@ -220,9 +208,7 @@ func (s *Server) registerDeployTools() {
 		Replicas          int               `json:"replicas,omitempty" jsonschema:"number of replicas (default 1)"`
 		Port              int               `json:"port,omitempty" jsonschema:"container port to expose over HTTPS"`
 		Env               map[string]string `json:"env,omitempty" jsonschema:"plain (non-secret) environment variables; use set_variables for secrets"`
-		Build             *buildSettings    `json:"build,omitempty" jsonschema:"build settings for a GitHub service: dockerfile path, context, builder, watch paths, start_command"`
-		StartCommand      string            `json:"start_command,omitempty" jsonschema:"command that runs the app; same as build.start_command. Also accepted as startCommand"`
-		StartCommandCamel string            `json:"startCommand,omitempty" jsonschema:"alias of start_command"`
+		Build             *buildSettings    `json:"build,omitempty" jsonschema:"build settings for a GitHub service: dockerfile path, context, builder, watch paths"`
 		BuildCommand      string            `json:"build_command,omitempty" jsonschema:"build step override; same as build.build_command"`
 		BuildCommandCamel string            `json:"buildCommand,omitempty" jsonschema:"alias of build_command"`
 		Deploy            *bool             `json:"deploy,omitempty" jsonschema:"deploy right away (default true)"`
@@ -257,9 +243,8 @@ func (s *Server) registerDeployTools() {
 			}
 			in.Build = mergeBuild(in.Build, &buildSettings{
 				BuildCommand: nonEmpty(in.BuildCommand, in.BuildCommandCamel),
-				StartCommand: nonEmpty(in.StartCommand, in.StartCommandCamel),
 			})
-			if in.Build != nil && (in.Build.BuildCommand != "" || in.Build.StartCommand != "" || in.Build.Dockerfile != "" || in.Build.Context != "" || in.Build.Builder != "" || in.Build.Target != "" || in.Build.Platform != "" || len(in.Build.Args) > 0 || len(in.Build.WatchPaths) > 0 || in.Build.ImageRetain > 0) {
+			if in.Build != nil && buildTouched(in.Build) {
 				spec.Build = applyBuild(nil, in.Build)
 			}
 			doDeploy := in.Deploy == nil || *in.Deploy
@@ -501,23 +486,21 @@ func (s *Server) registerDeployTools() {
 		ref
 		// Spec must be map[string]any (not json.RawMessage): RawMessage is []byte and
 		// jsonschema-go advertises it as an array of integers, which MCP clients reject.
-		Spec              map[string]any `json:"spec,omitempty" jsonschema:"ServiceSpec fields to apply (snake_case JSON object, same shape as get_service.spec). Optional when build is set. start_command / startCommand may be top-level here or under spec.build."`
-		Build             *buildSettings `json:"build,omitempty" jsonschema:"build settings to change (dockerfile, context, builder, start_command, …). Omitted fields keep their current values. Takes effect on the next build (deploy_service), not a redeploy."`
-		StartCommand      string         `json:"start_command,omitempty" jsonschema:"command that runs the app; same as build.start_command. Also accepted as startCommand"`
-		StartCommandCamel string         `json:"startCommand,omitempty" jsonschema:"alias of start_command"`
+		Spec              map[string]any `json:"spec,omitempty" jsonschema:"ServiceSpec fields to apply (snake_case JSON object, same shape as get_service.spec). Optional when build is set. The runtime start command is spec.command (argv)."`
+		Build             *buildSettings `json:"build,omitempty" jsonschema:"build settings to change (dockerfile, context, builder, …). Omitted fields keep their current values. Takes effect on the next build (deploy_service), not a redeploy."`
 		BuildCommand      string         `json:"build_command,omitempty" jsonschema:"build step override; same as build.build_command"`
 		BuildCommandCamel string         `json:"buildCommand,omitempty" jsonschema:"alias of build_command"`
 		UpdateMask        []string       `json:"update_mask,omitempty" jsonschema:"top-level ServiceSpec field names to replace; empty replaces the whole spec. \"build\" is added automatically when build is set."`
 		Redeploy          bool           `json:"redeploy,omitempty" jsonschema:"roll out the current image after updating (does not rebuild). Use deploy_service to rebuild with new build settings."`
 	}
-	register(s, "update_service", "Update a service's spec (ports, volumes, resources, health checks, env, build settings, placement, …). The runtime start command is spec.command (argv, update_mask [\"command\"]), shown as Start command in the dashboard. build.start_command is only the Railpack build-time start. Set build.dockerfile / build.context for how a GitHub service is built. Env secrets stay redacted on read.",
+	register(s, "update_service", "Update a service's spec (ports, volumes, resources, health checks, env, build settings, placement, …). The runtime start command is spec.command (argv, update_mask [\"command\"]), shown as Start command in the dashboard. Set build.dockerfile / build.context for how a GitHub service is built. Env secrets stay redacted on read.",
 		auth.LevelDeploy, write("Update service", true),
 		func(ctx context.Context, c *call, in updateServiceIn) (any, error) {
 			svc, err := c.service(ctx, in.ref)
 			if err != nil {
 				return nil, err
 			}
-			if len(in.Spec) == 0 && in.Build == nil && in.StartCommand == "" && in.StartCommandCamel == "" && in.BuildCommand == "" && in.BuildCommandCamel == "" {
+			if len(in.Spec) == 0 && in.Build == nil && in.BuildCommand == "" && in.BuildCommandCamel == "" {
 				return nil, errors.New("spec or build is required")
 			}
 			spec := &v1.ServiceSpec{}
@@ -533,12 +516,10 @@ func (s *Server) registerDeployTools() {
 			in.Build = mergeBuild(commandsFromSpec(in.Spec), in.Build)
 			in.Build = mergeBuild(in.Build, &buildSettings{
 				BuildCommand: nonEmpty(in.BuildCommand, in.BuildCommandCamel),
-				StartCommand: nonEmpty(in.StartCommand, in.StartCommandCamel),
 			})
 			if in.Build != nil && buildTouched(in.Build) {
 				// Always overlay onto the saved build. A partial spec.build must
-				// not replace the whole BuildSpec (that dropped dockerfile/context
-				// and could leave start_command unset from the caller's point of view).
+				// not replace the whole BuildSpec.
 				var cloned *v1.BuildSpec
 				if base := svc.Spec.GetBuild(); base != nil {
 					cloned = proto.Clone(base).(*v1.BuildSpec)

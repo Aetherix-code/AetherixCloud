@@ -14,7 +14,7 @@
 //	x-labels:        {k: v}                      -> placement.labels (machine labels)
 //	x-reschedulable: bool
 //	x-build:         {builder, context, dockerfile, target, build_command,
-//	                  start_command, args, watch_paths, platform}
+//	                  args, watch_paths, platform}
 //	x-deploy:        {strategy: start-first|stop-first, max_surge: N}
 //	x-global:        bool (same as deploy.mode: global)
 //
@@ -248,7 +248,6 @@ func convert(name string, d *serviceDef, volPersist map[string]string, volSize m
 			setStr("dockerfile", &b.Dockerfile)
 			setStr("target", &b.Target)
 			setStr("build_command", &b.BuildCommand)
-			setStr("start_command", &b.StartCommand)
 			setStr("platform", &b.Platform)
 			if a := stringMap(x["args"]); len(a) > 0 {
 				b.Args = a

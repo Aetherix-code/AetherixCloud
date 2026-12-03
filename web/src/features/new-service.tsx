@@ -70,7 +70,6 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
   const [watchPaths, setWatchPaths] = useState('')
   const [dockerfile, setDockerfile] = useState('')
   const [buildCommand, setBuildCommand] = useState('')
-  const [startCommand, setStartCommand] = useState('')
   const [exposeTcp, setExposeTcp] = useState(false)
   const [addVolume, setAddVolume] = useState(!!(kind === 'template' && tpl.volume))
   const [vol, setVol] = useState<VolumeDraft>(() =>
@@ -139,7 +138,6 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
         context: root,
         dockerfile: dockerfile.trim(),
         buildCommand: buildCommand.trim(),
-        startCommand: startCommand.trim(),
         watchPaths: watch.length ? watch : root ? [`${root}/**`] : [],
       }
       const tcpPorts = exposeTcp
@@ -274,9 +272,6 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
                     <Field label="Build command" hint="Optional. Overrides the detected build step.">
                       <Input value={buildCommand} onChange={(e) => setBuildCommand(e.target.value)} placeholder="npm run build" className="font-mono text-xs" />
                     </Field>
-                    <Field label="Start command" hint="Optional. Command that runs the app, e.g. node server.js. Leave empty to use the detected start command.">
-                      <Input value={startCommand} onChange={(e) => setStartCommand(e.target.value)} placeholder="node server.js" className="font-mono text-xs" />
-                    </Field>
                     <Field label="Watch paths" hint="Comma-separated globs. Defaults to <root>/** when root is set.">
                       <Input value={watchPaths} onChange={(e) => setWatchPaths(e.target.value)} placeholder="apps/web/**, packages/ui/**" className="font-mono text-xs" />
                     </Field>
@@ -366,9 +361,6 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
               <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Source</dt><dd className="truncate text-right font-mono text-xs">{k === 'github' ? `${repo}@${branch}` : k === 'image' ? image : `${t.label} (${t.image})`}</dd></div>
               {k === 'github' && !!rootDir.trim() && (
                 <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Root dir</dt><dd className="font-mono text-xs">{rootDir.trim()}</dd></div>
-              )}
-              {k === 'github' && !!startCommand.trim() && (
-                <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Start</dt><dd className="truncate text-right font-mono text-xs">{startCommand.trim()}</dd></div>
               )}
               {k === 'github' && !!watchPaths.trim() && (
                 <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Watch</dt><dd className="truncate text-right font-mono text-xs">{watchPaths}</dd></div>

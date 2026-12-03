@@ -1431,7 +1431,6 @@ type BuildSpec struct {
 	Dockerfile   string            `protobuf:"bytes,3,opt,name=dockerfile,proto3" json:"dockerfile,omitempty"` // path relative to context
 	Target       string            `protobuf:"bytes,4,opt,name=target,proto3" json:"target,omitempty"`
 	BuildCommand string            `protobuf:"bytes,5,opt,name=build_command,json=buildCommand,proto3" json:"build_command,omitempty"`
-	StartCommand string            `protobuf:"bytes,6,opt,name=start_command,json=startCommand,proto3" json:"start_command,omitempty"`
 	Args         map[string]string `protobuf:"bytes,7,rep,name=args,proto3" json:"args,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	WatchPaths   []string          `protobuf:"bytes,8,rep,name=watch_paths,json=watchPaths,proto3" json:"watch_paths,omitempty"`
 	Platform     string            `protobuf:"bytes,9,opt,name=platform,proto3" json:"platform,omitempty"`
@@ -1503,13 +1502,6 @@ func (x *BuildSpec) GetTarget() string {
 func (x *BuildSpec) GetBuildCommand() string {
 	if x != nil {
 		return x.BuildCommand
-	}
-	return ""
-}
-
-func (x *BuildSpec) GetStartCommand() string {
-	if x != nil {
-		return x.StartCommand
 	}
 	return ""
 }
@@ -2270,7 +2262,7 @@ type Domain struct {
 	ServiceId string                 `protobuf:"bytes,2,opt,name=service_id,json=serviceId,proto3" json:"service_id,omitempty"`
 	Hostname  string                 `protobuf:"bytes,3,opt,name=hostname,proto3" json:"hostname,omitempty"`
 	Port      int32                  `protobuf:"varint,4,opt,name=port,proto3" json:"port,omitempty"`
-	// "pending" | "active" | "error"
+	// "pending" | "active" | "error" | "external" (wildcard: no ACME; CDN/proxy TLS)
 	TlsState      string                 `protobuf:"bytes,5,opt,name=tls_state,json=tlsState,proto3" json:"tls_state,omitempty"`
 	Generated     bool                   `protobuf:"varint,6,opt,name=generated,proto3" json:"generated,omitempty"` // true for sslip.io / localhost defaults
 	TlsExpiresAt  *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=tls_expires_at,json=tlsExpiresAt,proto3" json:"tls_expires_at,omitempty"`
@@ -2838,7 +2830,7 @@ const file_aetherix_v1_types_proto_rawDesc = "" +
 	"\x06labels\x18\x02 \x03(\v2\".aetherix.v1.Placement.LabelsEntryR\x06labels\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xaa\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x9a\x03\n" +
 	"\tBuildSpec\x12\x18\n" +
 	"\abuilder\x18\x01 \x01(\tR\abuilder\x12\x18\n" +
 	"\acontext\x18\x02 \x01(\tR\acontext\x12\x1e\n" +
@@ -2846,8 +2838,7 @@ const file_aetherix_v1_types_proto_rawDesc = "" +
 	"dockerfile\x18\x03 \x01(\tR\n" +
 	"dockerfile\x12\x16\n" +
 	"\x06target\x18\x04 \x01(\tR\x06target\x12#\n" +
-	"\rbuild_command\x18\x05 \x01(\tR\fbuildCommand\x12#\n" +
-	"\rstart_command\x18\x06 \x01(\tR\fstartCommand\x124\n" +
+	"\rbuild_command\x18\x05 \x01(\tR\fbuildCommand\x124\n" +
 	"\x04args\x18\a \x03(\v2 .aetherix.v1.BuildSpec.ArgsEntryR\x04args\x12\x1f\n" +
 	"\vwatch_paths\x18\b \x03(\tR\n" +
 	"watchPaths\x12\x1a\n" +
@@ -2856,7 +2847,7 @@ const file_aetherix_v1_types_proto_rawDesc = "" +
 	" \x01(\x05R\vimageRetain\x1a7\n" +
 	"\tArgsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01J\x04\b\v\x10\fR\x12image_s3_target_id\"u\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01J\x04\b\x06\x10\aJ\x04\b\v\x10\fR\rstart_commandR\x12image_s3_target_id\"u\n" +
 	"\rServiceSource\x12\x14\n" +
 	"\x05image\x18\x01 \x01(\tR\x05image\x121\n" +
 	"\x06github\x18\x02 \x01(\v2\x19.aetherix.v1.GitHubSourceR\x06github\x12\x1b\n" +

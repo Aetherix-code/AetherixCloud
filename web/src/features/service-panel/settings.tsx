@@ -188,7 +188,7 @@ function BuildSection({ service }: { service: Service }) {
   const b = service.spec?.build
   // Remount when the saved build changes so an MCP update is not stuck behind
   // the form state from when the panel first opened.
-  const rev = [b?.builder, b?.context, b?.dockerfile, b?.buildCommand, b?.startCommand, b?.platform, (b?.watchPaths ?? []).join(',')].join('\n')
+  const rev = [b?.builder, b?.context, b?.dockerfile, b?.buildCommand, b?.platform, (b?.watchPaths ?? []).join(',')].join('\n')
   return <BuildSectionForm key={rev} service={service} />
 }
 
@@ -199,14 +199,13 @@ function BuildSectionForm({ service }: { service: Service }) {
     context: b?.context ?? '',
     dockerfile: b?.dockerfile ?? '',
     buildCommand: b?.buildCommand ?? '',
-    startCommand: b?.startCommand ?? '',
     platform: b?.platform ?? '',
     watch: (b?.watchPaths ?? []).join(', '),
   })
   const save = useSpecUpdate(service)
   const fallback = detectPlan(service)
   const planQ = useQuery({
-    queryKey: ['build-plan', service.id, f.builder, f.context, f.dockerfile, f.buildCommand, f.startCommand],
+    queryKey: ['build-plan', service.id, f.builder, f.context, f.dockerfile, f.buildCommand],
     queryFn: () => loadBuildPlan(service),
     enabled: !!service.spec?.source?.github,
     staleTime: 60_000,
@@ -260,9 +259,6 @@ function BuildSectionForm({ service }: { service: Service }) {
       <Field label="Build command" hint="Overrides the detected build step. Leave empty to use the plan above.">
         <Input value={f.buildCommand} onChange={set('buildCommand')} placeholder="npm run build" className="font-mono text-xs" />
       </Field>
-      <Field label="Build start command" hint="Baked into the image by Railpack. The container command above overrides what actually runs.">
-        <Input value={f.startCommand} onChange={set('startCommand')} placeholder="node server.js" className="font-mono text-xs" />
-      </Field>
       <Field
         label="Watch paths"
         hint="Comma-separated globs. Empty with a root directory defaults to <root>/** so sibling packages do not trigger rebuilds. Include shared packages explicitly, e.g. apps/web/**, packages/ui/**."
@@ -270,7 +266,7 @@ function BuildSectionForm({ service }: { service: Service }) {
         <Input value={f.watch} onChange={set('watch')} placeholder="apps/web/**, packages/ui/**" className="font-mono text-xs" />
       </Field>
       <div className="flex justify-end gap-2">
-        <Button size="sm" disabled={save.isPending} onClick={() => save.mutate({ mask: ['build'], rebuild: true, spec: { build: { ...b, builder: f.builder, context: f.context.replace(/^\/+|\/+$/g, ''), dockerfile: f.dockerfile, buildCommand: f.buildCommand, startCommand: f.startCommand, platform: f.platform, watchPaths: f.watch.split(',').map((x) => x.trim()).filter(Boolean), imageRetain: b?.imageRetain ?? 0 } } })}>Save & rebuild</Button>
+        <Button size="sm" disabled={save.isPending} onClick={() => save.mutate({ mask: ['build'], rebuild: true, spec: { build: { ...b, builder: f.builder, context: f.context.replace(/^\/+|\/+$/g, ''), dockerfile: f.dockerfile, buildCommand: f.buildCommand, platform: f.platform, watchPaths: f.watch.split(',').map((x) => x.trim()).filter(Boolean), imageRetain: b?.imageRetain ?? 0 } } })}>Save & rebuild</Button>
       </div>
     </Section>
   )

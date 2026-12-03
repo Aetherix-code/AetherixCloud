@@ -46,7 +46,7 @@ func SettingsFromSpec(b *v1.BuildSpec, serviceName string) Settings {
 		return s
 	}
 	s.Builder, s.RootDir, s.Dockerfile, s.Target = b.Builder, b.Context, b.Dockerfile, b.Target
-	s.BuildCommand, s.StartCommand, s.Args, s.WatchPaths, s.Platform = b.BuildCommand, b.StartCommand, b.Args, b.WatchPaths, b.Platform
+	s.BuildCommand, s.Args, s.WatchPaths, s.Platform = b.BuildCommand, b.Args, b.WatchPaths, b.Platform
 	return s
 }
 

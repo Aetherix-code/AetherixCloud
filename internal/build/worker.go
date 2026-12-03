@@ -440,16 +440,6 @@ func (w *Worker) finish(ctx context.Context, b *v1.Build, svc *v1.Service, job *
 	w.pruneServiceImages(ctx, cur, image, log)
 
 	cur.Spec.Image = image
-	// Persist Railpack-detected start command when the user left it blank so
-	// the dashboard shows what the image will run.
-	if res.Detected != nil && res.Detected.StartCommand != "" {
-		if cur.Spec.Build == nil {
-			cur.Spec.Build = &v1.BuildSpec{}
-		}
-		if cur.Spec.Build.StartCommand == "" {
-			cur.Spec.Build.StartCommand = res.Detected.StartCommand
-		}
-	}
 	cur.UpdatedAt = timestamppb.Now()
 	_ = store.PutService(ctx, w.Store, cur) // keep the built image on the service even if the rollout fails
 	dep, err := w.Deploy(ctx, w.Store, cur, deploy.StartOptions{CommitSHA: job.SHA, CommitMsg: job.Message,

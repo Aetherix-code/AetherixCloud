@@ -195,7 +195,8 @@ message BuildSpec {
   string dockerfile = 3;   // path relative to context
   string target = 4;
   string build_command = 5;
-  string start_command = 6;
+  reserved 6;
+  reserved "start_command";
   map<string, string> args = 7;
   repeated string watch_paths = 8;
   string platform = 9;

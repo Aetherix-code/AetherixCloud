@@ -24,12 +24,11 @@ export function detectPlan(s: Service): DetectedPlan {
   if (explicit === 'dockerfile' || (!explicit && b?.dockerfile)) {
     return { provider: 'dockerfile', source: 'configured', build: b?.dockerfile || 'Dockerfile' }
   }
-  if (explicit === 'railpack' || b?.startCommand || b?.buildCommand) {
+  if (explicit === 'railpack' || b?.buildCommand) {
     return {
       provider: 'railpack',
       source: 'configured',
       build: b?.buildCommand || undefined,
-      start: b?.startCommand || undefined,
     }
   }
   const repo = spec.source.github.repo.toLowerCase()
@@ -42,7 +41,7 @@ export function detectPlan(s: Service): DetectedPlan {
     version: go ? '1.23' : py ? '3.12' : '22',
     install: go ? 'go mod download' : py ? 'pip install -r requirements.txt' : 'pnpm install --frozen-lockfile',
     build: b?.buildCommand || (go ? 'go build -o out ./...' : py ? '' : 'pnpm run build'),
-    start: b?.startCommand || (go ? './out' : py ? 'gunicorn app:app' : 'pnpm run start'),
+    start: go ? './out' : py ? 'gunicorn app:app' : 'pnpm run start',
     source: 'heuristic',
   }
 }
