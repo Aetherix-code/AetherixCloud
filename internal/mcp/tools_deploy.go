@@ -19,22 +19,159 @@ import (
 // buildSettings is the MCP shape of a service's BuildSpec.
 // On update, only fields that are set are applied; omitted fields stay as they are.
 type buildSettings struct {
-	Builder      string            `json:"builder,omitempty" jsonschema:"auto (default), dockerfile, railpack, or image"`
-	Context      string            `json:"context,omitempty" jsonschema:"root directory relative to the repo, e.g. apps/web"`
-	Dockerfile   string            `json:"dockerfile,omitempty" jsonschema:"Dockerfile path relative to the context, e.g. Dockerfile or docker/api.Dockerfile"`
-	Target       string            `json:"target,omitempty" jsonschema:"Dockerfile target stage"`
-	BuildCommand string            `json:"build_command,omitempty" jsonschema:"custom build command"`
-	StartCommand string            `json:"start_command,omitempty" jsonschema:"custom start command"`
-	Args         map[string]string `json:"args,omitempty" jsonschema:"Docker build-args"`
-	WatchPaths   []string          `json:"watch_paths,omitempty" jsonschema:"globs that trigger a rebuild"`
-	Platform     string            `json:"platform,omitempty" jsonschema:"target platform, e.g. linux/amd64"`
-	ImageRetain  int               `json:"image_retain,omitempty" jsonschema:"local registry tags to keep for this service (0 = cluster default / leave unchanged on update)"`
+	Builder           string            `json:"builder,omitempty" jsonschema:"auto (default), dockerfile, railpack, or image"`
+	Context           string            `json:"context,omitempty" jsonschema:"root directory relative to the repo, e.g. apps/web"`
+	Dockerfile        string            `json:"dockerfile,omitempty" jsonschema:"Dockerfile path relative to the context, e.g. Dockerfile or docker/api.Dockerfile"`
+	Target            string            `json:"target,omitempty" jsonschema:"Dockerfile target stage"`
+	BuildCommand      string            `json:"build_command,omitempty" jsonschema:"custom build command"`
+	BuildCommandCamel string            `json:"buildCommand,omitempty" jsonschema:"alias of build_command"`
+	StartCommand      string            `json:"start_command,omitempty" jsonschema:"command that runs the app"`
+	StartCommandCamel string            `json:"startCommand,omitempty" jsonschema:"alias of start_command"`
+	Args              map[string]string `json:"args,omitempty" jsonschema:"Docker build-args"`
+	WatchPaths        []string          `json:"watch_paths,omitempty" jsonschema:"globs that trigger a rebuild"`
+	WatchPathsCamel   []string          `json:"watchPaths,omitempty" jsonschema:"alias of watch_paths"`
+	Platform          string            `json:"platform,omitempty" jsonschema:"target platform, e.g. linux/amd64"`
+	ImageRetain       int               `json:"image_retain,omitempty" jsonschema:"local registry tags to keep for this service (0 = cluster default / leave unchanged on update)"`
+	ImageRetainCamel  int               `json:"imageRetain,omitempty" jsonschema:"alias of image_retain"`
+}
+
+// normalize copies camelCase aliases into the canonical fields.
+func (b *buildSettings) normalize() {
+	if b == nil {
+		return
+	}
+	if b.BuildCommand == "" {
+		b.BuildCommand = b.BuildCommandCamel
+	}
+	if b.StartCommand == "" {
+		b.StartCommand = b.StartCommandCamel
+	}
+	if b.WatchPaths == nil {
+		b.WatchPaths = b.WatchPathsCamel
+	}
+	if b.ImageRetain == 0 {
+		b.ImageRetain = b.ImageRetainCamel
+	}
+}
+
+// commandsFromSpec lifts a start/build command the agent placed on the spec
+// object itself (or under spec.build with either JSON name) into buildSettings.
+func commandsFromSpec(spec map[string]any) *buildSettings {
+	if len(spec) == 0 {
+		return nil
+	}
+	var b buildSettings
+	if raw, ok := spec["build"]; ok {
+		buf, err := json.Marshal(raw)
+		if err == nil {
+			_ = json.Unmarshal(buf, &b)
+		}
+	}
+	pick := func(dst *string, keys ...string) {
+		if *dst != "" {
+			return
+		}
+		for _, k := range keys {
+			if s, ok := spec[k].(string); ok && s != "" {
+				*dst = s
+				return
+			}
+		}
+	}
+	pick(&b.BuildCommand, "build_command", "buildCommand")
+	pick(&b.StartCommand, "start_command", "startCommand")
+	b.normalize()
+	if b.Builder == "" && b.Context == "" && b.Dockerfile == "" && b.Target == "" &&
+		b.BuildCommand == "" && b.StartCommand == "" && b.Platform == "" &&
+		len(b.Args) == 0 && len(b.WatchPaths) == 0 && b.ImageRetain == 0 {
+		return nil
+	}
+	return &b
+}
+
+func mergeBuild(base, over *buildSettings) *buildSettings {
+	if over == nil {
+		return base
+	}
+	over.normalize()
+	if base == nil {
+		return over
+	}
+	base.normalize()
+	out := *base
+	if over.Builder != "" {
+		out.Builder = over.Builder
+	}
+	if over.Context != "" {
+		out.Context = over.Context
+	}
+	if over.Dockerfile != "" {
+		out.Dockerfile = over.Dockerfile
+	}
+	if over.Target != "" {
+		out.Target = over.Target
+	}
+	if over.BuildCommand != "" {
+		out.BuildCommand = over.BuildCommand
+	}
+	if over.StartCommand != "" {
+		out.StartCommand = over.StartCommand
+	}
+	if over.Args != nil {
+		out.Args = over.Args
+	}
+	if over.WatchPaths != nil {
+		out.WatchPaths = over.WatchPaths
+	}
+	if over.Platform != "" {
+		out.Platform = over.Platform
+	}
+	if over.ImageRetain > 0 {
+		out.ImageRetain = over.ImageRetain
+	}
+	return &out
+}
+
+func nonEmpty(vals ...string) string {
+	for _, v := range vals {
+		if v != "" {
+			return v
+		}
+	}
+	return ""
+}
+
+// specIsBuildPatch reports a spec object that only sets build fields, so an
+// empty update mask must not replace the rest of the service.
+func specIsBuildPatch(spec map[string]any) bool {
+	if len(spec) == 0 {
+		return false
+	}
+	for k := range spec {
+		switch k {
+		case "build", "start_command", "startCommand", "build_command", "buildCommand":
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+func buildTouched(b *buildSettings) bool {
+	if b == nil {
+		return false
+	}
+	b.normalize()
+	return b.Builder != "" || b.Context != "" || b.Dockerfile != "" || b.Target != "" ||
+		b.BuildCommand != "" || b.StartCommand != "" || b.Platform != "" ||
+		len(b.Args) > 0 || len(b.WatchPaths) > 0 || b.ImageRetain > 0
 }
 
 func applyBuild(dst *v1.BuildSpec, b *buildSettings) *v1.BuildSpec {
 	if b == nil {
 		return dst
 	}
+	b.normalize()
 	if dst == nil {
 		dst = &v1.BuildSpec{}
 	}
@@ -73,18 +210,22 @@ func applyBuild(dst *v1.BuildSpec, b *buildSettings) *v1.BuildSpec {
 
 func (s *Server) registerDeployTools() {
 	type createServiceIn struct {
-		Project      string            `json:"project" jsonschema:"project name or ID"`
-		Environment  string            `json:"environment,omitempty" jsonschema:"environment name or ID; default \"default\""`
-		Name         string            `json:"name" jsonschema:"service name"`
-		Image        string            `json:"image,omitempty" jsonschema:"container image, e.g. nginx:1.27"`
-		GithubRepo   string            `json:"github_repo,omitempty" jsonschema:"GitHub repo owner/name to build and deploy on push"`
-		GithubBranch string            `json:"github_branch,omitempty" jsonschema:"branch to track (default main)"`
-		Template     string            `json:"template,omitempty" jsonschema:"one of postgres, mysql, redis, minio (instead of image/github_repo)"`
-		Replicas     int               `json:"replicas,omitempty" jsonschema:"number of replicas (default 1)"`
-		Port         int               `json:"port,omitempty" jsonschema:"container port to expose over HTTPS"`
-		Env          map[string]string `json:"env,omitempty" jsonschema:"plain (non-secret) environment variables; use set_variables for secrets"`
-		Build        *buildSettings    `json:"build,omitempty" jsonschema:"build settings for a GitHub service: dockerfile path, context, builder, watch paths"`
-		Deploy       *bool             `json:"deploy,omitempty" jsonschema:"deploy right away (default true)"`
+		Project           string            `json:"project" jsonschema:"project name or ID"`
+		Environment       string            `json:"environment,omitempty" jsonschema:"environment name or ID; default \"default\""`
+		Name              string            `json:"name" jsonschema:"service name"`
+		Image             string            `json:"image,omitempty" jsonschema:"container image, e.g. nginx:1.27"`
+		GithubRepo        string            `json:"github_repo,omitempty" jsonschema:"GitHub repo owner/name to build and deploy on push"`
+		GithubBranch      string            `json:"github_branch,omitempty" jsonschema:"branch to track (default main)"`
+		Template          string            `json:"template,omitempty" jsonschema:"one of postgres, mysql, redis, minio (instead of image/github_repo)"`
+		Replicas          int               `json:"replicas,omitempty" jsonschema:"number of replicas (default 1)"`
+		Port              int               `json:"port,omitempty" jsonschema:"container port to expose over HTTPS"`
+		Env               map[string]string `json:"env,omitempty" jsonschema:"plain (non-secret) environment variables; use set_variables for secrets"`
+		Build             *buildSettings    `json:"build,omitempty" jsonschema:"build settings for a GitHub service: dockerfile path, context, builder, watch paths, start_command"`
+		StartCommand      string            `json:"start_command,omitempty" jsonschema:"command that runs the app; same as build.start_command. Also accepted as startCommand"`
+		StartCommandCamel string            `json:"startCommand,omitempty" jsonschema:"alias of start_command"`
+		BuildCommand      string            `json:"build_command,omitempty" jsonschema:"build step override; same as build.build_command"`
+		BuildCommandCamel string            `json:"buildCommand,omitempty" jsonschema:"alias of build_command"`
+		Deploy            *bool             `json:"deploy,omitempty" jsonschema:"deploy right away (default true)"`
 	}
 	register(s, "create_service", "Create a service from a Docker image, a GitHub repo or a template (postgres, mysql, redis, minio) and optionally deploy it. For GitHub sources, set build.dockerfile and build.context (monorepo root) at creation.",
 		auth.LevelDeploy, write("Create service", false),
@@ -114,7 +255,11 @@ func (s *Server) registerDeployTools() {
 			if in.Port > 0 && template == "" {
 				spec.Ports = []*v1.ServicePort{{ContainerPort: int32(in.Port), Protocol: v1.PortProtocol_PORT_PROTOCOL_TCP, Mode: "https"}}
 			}
-			if in.Build != nil {
+			in.Build = mergeBuild(in.Build, &buildSettings{
+				BuildCommand: nonEmpty(in.BuildCommand, in.BuildCommandCamel),
+				StartCommand: nonEmpty(in.StartCommand, in.StartCommandCamel),
+			})
+			if in.Build != nil && (in.Build.BuildCommand != "" || in.Build.StartCommand != "" || in.Build.Dockerfile != "" || in.Build.Context != "" || in.Build.Builder != "" || in.Build.Target != "" || in.Build.Platform != "" || len(in.Build.Args) > 0 || len(in.Build.WatchPaths) > 0 || in.Build.ImageRetain > 0) {
 				spec.Build = applyBuild(nil, in.Build)
 			}
 			doDeploy := in.Deploy == nil || *in.Deploy
@@ -356,19 +501,23 @@ func (s *Server) registerDeployTools() {
 		ref
 		// Spec must be map[string]any (not json.RawMessage): RawMessage is []byte and
 		// jsonschema-go advertises it as an array of integers, which MCP clients reject.
-		Spec       map[string]any `json:"spec,omitempty" jsonschema:"ServiceSpec fields to apply (snake_case JSON object, same shape as get_service.spec). Optional when build is set."`
-		Build      *buildSettings `json:"build,omitempty" jsonschema:"build settings to change (dockerfile, context, builder, …). Omitted fields keep their current values. Takes effect on the next build (deploy_service), not a redeploy."`
-		UpdateMask []string       `json:"update_mask,omitempty" jsonschema:"top-level ServiceSpec field names to replace; empty replaces the whole spec. \"build\" is added automatically when build is set."`
-		Redeploy   bool           `json:"redeploy,omitempty" jsonschema:"roll out the current image after updating (does not rebuild). Use deploy_service to rebuild with new build settings."`
+		Spec              map[string]any `json:"spec,omitempty" jsonschema:"ServiceSpec fields to apply (snake_case JSON object, same shape as get_service.spec). Optional when build is set. start_command / startCommand may be top-level here or under spec.build."`
+		Build             *buildSettings `json:"build,omitempty" jsonschema:"build settings to change (dockerfile, context, builder, start_command, …). Omitted fields keep their current values. Takes effect on the next build (deploy_service), not a redeploy."`
+		StartCommand      string         `json:"start_command,omitempty" jsonschema:"command that runs the app; same as build.start_command. Also accepted as startCommand"`
+		StartCommandCamel string         `json:"startCommand,omitempty" jsonschema:"alias of start_command"`
+		BuildCommand      string         `json:"build_command,omitempty" jsonschema:"build step override; same as build.build_command"`
+		BuildCommandCamel string         `json:"buildCommand,omitempty" jsonschema:"alias of build_command"`
+		UpdateMask        []string       `json:"update_mask,omitempty" jsonschema:"top-level ServiceSpec field names to replace; empty replaces the whole spec. \"build\" is added automatically when build is set."`
+		Redeploy          bool           `json:"redeploy,omitempty" jsonschema:"roll out the current image after updating (does not rebuild). Use deploy_service to rebuild with new build settings."`
 	}
-	register(s, "update_service", "Update a service's spec (ports, volumes, resources, health checks, env, build settings, placement, …). Set build.dockerfile / build.context to change how a GitHub service is built. Env secrets stay redacted on read.",
+	register(s, "update_service", "Update a service's spec (ports, volumes, resources, health checks, env, build settings, placement, …). Set start_command or build.start_command for the process that runs the app, and build.dockerfile / build.context for how a GitHub service is built. Env secrets stay redacted on read.",
 		auth.LevelDeploy, write("Update service", true),
 		func(ctx context.Context, c *call, in updateServiceIn) (any, error) {
 			svc, err := c.service(ctx, in.ref)
 			if err != nil {
 				return nil, err
 			}
-			if len(in.Spec) == 0 && in.Build == nil {
+			if len(in.Spec) == 0 && in.Build == nil && in.StartCommand == "" && in.StartCommandCamel == "" && in.BuildCommand == "" && in.BuildCommandCamel == "" {
 				return nil, errors.New("spec or build is required")
 			}
 			spec := &v1.ServiceSpec{}
@@ -381,19 +530,24 @@ func (s *Server) registerDeployTools() {
 					return nil, err
 				}
 			}
-			if in.Build != nil {
-				base := svc.Spec.GetBuild()
-				if spec.Build != nil {
-					base = spec.Build
-				}
+			in.Build = mergeBuild(commandsFromSpec(in.Spec), in.Build)
+			in.Build = mergeBuild(in.Build, &buildSettings{
+				BuildCommand: nonEmpty(in.BuildCommand, in.BuildCommandCamel),
+				StartCommand: nonEmpty(in.StartCommand, in.StartCommandCamel),
+			})
+			if in.Build != nil && buildTouched(in.Build) {
+				// Always overlay onto the saved build. A partial spec.build must
+				// not replace the whole BuildSpec (that dropped dockerfile/context
+				// and could leave start_command unset from the caller's point of view).
 				var cloned *v1.BuildSpec
-				if base != nil {
+				if base := svc.Spec.GetBuild(); base != nil {
 					cloned = proto.Clone(base).(*v1.BuildSpec)
 				}
 				spec.Build = applyBuild(cloned, in.Build)
-				if len(in.Spec) == 0 {
+				switch {
+				case len(in.Spec) == 0 || specIsBuildPatch(in.Spec):
 					in.UpdateMask = []string{"build"}
-				} else if len(in.UpdateMask) > 0 && !slices.Contains(in.UpdateMask, "build") {
+				case len(in.UpdateMask) > 0 && !slices.Contains(in.UpdateMask, "build"):
 					in.UpdateMask = append(in.UpdateMask, "build")
 				}
 			}

@@ -437,6 +437,46 @@ func TestDeployLifecycleToolsAndDomain(t *testing.T) {
 	require.Equal(t, "dockerfile", updatedBuild["builder"])
 	require.Equal(t, []any{"services/api/**"}, updatedBuild["watch_paths"])
 
+	// Agents send startCommand (proto JSON) or a top-level start_command. Both must stick.
+	out, res = call(t, admin, "update_service", map[string]any{
+		"service": "api", "project": "shop",
+		"build": map[string]any{"startCommand": "node server.js"},
+	})
+	require.False(t, res.IsError, text(res))
+	updatedBuild = out["service"].(map[string]any)["spec"].(map[string]any)["build"].(map[string]any)
+	require.Equal(t, "node server.js", updatedBuild["start_command"])
+	require.Equal(t, "Dockerfile.prod", updatedBuild["dockerfile"])
+
+	out, res = call(t, admin, "update_service", map[string]any{
+		"service": "api", "project": "shop",
+		"spec":        map[string]any{"replicas": 1, "build": map[string]any{"start_command": "npm start"}},
+		"update_mask": []string{"replicas"},
+	})
+	require.False(t, res.IsError, text(res))
+	updatedBuild = out["service"].(map[string]any)["spec"].(map[string]any)["build"].(map[string]any)
+	require.Equal(t, "npm start", updatedBuild["start_command"])
+	require.Equal(t, "services/api", updatedBuild["context"])
+
+	out, res = call(t, admin, "update_service", map[string]any{
+		"service": "api", "project": "shop", "startCommand": "node dist/index.js",
+	})
+	require.False(t, res.IsError, text(res))
+	updatedBuild = out["service"].(map[string]any)["spec"].(map[string]any)["build"].(map[string]any)
+	require.Equal(t, "node dist/index.js", updatedBuild["start_command"])
+
+	// A spec that only contains the start command must not wipe the rest of the build.
+	out, res = call(t, admin, "update_service", map[string]any{
+		"service": "api", "project": "shop",
+		"spec": map[string]any{"start_command": "pnpm start"},
+	})
+	require.False(t, res.IsError, text(res))
+	spec := out["service"].(map[string]any)["spec"].(map[string]any)
+	require.Equal(t, "acme/api", spec["source"].(map[string]any)["github"].(map[string]any)["repo"])
+	updatedBuild = spec["build"].(map[string]any)
+	require.Equal(t, "pnpm start", updatedBuild["start_command"])
+	require.Equal(t, "Dockerfile.prod", updatedBuild["dockerfile"])
+	require.Equal(t, "services/api", updatedBuild["context"])
+
 	// second deploy creates history so rollback has a target
 	_, res = call(t, admin, "deploy_service", map[string]any{"service": "web", "project": "shop"})
 	require.False(t, res.IsError, text(res))

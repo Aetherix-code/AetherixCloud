@@ -119,6 +119,14 @@ function SourceSection({ service }: { service: Service }) {
 
 function BuildSection({ service }: { service: Service }) {
   const b = service.spec?.build
+  // Remount when the saved build changes so an MCP update is not stuck behind
+  // the form state from when the panel first opened.
+  const rev = [b?.builder, b?.context, b?.dockerfile, b?.buildCommand, b?.startCommand, b?.platform, (b?.watchPaths ?? []).join(',')].join('\n')
+  return <BuildSectionForm key={rev} service={service} />
+}
+
+function BuildSectionForm({ service }: { service: Service }) {
+  const b = service.spec?.build
   const [f, setF] = useState({
     builder: b?.builder ?? '',
     context: b?.context ?? '',
