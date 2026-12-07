@@ -134,7 +134,7 @@ Multi-arch release archives are cut with [GoReleaser](.goreleaser.yaml): `gorele
 
 ## Status
 
-**v0.4.0** — daemon, mesh, CRDT store, Docker runtime, rolling deploys, dashboard, GitHub deploy-on-push, MCP/OAuth, the `ax dev` playground, and the release install path are all in tree, covered by unit, DinD integration, and Playwright tests.
+**v0.4.1** — daemon, mesh, CRDT store, Docker runtime, rolling deploys, dashboard, GitHub deploy-on-push, MCP/OAuth, the `ax dev` playground, and the release install path are all in tree, covered by unit, DinD integration, and Playwright tests.
 
 ## License
 
