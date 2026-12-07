@@ -1,37 +1,113 @@
-# AetherixCloud
+<div align="center">
+  <h1>AetherixCloud</h1>
+  <p><strong>Self-hosted, peer-to-peer platform-as-a-service in Go.</strong><br>
+  Deploy containers to your own machines — no control plane, no middleman, no per-seat pricing.</p>
+  <p>
+    <a href="https://github.com/Aetherix-code/AetherixCloud/releases"><img src="https://img.shields.io/github/v/release/Aetherix-code/AetherixCloud?style=flat-square&color=007aff&label=release" alt="Release"></a>
+    <img src="https://img.shields.io/badge/Go-1.26-007aff?style=flat-square&logo=go&logoColor=white" alt="Go 1.26">
+    <img src="https://img.shields.io/badge/mesh-WireGuard-24292f?style=flat-square&logo=wireguard&logoColor=white" alt="WireGuard mesh">
+    <img src="https://img.shields.io/badge/MCP-ready-24292f?style=flat-square" alt="MCP ready">
+    <img src="https://img.shields.io/badge/self--hosted-no%20control%20plane-24292f?style=flat-square" alt="Self-hosted, no control plane">
+  </p>
+  <img src="docs/assets/dashboard-light.png" alt="AetherixCloud dashboard" width="760">
+</div>
 
-Self-hosted, peer-to-peer PaaS in Go. Every machine runs the same daemon (`aetherixd`): WireGuard mesh, CRDT-replicated state (Corrosion), Docker runtime, Caddy ingress, embedded dashboard, deploy-on-push via a GitHub App, and an MCP server so agents (ChatGPT, Claude, Cursor) can operate the cluster.
+## Why AetherixCloud?
 
-Modeled on Uncloud-style architecture — **no separate control plane**.
-
-## Quick links
+Every machine in your fleet runs the same daemon, `aetherixd`. The cluster is just those machines — bonded by a WireGuard mesh, kept consistent by CRDT replication, and operated through a dashboard, a CLI, or AI agents. There is no separate control plane to install, pay for, or babysit.
 
 | | |
 | --- | --- |
-| Local playground | [docs/quickstart.md](docs/quickstart.md) — `ax dev up` |
-| VPS install | [docs/bootstrap.md](docs/bootstrap.md) — `deploy/install.sh` |
-| GitHub App | [docs/github-app.md](docs/github-app.md) |
-| MCP / ChatGPT | [docs/mcp.md](docs/mcp.md) |
-| Architecture | [docs/architecture.md](docs/architecture.md) |
-| Docs index | [docs/README.md](docs/README.md) |
+| 🕸️ **WireGuard mesh** | Nodes connect directly to each other — no reverse proxy in the critical path |
+| 🧠 **CRDT state** | Corrosion (or SQLite) replicates projects, services, and config to every node |
+| 🐳 **Docker everywhere** | Images build and run on any machine, backed by an embedded registry |
+| 🚀 **Rolling deploys** | Health-gated rollouts across replicas, with one-command rollback |
+| ⚡ **Deploy on push** | A GitHub App turns `git push` into build → deploy → live |
+| 🌐 **Built-in ingress** | Caddy terminates TLS and routes traffic to healthy replicas |
+| 🖥️ **Embedded dashboard** | The React SPA ships inside the daemon binary — one process, zero external services |
+| 🤖 **MCP server** | ChatGPT, Claude, and Cursor can operate your cluster over OAuth 2.1 |
 
-## Try it locally
+## Architecture
+
+Modeled on Uncloud-style architecture — **no separate control plane**. Every node runs an identical `aetherixd` daemon:
+
+```mermaid
+flowchart LR
+    GH["GitHub App"] -->|"git push → deploy"| A
+    U["You & your AI agents"] --> B
+
+    subgraph MESH["WireGuard mesh — every node equal, no control plane"]
+        A["Machine A<br/>aetherixd · Docker · Caddy"]
+        B["Machine B<br/>aetherixd · Docker · Caddy"]
+        C["Machine C<br/>aetherixd · Docker · Caddy"]
+        A <-->|"CRDT replication"| B
+        B <--> C
+        A <--> C
+    end
+```
+
+- **Membership** — SWIM gossip marks machines up / suspect / down; services keep rolling on the healthy ones.
+- **State** — a Corrosion CRDT store (SQLite fallback) replicates every write to all nodes; any node can accept traffic.
+- **Runtime** — Docker with an embedded registry; deploys roll replica-by-replica behind health gates.
+- **Ingress** — Caddy on every node terminates TLS and proxies to local replicas.
+- **API** — Connect-RPC between nodes; the dashboard, CLI, and MCP server all speak the same services.
+
+## Dashboard
+
+Light and dark themes, live cluster health, service logs and build output, deploy and rollback controls — all served by the daemon itself, embedded in the binary.
+
+<table>
+  <tr>
+    <td><img src="docs/assets/dashboard-dark.png" alt="Dashboard, dark theme" width="49%"></td>
+    <td><img src="docs/assets/project.png" alt="Project view with services" width="49%"></td>
+  </tr>
+</table>
+
+## Quick start
+
+### 3-node playground on your laptop
+
+Requires Docker. Spins up a three-node cluster (Docker-in-Docker) and prints the dashboard URL — `https://127.0.0.1:8443` — saving a `dev` context for the CLI:
 
 ```sh
 make build
 ./bin/ax dev up --nodes 3
-# open the printed https://127.0.0.1:8443 URL; context "dev" is saved for the CLI
 ```
 
-## Install on a VPS
+### A real server
+
+One command on a fresh VPS installs Docker, `aetherixd`, `ax`, Corrosion, Caddy, and a systemd unit:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Aetherix-code/AetherixCloud/main/deploy/install.sh | sudo sh -s -- --init --advertise YOUR_PUBLIC_IP
+curl -fsSL https://raw.githubusercontent.com/Aetherix-code/AetherixCloud/main/deploy/install.sh \
+  | sudo sh -s -- --init --advertise YOUR_PUBLIC_IP
 ```
 
-Adds Docker, `aetherixd`/`ax`, Corrosion, Caddy, and a systemd unit. Join more machines with the one-line command from `ax machine add --print` or the dashboard.
+Grow the cluster with the one-line join command from `ax machine add --print` — or click it in the dashboard.
 
-## Repository layout
+## Let AI agents run your cluster
+
+Every node serves a Model Context Protocol server at `/mcp`, behind the same listeners as the dashboard and protected by OAuth 2.1 (PKCE, dynamic client registration, scoped tokens).
+
+- **Remote agents** — add `https://your-node.example/mcp` as a custom connector in ChatGPT, Claude, or Cursor.
+- **Local agents** — `ax mcp config cursor` prints a ready-to-paste snippet for Claude, Cursor, VS Code, and friends.
+
+Tokens are scoped (`read` / `deploy` / `admin`), enforced by RBAC, and revocable under **Settings → AI agents**.
+
+## Docs
+
+| Guide | What's inside |
+| --- | --- |
+| [Quickstart](docs/quickstart.md) | Local playground with `ax dev` |
+| [Cluster bootstrap](docs/bootstrap.md) | VPS install, init / join, disaster recovery |
+| [GitHub App](docs/github-app.md) | Deploy-on-push setup |
+| [MCP & AI agents](docs/mcp.md) | Connectors, `ax mcp`, tool surface |
+| [Architecture](docs/architecture.md) | Node layout, mesh, store, API |
+| [Testing](docs/testing.md) | Unit, DinD integration harness, Playwright |
+
+<details>
+<summary><b>Repository layout &amp; development</b></summary>
+<br>
 
 ```
 cmd/aetherixd/     node daemon
@@ -43,21 +119,23 @@ deploy/            install.sh, systemd unit, Caddy module, DinD playground
 docs/              operator guides
 ```
 
-## Build
-
 ```sh
-make build          # bin/ax, bin/aetherixd (CGO_ENABLED=0)
-make web            # build SPA into internal/web/dist for go:embed
-make test           # fast unit/integration (no Docker)
-make test-integration  # DinD multi-node harness (-tags=integration)
-make test-e2e       # Playwright dashboard flows (VITE_MOCK=1)
-make proto          # regenerate Go Connect stubs (needs .bin/buf)
+make build              # bin/ax, bin/aetherixd (CGO_ENABLED=0)
+make web                # build the SPA into internal/web/dist for go:embed
+make test               # fast unit tests
+make test-integration   # DinD multi-node harness (-tags=integration)
+make test-e2e           # Playwright dashboard flows (mock mode)
+make proto              # regenerate Go Connect stubs (needs .bin/buf)
 ```
 
-See [docs/testing.md](docs/testing.md) for the harness, sample apps, MCP contracts and Playwright.
+Multi-arch release archives are cut with [GoReleaser](.goreleaser.yaml): `goreleaser release --clean`.
 
-Multi-arch release archives: [`.goreleaser.yaml`](.goreleaser.yaml) (`goreleaser release --clean`).
+</details>
 
 ## Status
 
-Core daemon, mesh, runtime, rolling deploys, dashboard shell, GitHub/auto-build, MCP/OAuth, local `ax dev` playground, release install path, and the testing harness (unit + tagged DinD + Playwright) are in tree.
+**v0.4.0** — daemon, mesh, CRDT store, Docker runtime, rolling deploys, dashboard, GitHub deploy-on-push, MCP/OAuth, the `ax dev` playground, and the release install path are all in tree, covered by unit, DinD integration, and Playwright tests.
+
+---
+
+<p align="center"><sub>Built in Go. Runs on your hardware.</sub></p>
