@@ -136,6 +136,14 @@ Multi-arch release archives are cut with [GoReleaser](.goreleaser.yaml): `gorele
 
 **v0.4.0** — daemon, mesh, CRDT store, Docker runtime, rolling deploys, dashboard, GitHub deploy-on-push, MCP/OAuth, the `ax dev` playground, and the release install path are all in tree, covered by unit, DinD integration, and Playwright tests.
 
+## License
+
+Copyright (C) 2026 Jerry VDP
+
+AetherixCloud is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+See [LICENSE](LICENSE) for the full license text.
+
 ---
 
 <p align="center"><sub>Built in Go. Runs on your hardware.</sub></p>
