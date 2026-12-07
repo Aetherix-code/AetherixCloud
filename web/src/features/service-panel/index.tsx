@@ -43,7 +43,7 @@ export function ServicePanel({ service, environmentId, services, tab, onTab, onC
         <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close panel"><X /></Button>
       </div>
       <Tabs value={SERVICE_TABS.includes(tab as never) ? tab : 'deployments'} onValueChange={onTab} className="flex min-h-0 flex-1 flex-col">
-        <TabsList>
+        <TabsList className="mx-4 mt-3">
           {SERVICE_TABS.map((t) => <TabsTrigger key={t} value={t}>{t[0].toUpperCase() + t.slice(1)}</TabsTrigger>)}
         </TabsList>
         <div className="min-h-0 flex-1 overflow-y-auto p-4">

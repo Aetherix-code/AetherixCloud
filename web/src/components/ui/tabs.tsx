@@ -5,7 +5,8 @@ import { cn } from '@/lib/utils'
 export const Tabs = T.Root
 export const TabsContent = T.Content
 
-/** Pill-style segmented control with a sliding selection thumb. */
+/** Pill-style segmented control with a sliding selection thumb.
+ *  `self-start` keeps it content-sized instead of stretching as a flex-column item. */
 export function TabsList({ className, children, ...p }: React.ComponentProps<typeof T.List>) {
   const ref = React.useRef<HTMLDivElement>(null)
   const [thumb, setThumb] = React.useState({ x: 0, w: 0, ready: false })
@@ -28,7 +29,7 @@ export function TabsList({ className, children, ...p }: React.ComponentProps<typ
   }, [])
 
   return (
-    <T.List ref={ref} className={cn('ax-seg', className)} {...p}>
+    <T.List ref={ref} className={cn('ax-seg self-start', className)} {...p}>
       <span
         aria-hidden
         className="ax-seg-thumb"
