@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from '@tanstack/react-router'
+import { BrandMark } from '@/components/brand-mark'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Field, Input } from '@/components/ui/input'
@@ -39,7 +40,7 @@ export function SetupPage() {
     <div className="dot-grid grid min-h-full place-items-center p-4">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center justify-center gap-2">
-          <div className="grid size-9 place-items-center rounded-lg bg-primary text-lg font-bold text-primary-foreground">A</div>
+          <div className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground"><BrandMark className="size-full" /></div>
           <span className="text-lg font-semibold">AetherixCloud</span>
         </div>
         <Card><CardContent>

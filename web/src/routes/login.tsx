@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { KeyRound } from 'lucide-react'
+import { BrandMark } from '@/components/brand-mark'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Field, Input } from '@/components/ui/input'
@@ -48,7 +49,7 @@ export function LoginPage() {
     <div className="dot-grid grid min-h-full place-items-center p-4">
       <div className="ax-enter w-full max-w-sm">
         <div className="mb-7 flex flex-col items-center gap-3 text-center">
-          <div className="grid size-11 place-items-center rounded-xl bg-primary text-xl font-bold text-primary-foreground shadow-sm">A</div>
+          <div className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm"><BrandMark className="size-full" /></div>
           <div>
             <div className="text-xl font-semibold tracking-tight">AetherixCloud</div>
             <p className="mt-1 text-sm text-muted-foreground">Sign in to your cluster</p>

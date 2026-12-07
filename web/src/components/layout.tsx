@@ -23,6 +23,7 @@ import {
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Badge, type Tone } from '@/components/ui/badge'
+import { BrandMark } from '@/components/brand-mark'
 import { CommandPalette, openPaletteEvent } from '@/components/command-palette'
 import { useAuth } from '@/lib/auth'
 import { useLiveEvents } from '@/lib/live'
@@ -216,8 +217,8 @@ function Sidebar({
       >
         {!collapsed && (
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
-            <div className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary text-[13px] font-bold text-primary-foreground">
-              A
+            <div className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+              <BrandMark className="size-full" />
             </div>
             <div className="min-w-0">
               <div className="truncate text-sm font-semibold leading-tight tracking-tight">AetherixCloud</div>
