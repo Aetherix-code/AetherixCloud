@@ -3,21 +3,51 @@ import * as T from '@radix-ui/react-tabs'
 import { cn } from '@/lib/utils'
 
 export const Tabs = T.Root
-export function TabsList({ className, ...p }: React.ComponentProps<typeof T.List>) {
-  return <T.List className={cn('flex items-center gap-0.5 overflow-x-auto border-b border-border/80 px-2', className)} {...p} />
+export const TabsContent = T.Content
+
+/** Pill-style segmented control with a sliding selection thumb. */
+export function TabsList({ className, children, ...p }: React.ComponentProps<typeof T.List>) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const [thumb, setThumb] = React.useState({ x: 0, w: 0, ready: false })
+
+  React.useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const measure = () => {
+      const active = el.querySelector<HTMLElement>('[data-state="active"]')
+      if (active) setThumb({ x: active.offsetLeft, w: active.offsetWidth, ready: true })
+    }
+    measure()
+    const mo = new MutationObserver(measure)
+    mo.observe(el, { attributes: true, subtree: true, attributeFilter: ['data-state'] })
+    window.addEventListener('resize', measure)
+    return () => {
+      mo.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [])
+
+  return (
+    <T.List ref={ref} className={cn('ax-seg', className)} {...p}>
+      <span
+        aria-hidden
+        className="ax-seg-thumb"
+        style={{ transform: `translateX(${thumb.x}px)`, width: thumb.w, opacity: thumb.ready ? 1 : 0 }}
+      />
+      {children}
+    </T.List>
+  )
 }
+
 export function TabsTrigger({ className, ...p }: React.ComponentProps<typeof T.Trigger>) {
   return (
     <T.Trigger
       className={cn(
-        'relative cursor-pointer rounded-t-md px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:text-foreground',
-        'after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity data-[state=active]:after:opacity-100',
+        'relative z-[1] shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-[13px] font-semibold',
+        'text-muted-foreground transition-colors duration-150 hover:text-foreground data-[state=active]:text-foreground',
         className,
       )}
       {...p}
     />
   )
-}
-export function TabsContent({ className, ...p }: React.ComponentProps<typeof T.Content>) {
-  return <T.Content className={cn('ax-enter focus-visible:outline-none', className)} {...p} />
 }

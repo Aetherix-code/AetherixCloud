@@ -22,13 +22,13 @@
   --radius-lg: 1.1rem;
   --radius-md: 0.75rem;
   --radius-sm: 0.5rem;
-  /* Match the iPadOS mock: SF Pro / system UI stack */
+  /* System UI stack — SF Pro on Apple platforms */
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --shadow-soft: var(--shadow-soft);
 }
 
-/* Cool slate + teal — infra/PaaS, not purple-on-white */
+/* Cool slate + system blue */
 :root {
   --background: #f3f5f7;
   --foreground: #0f1720;
@@ -36,16 +36,17 @@
   --muted: #e8edf2;
   --muted-foreground: #5b6878;
   --border: #d5dde6;
-  --primary: #0f766e;
-  --primary-foreground: #f0fdfa;
-  --accent: #ccfbf1;
+  --primary: #007aff;
+  --primary-foreground: #ffffff;
+  --accent: #d8e9ff;
   --destructive: #dc2626;
   --success: #15803d;
   --warning: #c2410c;
-  --ring: #14b8a6;
+  --ring: #0a84ff;
+  --spring: cubic-bezier(0.3, 1.35, 0.45, 1);
   --shadow-soft: 0 1px 2px rgb(15 23 32 / 0.04), 0 8px 24px rgb(15 23 32 / 0.04);
-  --surface-glow: radial-gradient(1200px 600px at 10% -10%, rgb(20 184 166 / 0.12), transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, rgb(14 165 233 / 0.08), transparent 50%);
+  --surface-glow: radial-gradient(1200px 600px at 10% -10%, rgb(0 122 255 / 0.09), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgb(52 170 255 / 0.06), transparent 50%);
 }
 .dark {
   --background: #0b1016;
@@ -54,16 +55,16 @@
   --muted: #1a222d;
   --muted-foreground: #8b98a8;
   --border: #243041;
-  --primary: #2dd4bf;
-  --primary-foreground: #042f2e;
-  --accent: #134e4a;
+  --primary: #0a84ff;
+  --primary-foreground: #ffffff;
+  --accent: #10365f;
   --destructive: #f87171;
   --success: #4ade80;
   --warning: #fb923c;
-  --ring: #2dd4bf;
+  --ring: #0a84ff;
   --shadow-soft: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 10px 30px rgb(0 0 0 / 0.28);
-  --surface-glow: radial-gradient(1000px 520px at 8% -15%, rgb(45 212 191 / 0.1), transparent 50%),
-    radial-gradient(800px 480px at 100% 0%, rgb(56 189 248 / 0.06), transparent 45%);
+  --surface-glow: radial-gradient(1000px 520px at 8% -15%, rgb(10 132 255 / 0.09), transparent 50%),
+    radial-gradient(800px 480px at 100% 0%, rgb(56 189 248 / 0.05), transparent 45%);
 }
 
 html, body, #root { height: 100%; }
@@ -99,64 +100,53 @@ code, kbd, pre, .font-mono { font-family: var(--font-mono); letter-spacing: 0; }
   background-attachment: fixed, scroll;
 }
 
-.ax-shell {
-  background:
-    linear-gradient(180deg, color-mix(in oklab, var(--card) 82%, transparent), color-mix(in oklab, var(--card) 94%, transparent));
-  border-color: color-mix(in oklab, var(--border) 85%, transparent);
-  backdrop-filter: blur(16px) saturate(1.15);
-  -webkit-backdrop-filter: blur(16px) saturate(1.15);
-  box-shadow: inset -1px 0 0 color-mix(in oklab, var(--border) 55%, transparent);
+
+
+/* Liquid-glass material — translucent, blurred, with a soft inner top highlight.
+   Used by the floating sidebar, top bar, cards and sheets. */
+.ax-glass {
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, #fff 14%, transparent),
+    color-mix(in oklab, #fff 4%, transparent)
+  );
+  border: 1px solid color-mix(in oklab, #fff 20%, transparent);
+  border-radius: 1.25rem;
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 28%, transparent),
+    inset 0 -1px 0 rgb(0 0 0 / 4%),
+    var(--shadow-soft);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+}
+.dark .ax-glass {
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, #fff 8%, transparent),
+    color-mix(in oklab, #fff 2%, transparent)
+  );
+  border-color: color-mix(in oklab, #fff 11%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 11%, transparent),
+    0 14px 38px rgb(0 0 0 / 0.36);
 }
 
-/* Continuous sidebar glass — closer to the iPadOS mock */
-.ax-sidebar {
-  background: color-mix(in oklab, var(--muted) 55%, var(--card));
-  border-right: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
-  backdrop-filter: blur(20px) saturate(1.2);
-  -webkit-backdrop-filter: blur(20px) saturate(1.2);
-}
-
-.ax-topbar {
-  background: color-mix(in oklab, var(--card) 78%, transparent);
-  backdrop-filter: blur(18px) saturate(1.15);
-  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+/* Mobile bottom dock keeps a solid-ish glass so it reads against scrolling content. */
+.ax-dock {
+  background: color-mix(in oklab, var(--card) 82%, transparent);
+  border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
 }
 
 .ax-panel {
   box-shadow: var(--shadow-soft);
 }
 
-.ax-glass {
-  background: color-mix(in oklab, var(--card) 88%, transparent);
-  border: 1px solid color-mix(in oklab, var(--border) 75%, transparent);
-  border-radius: 1.35rem;
-  box-shadow: var(--shadow-soft);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
 .ax-soft {
   background: color-mix(in oklab, var(--muted) 70%, var(--card));
   border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
   border-radius: 1rem;
-}
-
-.ax-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border-radius: 999px;
-  border: 1px solid color-mix(in oklab, var(--border) 75%, transparent);
-  background: color-mix(in oklab, var(--muted) 65%, var(--card));
-  padding: 0.625rem 0.875rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--foreground);
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-.ax-pill:hover {
-  background: color-mix(in oklab, var(--muted) 90%, var(--card));
-  border-color: color-mix(in oklab, var(--primary) 28%, var(--border));
 }
 
 @keyframes ax-pulse { 0%,100% { opacity: 1 } 50% { opacity: .4 } }
@@ -177,3 +167,158 @@ code, kbd, pre, .font-mono { font-family: var(--font-mono); letter-spacing: 0; }
   transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
 }
 .ax-row:hover { transform: translateY(-1px); }
+
+/* ---------- segmented control (tabs) ---------- */
+.ax-seg {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--muted) 85%, transparent);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ax-seg::-webkit-scrollbar { display: none; }
+.ax-seg-thumb {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  height: calc(100% - 6px);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 0 0 0.5px rgb(0 0 0 / 0.05);
+  transition: transform 0.3s var(--spring), width 0.3s var(--spring), opacity 0.2s;
+  pointer-events: none;
+}
+.dark .ax-seg-thumb { background: #2a323e; }
+
+/* ---------- switch (51×31) ---------- */
+.ax-switch {
+  position: relative;
+  width: 51px;
+  height: 31px;
+  flex-shrink: 0;
+  cursor: pointer;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
+  transition: background-color 0.25s var(--spring);
+}
+.ax-switch[data-state='checked'] { background: var(--primary); }
+.ax-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.15), 0 1px 1px rgb(0 0 0 / 0.08);
+  transition: transform 0.3s var(--spring);
+}
+.ax-switch[data-state='checked'] .ax-switch-thumb { transform: translateX(20px); }
+
+/* ---------- top-bar search field ---------- */
+.ax-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 230px;
+  padding: 7px 13px;
+  border-radius: 13px;
+  font-size: 13.5px;
+  color: var(--muted-foreground);
+  background: color-mix(in oklab, var(--muted) 75%, transparent);
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.ax-search:hover {
+  background: color-mix(in oklab, var(--muted) 95%, transparent);
+  color: var(--foreground);
+}
+.dark .ax-search {
+  background: color-mix(in oklab, #fff 9%, transparent);
+  border-color: color-mix(in oklab, #fff 14%, transparent);
+  color: #aab6c4;
+}
+.dark .ax-search:hover { background: color-mix(in oklab, #fff 13%, transparent); }
+@media (max-width: 640px) {
+  .ax-search { width: auto; padding: 7px 10px; }
+}
+
+/* ---------- large title that collapses into the top bar ---------- */
+.ax-large-title {
+  max-height: 170px;
+  overflow: hidden;
+  padding: 14px 2px 6px;
+  transition: max-height 0.28s var(--spring), opacity 0.28s, padding 0.28s;
+}
+body.ax-scrolled .ax-large-title {
+  max-height: 0;
+  opacity: 0;
+  padding-top: 2px;
+  padding-bottom: 0;
+}
+.ax-top-title {
+  display: none;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.ax-scrolled .ax-top-title {
+  display: inline-block;
+  max-width: 12rem;
+  animation: ax-title-in 0.25s var(--spring);
+}
+@keyframes ax-title-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- sheets (dialogs) ---------- */
+.ax-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  max-height: 86vh;
+  overflow-y: auto;
+  border-radius: 26px 26px 0 0;
+  border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
+  border-bottom: none;
+  background: color-mix(in oklab, var(--card) 94%, transparent);
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow: 0 -12px 44px rgb(15 23 32 / 0.18);
+  padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
+}
+.ax-sheet[data-state='open'] { animation: ax-sheet-up 0.38s var(--spring); }
+@keyframes ax-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@media (min-width: 640px) {
+  .ax-sheet {
+    left: 50%;
+    bottom: auto;
+    top: 50%;
+    width: min(32rem, calc(100% - 2rem));
+    transform: translate(-50%, -50%);
+    border-radius: 22px;
+    border-bottom: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
+    box-shadow: 0 24px 64px rgb(15 23 32 / 0.22);
+    padding: 20px;
+  }
+  .ax-sheet[data-state='open'] { animation: ax-sheet-pop 0.26s var(--spring); }
+}
+@keyframes ax-sheet-pop {
+  from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}

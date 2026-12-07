@@ -96,7 +96,6 @@ export function ClusterPage() {
     <Page wide>
       <PageHeader
         title="Cluster"
-        hideTitle
         actions={
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline"><Link to="/settings/updates"><Cpu className="size-4" />Updates{skew ? <Badge tone="warning">skew</Badge> : null}</Link></Button>

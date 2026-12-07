@@ -26,7 +26,7 @@ async function loginViaForm(page: Page) {
 test.describe('dashboard (VITE_MOCK=1)', () => {
   test('login lands on dashboard overview', async ({ page }) => {
     await loginViaForm(page)
-    await expect(page.getByText('Machines')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Machines' })).toBeVisible()
     await expect(page.getByRole('link', { name: /shop/i }).first()).toBeVisible()
     await expect(page.getByRole('link', { name: /blog/i }).first()).toBeVisible()
   })
@@ -90,7 +90,7 @@ test.describe('dashboard (VITE_MOCK=1)', () => {
     await expect(page.getByRole('heading', { name: 'Updates' })).toBeVisible()
     await expect(page.getByRole('heading', { name: /is available|Up to date|Checking|Cluster updates|Upgrading/i })).toBeVisible()
     await expect(page.getByRole('button', { name: /Check again/i })).toBeVisible()
-    await expect(page.getByText('Machines')).toBeVisible()
+    await expect(page.getByText('Machines', { exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Options' })).toBeVisible()
     await page.getByRole('button', { name: 'Options' }).click()
     await expect(page.getByText('Target version')).toBeVisible()

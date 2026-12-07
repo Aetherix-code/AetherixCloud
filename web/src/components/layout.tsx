@@ -20,9 +20,9 @@ import {
   Users,
   X,
 } from 'lucide-react'
-import { useState, type ComponentType, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
+import { Badge, type Tone } from '@/components/ui/badge'
 import { CommandPalette, openPaletteEvent } from '@/components/command-palette'
 import { useAuth } from '@/lib/auth'
 import { useLiveEvents } from '@/lib/live'
@@ -31,6 +31,9 @@ import { useCheckUpdates, useMachines, useStatus } from '@/lib/queries'
 import { useSidebarCollapsed } from '@/lib/sidebar'
 import { useTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
+import { Dot } from '@/lib/status'
+import type { GetStatusResponse } from '@/gen/aetherix/v1/cluster_pb'
+import type { Machine } from '@/gen/aetherix/v1/types_pb'
 
 type NavLink = {
   to: string
@@ -58,28 +61,74 @@ const SETTINGS_NAV: NavLink[] = [
   { to: '/settings/general', label: 'General', icon: Settings },
 ]
 
-function chromeTitle(pathname: string): { title: string; showShellTitle: boolean } {
-  if (pathname === '/') return { title: 'Dashboard', showShellTitle: true }
-  if (pathname.startsWith('/projects')) return { title: 'Projects', showShellTitle: pathname === '/projects' }
-  if (pathname.startsWith('/cluster')) return { title: 'Cluster', showShellTitle: pathname === '/cluster' || pathname === '/cluster/add' }
-  if (pathname.startsWith('/activity')) return { title: 'Activity', showShellTitle: true }
-  if (pathname.startsWith('/settings/users')) return { title: 'Users & roles', showShellTitle: true }
-  if (pathname.startsWith('/settings/github')) return { title: 'GitHub App', showShellTitle: true }
-  if (pathname.startsWith('/settings/agents')) return { title: 'AI agents', showShellTitle: true }
-  if (pathname.startsWith('/settings/audit')) return { title: 'Audit log', showShellTitle: true }
-  if (pathname.startsWith('/settings/s3-targets')) return { title: 'S3 Targets', showShellTitle: true }
-  if (pathname.startsWith('/settings/backups')) return { title: 'Backups', showShellTitle: true }
-  if (pathname.startsWith('/settings/updates')) return { title: 'Updates', showShellTitle: true }
-  if (pathname.startsWith('/settings/general')) return { title: 'General', showShellTitle: true }
-  if (pathname.startsWith('/settings')) return { title: 'Settings', showShellTitle: true }
-  return { title: 'AetherixCloud', showShellTitle: false }
+/** Compact title shown in the top bar once the page's large title has collapsed. */
+function chromeTitle(pathname: string): string {
+  if (pathname === '/') return 'Dashboard'
+  if (pathname.startsWith('/projects')) return 'Projects'
+  if (pathname.startsWith('/cluster')) return 'Cluster'
+  if (pathname.startsWith('/activity')) return 'Activity'
+  if (pathname.startsWith('/settings/users')) return 'Users & roles'
+  if (pathname.startsWith('/settings/github')) return 'GitHub App'
+  if (pathname.startsWith('/settings/agents')) return 'AI agents'
+  if (pathname.startsWith('/settings/audit')) return 'Audit log'
+  if (pathname.startsWith('/settings/s3-targets')) return 'S3 Targets'
+  if (pathname.startsWith('/settings/backups')) return 'Backups'
+  if (pathname.startsWith('/settings/updates')) return 'Updates'
+  if (pathname.startsWith('/settings/general')) return 'General'
+  if (pathname.startsWith('/settings')) return 'Settings'
+  return 'AetherixCloud'
+}
+
+const healthToneClass: Record<Tone, string> = {
+  neutral: 'border-border bg-muted text-muted-foreground',
+  success: 'border-success/25 bg-success/10 text-success',
+  warning: 'border-warning/25 bg-warning/10 text-warning',
+  danger: 'border-destructive/25 bg-destructive/10 text-destructive',
+  info: 'border-primary/25 bg-primary/10 text-primary',
+}
+
+/** Persistent cluster-health indicator in the top bar. */
+function HealthPill({ status, machines }: { status?: GetStatusResponse; machines?: Machine[] }) {
+  if (!status) return null
+  const versions = new Set(
+    (machines ?? []).map((m) => m.agentVersion?.replace(/^v/, '') || 'unknown').filter(Boolean),
+  )
+  const skew = versions.size > 1
+  const down = status.machinesDown ?? 0
+  const suspect = status.machinesSuspect ?? 0
+  const pending = (status.replicasDesired ?? 0) - (status.replicasRunning ?? 0)
+
+  let tone: Tone = 'success'
+  let label = 'All healthy'
+  if (down > 0) {
+    tone = 'danger'
+    label = `${down} machine${down > 1 ? 's' : ''} down`
+  } else if (suspect > 0) {
+    tone = 'warning'
+    label = `${suspect} suspect`
+  } else if (pending > 0) {
+    tone = 'warning'
+    label = `${pending} replica${pending > 1 ? 's' : ''} pending`
+  } else if (skew) {
+    tone = 'warning'
+    label = 'version skew'
+  }
+
+  return (
+    <span
+      className={cn('hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold sm:inline-flex', healthToneClass[tone])}
+      role="status"
+    >
+      <Dot tone={tone} />
+      {label}
+    </span>
+  )
 }
 
 function navItemClass(collapsed: boolean) {
   return cn(
     'group flex items-center rounded-xl text-[14px] text-muted-foreground transition-[background-color,color] duration-150 hover:bg-muted/70 hover:text-foreground',
-    '[&.active]:bg-muted [&.active]:font-semibold [&.active]:text-foreground',
-    '[&.active_svg]:text-primary',
+    '[&.active]:bg-primary/12 [&.active]:font-semibold [&.active]:text-primary',
     collapsed ? 'justify-center px-0 py-2.5' : 'gap-2.5 px-3 py-2.5',
   )
 }
@@ -154,7 +203,8 @@ function Sidebar({
   return (
     <aside
       className={cn(
-        'ax-sidebar hidden shrink-0 flex-col md:flex',
+        'ax-glass hidden shrink-0 flex-col overflow-hidden md:flex',
+        'md:my-2.5 md:ml-2.5',
         collapsed ? 'w-[4.5rem]' : 'w-[13.75rem]',
       )}
     >
@@ -264,7 +314,7 @@ function MobileBottomTabs({ onMore, updateAvailable }: { onMore: () => void; upd
 
   return (
     <nav
-      className="ax-sidebar fixed inset-x-0 bottom-0 z-30 flex border-t border-border/70 pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="ax-dock fixed inset-x-0 bottom-0 z-30 flex pb-[env(safe-area-inset-bottom)] md:hidden"
       aria-label="Primary"
     >
       {MAIN_NAV.map((item) => {
@@ -320,7 +370,8 @@ export function AppLayout() {
   const nav = useNavigate()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const s = status.data
-  const { title, showShellTitle } = chromeTitle(pathname)
+  const title = chromeTitle(pathname)
+  const mainRef = useRef<HTMLElement | null>(null)
 
   // Status.servedBy is the machine id; prefer the human-readable name in the shell.
   const servedByLabel = (() => {
@@ -330,14 +381,22 @@ export function AppLayout() {
     return match?.name || id
   })()
 
-  const subtitle = (() => {
-    if (!s) return 'connecting…'
-    if (pathname.startsWith('/cluster')) {
-      return `${s.machinesUp}/${s.machinesTotal} machines up · ${s.replicasRunning}/${s.replicasDesired} replicas`
+  // Collapse the page's large title once content is scrolled, surfacing a
+  // compact title in the top bar instead.
+  useEffect(() => {
+    const el = mainRef.current
+    if (!el) return
+    const onScroll = () => document.body.classList.toggle('ax-scrolled', el.scrollTop > 40)
+    el.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+    return () => {
+      el.removeEventListener('scroll', onScroll)
+      document.body.classList.remove('ax-scrolled')
     }
-    const parts = [s.cluster?.name, s.cluster?.network, servedByLabel ? `via ${servedByLabel}` : null].filter(Boolean)
-    return parts.join(' · ') || 'Cluster overview'
-  })()
+  }, [])
+  useEffect(() => {
+    document.body.classList.remove('ax-scrolled')
+  }, [pathname])
 
   return (
     <div className="flex h-full bg-background">
@@ -351,17 +410,25 @@ export function AppLayout() {
         updateAvailable={updateAvailable}
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="ax-topbar flex shrink-0 items-center gap-3 border-b border-border/70 px-4 py-3 md:px-5">
-          {showShellTitle ? (
-            <div className="min-w-0 flex-1">
-              <h1 className="truncate text-[1.25rem] font-semibold tracking-[-0.02em] md:text-[1.35rem]">{title}</h1>
-              <p className="mt-0.5 hidden truncate text-sm text-muted-foreground sm:block">{subtitle}</p>
-            </div>
-          ) : (
-            <div className="min-w-0 flex-1" />
-          )}
+        <header className="ax-glass mx-2.5 mt-2.5 flex shrink-0 items-center gap-2.5 px-3 py-2 md:mx-3.5">
+          {/* Compact title surfaces only after the page's large title collapses */}
+          <b className="ax-top-title">{title}</b>
+
+          <button
+            type="button"
+            className="ax-search"
+            onClick={() => window.dispatchEvent(new Event(openPaletteEvent))}
+            aria-label="Open command palette"
+          >
+            <Search className="size-4 opacity-70" />
+            <span className="hidden sm:inline">Search</span>
+            <kbd className="ml-auto hidden rounded border bg-muted/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground lg:inline">⌘K</kbd>
+          </button>
+
+          <div className="flex-1" />
 
           <div className="flex shrink-0 items-center gap-2">
+            <HealthPill status={s} machines={machines.data} />
             {pathname === '/' && (
               <>
                 <Button variant="secondary" size="sm" className="hidden sm:inline-flex" asChild>
@@ -372,16 +439,6 @@ export function AppLayout() {
                 </Button>
               </>
             )}
-            <button
-              type="button"
-              className="inline-flex h-9 items-center gap-2 rounded-xl border border-border/70 bg-background/55 px-3 text-sm text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground"
-              onClick={() => window.dispatchEvent(new Event(openPaletteEvent))}
-              aria-label="Open command palette"
-            >
-              <Search className="size-4 opacity-70" />
-              <span className="hidden md:inline">Search</span>
-              <kbd className="hidden rounded border bg-muted/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground lg:inline">⌘K</kbd>
-            </button>
             {isMock && <Badge tone="warning">mock</Badge>}
             <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle theme">
               {theme === 'dark' ? <Sun /> : <Moon />}
@@ -409,7 +466,7 @@ export function AppLayout() {
             )}
           </div>
         </header>
-        <main className="min-h-0 flex-1 overflow-auto pb-[4.25rem] md:pb-0">
+        <main ref={mainRef} className="min-h-0 flex-1 overflow-auto pb-[4.25rem] md:pb-0">
           <Outlet />
         </main>
       </div>
@@ -420,32 +477,30 @@ export function AppLayout() {
   )
 }
 
+/**
+ * Page heading. Renders as a large title that collapses into the top bar
+ * once the page content is scrolled (see `.ax-large-title`).
+ */
 export function PageHeader({
   title,
   description,
   actions,
-  hideTitle,
 }: {
   title: string
   description?: string
   actions?: ReactNode
-  /** When the shell already shows this page's title. */
-  hideTitle?: boolean
 }) {
-  if (hideTitle && !description && !actions) return null
   return (
-    <div className={cn('mb-5 flex flex-wrap items-start justify-between gap-3', hideTitle && !description && 'mb-4')}>
-      {!hideTitle || description ? (
+    <div className="ax-large-title mb-2">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          {!hideTitle && <h1 className="text-[1.4rem] font-semibold tracking-tight">{title}</h1>}
+          <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em]">{title}</h1>
           {description && (
-            <p className={cn('max-w-2xl text-sm leading-relaxed text-muted-foreground', !hideTitle && 'mt-1')}>{description}</p>
+            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">{description}</p>
           )}
         </div>
-      ) : (
-        <div />
-      )}
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      </div>
     </div>
   )
 }

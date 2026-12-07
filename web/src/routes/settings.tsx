@@ -52,7 +52,7 @@ export function UsersSettings() {
   const del = useAction((id: string) => api.auth.deleteUser({ userId: id }), { invalidate: [keys.users], success: 'User removed' })
   return (
     <Page>
-      <PageHeader title="Users & roles" hideTitle description="Invite teammates and assign Owner, Admin, Developer or Viewer. Role changes are recorded in the Audit log and apply to the dashboard, API tokens and AI agents." actions={q.data ? <Button onClick={() => setOpen(true)}><UserPlus />Add user</Button> : undefined} />
+      <PageHeader title="Users & roles" description="Invite teammates and assign Owner, Admin, Developer or Viewer. Role changes are recorded in the Audit log and apply to the dashboard, API tokens and AI agents." actions={q.data ? <Button onClick={() => setOpen(true)}><UserPlus />Add user</Button> : undefined} />
       {q.isLoading ? <ListSkeleton /> : q.error ? <QueryError error={q.error} what="users" /> : q.data === null ? <NotAvailable what="User management" /> : (
         <Card className="divide-y">
           {q.data!.map((u) => (
@@ -121,7 +121,7 @@ export function GithubSettings() {
 
   return (
     <Page>
-      <PageHeader title="GitHub App" hideTitle description="Deploy on push, commit statuses and PR previews through a GitHub App created with the manifest flow." />
+      <PageHeader title="GitHub App" description="Deploy on push, commit statuses and PR previews through a GitHub App created with the manifest flow." />
       {app.isLoading ? <ListSkeleton rows={2} /> : app.error ? <QueryError error={app.error} what="the GitHub App" /> : app.data === null ? (
         <NotAvailable what="The GitHub integration" />
       ) : app.data?.configured ? (
@@ -224,7 +224,7 @@ export function AgentsSettings() {
   const claudeCfg = JSON.stringify({ mcpServers: { aetherix: { command: 'ax', args: ['mcp'] } } }, null, 2)
   return (
     <Page>
-      <PageHeader title="AI agents" hideTitle description="Let ChatGPT, Claude or Cursor operate the cluster over MCP, with your RBAC role and scoped tokens." />
+      <PageHeader title="AI agents" description="Let ChatGPT, Claude or Cursor operate the cluster over MCP, with your RBAC role and scoped tokens." />
       <div className="space-y-4">
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-2"><Bot className="size-4" />Connector URL</CardTitle><CardDescription>Add as a custom connector in ChatGPT or Claude and sign in with your AetherixCloud account (OAuth 2.1). Served by every node.</CardDescription></CardHeader>
@@ -334,7 +334,7 @@ export function S3TargetsSettings() {
     <Page>
       <PageHeader
         title="S3 Targets"
-        hideTitle
+       
         description="Named S3-compatible destinations for volume backups and cluster snapshots."
         actions={!q.isError ? <Button onClick={startCreate}><Plus />Add target</Button> : undefined}
       />
@@ -459,7 +459,7 @@ export function BackupsSettings() {
     <Page>
       <PageHeader
         title="Backups"
-        hideTitle
+       
         description="Manual cluster export/restore, scheduled cluster snapshots to S3, and volume backup history. Configure destinations under S3 Targets; per-volume schedule and retain live on each service volume."
       />
       <div className="space-y-4">
@@ -644,7 +644,7 @@ export function GeneralSettings() {
     : ''
   return (
     <Page>
-      <PageHeader title="General" hideTitle description="Cluster identity, public dashboard URL for MCP/GitHub, and default app hostnames." />
+      <PageHeader title="General" description="Cluster identity, public dashboard URL for MCP/GitHub, and default app hostnames." />
       {st.isLoading ? <ListSkeleton rows={2} /> : st.error ? <QueryError error={st.error} what="cluster" /> : (
         <div className="space-y-4">
           <Card>

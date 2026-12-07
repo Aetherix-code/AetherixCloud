@@ -1,16 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import {
-  Activity,
-  ArrowUpCircle,
-  Cloud,
-  FolderKanban,
-  LayoutDashboard,
-  Plus,
-  Rocket,
-  Server,
-} from 'lucide-react'
+import { LayoutDashboard, Plus, Server } from 'lucide-react'
 import { Page, PageHeader } from '@/components/layout'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Empty, ListSkeleton, QueryError } from '@/components/ui/states'
@@ -23,16 +13,63 @@ import { useMemo, useState } from 'react'
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog'
 import { Field, Input } from '@/components/ui/input'
 
-function Metric({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: 'ok' | 'warn' | 'bad' | 'neutral' }) {
-  const color =
-    tone === 'ok' ? 'text-success' : tone === 'warn' ? 'text-warning' : tone === 'bad' ? 'text-destructive' : 'text-foreground'
+function Ring({ pct, className }: { pct: number; className?: string }) {
+  const r = 17
+  const c = 2 * Math.PI * r
+  const clamped = Math.max(0, Math.min(100, pct))
   return (
-    <div className="ax-soft ax-row px-4 py-3.5">
-      <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{label}</div>
-      <div className={cn('mt-1.5 text-2xl font-semibold tracking-tight tabular-nums', color)}>{value}</div>
-      {hint && <div className="mt-1 truncate text-xs text-muted-foreground">{hint}</div>}
+    <svg width="44" height="44" viewBox="0 0 44 44" className={cn('shrink-0 -rotate-90', className)} aria-hidden>
+      <circle cx="22" cy="22" r={r} fill="none" strokeWidth="4" className="stroke-muted-foreground/20" />
+      <circle
+        cx="22"
+        cy="22"
+        r={r}
+        fill="none"
+        strokeWidth="4"
+        strokeLinecap="round"
+        className="stroke-current transition-[stroke-dashoffset] duration-700 ease-out"
+        style={{ strokeDasharray: c, strokeDashoffset: c * (1 - clamped / 100) }}
+      />
+    </svg>
+  )
+}
+
+type MetricTone = 'ok' | 'warn' | 'bad' | 'neutral'
+
+const toneText: Record<MetricTone, string> = {
+  ok: 'text-success',
+  warn: 'text-warning',
+  bad: 'text-destructive',
+  neutral: 'text-foreground',
+}
+
+function Metric({ label, value, hint, pct, tone }: { label: string; value: string; hint?: string; pct: number; tone: MetricTone }) {
+  return (
+    <div className="ax-glass ax-row flex items-center gap-3.5 px-4 py-3.5">
+      <Ring pct={pct} className={toneText[tone]} />
+      <div className="min-w-0">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{label}</div>
+        <div className={cn('mt-0.5 text-[22px] font-bold tracking-tight tabular-nums', toneText[tone])}>{value}</div>
+        {hint && <div className="truncate text-xs text-muted-foreground">{hint}</div>}
+      </div>
     </div>
   )
+}
+
+/** Glyph + tint per event class, so the feed reads at a glance. */
+function eventGlyph(type: string) {
+  switch (type) {
+    case 'deployment':
+      return { glyph: '▲', cls: 'bg-primary/12 text-primary' }
+    case 'build':
+      return { glyph: '◆', cls: 'bg-success/12 text-success' }
+    case 'machine':
+      return { glyph: '▦', cls: 'bg-destructive/12 text-destructive' }
+    case 'replica':
+      return { glyph: '⇅', cls: 'bg-warning/12 text-warning' }
+    default:
+      return { glyph: '●', cls: 'bg-muted text-muted-foreground' }
+  }
 }
 
 export function DashboardPage() {
@@ -63,20 +100,28 @@ export function DashboardPage() {
     return m
   }, [services.data])
 
-  const versions = useMemo(() => {
-    const set = new Set((machines.data ?? []).map((m) => m.agentVersion?.replace(/^v/, '') || 'unknown').filter(Boolean))
-    return [...set]
+  // Aggregate cluster load from per-machine capacity/usage reports.
+  const load = useMemo(() => {
+    let capCpu = 0, usedCpu = 0, capMem = 0, usedMem = 0
+    for (const m of machines.data ?? []) {
+      capCpu += Number(m.capacity?.cpuMillis ?? 0n)
+      usedCpu += Number(m.used?.cpuMillis ?? 0n)
+      capMem += Number(m.capacity?.memoryBytes ?? 0n)
+      usedMem += Number(m.used?.memoryBytes ?? 0n)
+    }
+    return {
+      cpuPct: capCpu > 0 ? (usedCpu / capCpu) * 100 : 0,
+      memPct: capMem > 0 ? (usedMem / capMem) * 100 : 0,
+      hasLoad: capCpu > 0 && capMem > 0,
+    }
   }, [machines.data])
-  const skew = versions.length > 1
 
   const recent = (events.data ?? []).slice(0, 8)
-  const firstProject = projects.data?.[0]
 
   return (
     <Page wide>
       <PageHeader
         title="Dashboard"
-        hideTitle
         actions={
           <div className="flex flex-wrap gap-2 sm:hidden">
             <Button size="sm" variant="secondary" onClick={() => setOpen(true)}><Plus />New project</Button>
@@ -95,48 +140,32 @@ export function DashboardPage() {
             label="Machines"
             value={`${s?.machinesUp ?? 0}/${s?.machinesTotal ?? 0}`}
             hint={s?.machinesDown ? `${s.machinesDown} down` : (s?.machinesSuspect ? `${s.machinesSuspect} suspect` : 'all reporting')}
+            pct={s && s.machinesTotal > 0 ? (s.machinesUp / s.machinesTotal) * 100 : 0}
             tone={(s?.machinesDown ?? 0) > 0 ? 'bad' : (s?.machinesSuspect ?? 0) > 0 ? 'warn' : 'ok'}
           />
           <Metric
             label="Replicas"
             value={`${s?.replicasRunning ?? 0}/${s?.replicasDesired ?? 0}`}
             hint="running / desired"
+            pct={s ? (s.replicasDesired > 0 ? (s.replicasRunning / s.replicasDesired) * 100 : 100) : 0}
             tone={(s?.replicasRunning ?? 0) < (s?.replicasDesired ?? 0) ? 'warn' : 'ok'}
           />
           <Metric
-            label="Services"
-            value={String(s?.servicesTotal ?? services.data?.length ?? 0)}
-            hint={`${projects.data?.length ?? 0} projects`}
-            tone="neutral"
+            label="CPU"
+            value={load.hasLoad ? `${Math.round(load.cpuPct)}%` : '—'}
+            hint={load.hasLoad ? 'cluster average' : 'no capacity reports'}
+            pct={load.cpuPct}
+            tone={!load.hasLoad ? 'neutral' : load.cpuPct >= 90 ? 'bad' : load.cpuPct >= 75 ? 'warn' : 'ok'}
           />
           <Metric
-            label="Versions"
-            value={skew ? `${versions.length} skew` : (versions[0] ? `v${versions[0]}` : (s?.version ?? '—'))}
-            hint={skew ? versions.map((v) => `v${v}`).join(' · ') : 'cluster aligned'}
-            tone={skew ? 'warn' : 'ok'}
+            label="RAM"
+            value={load.hasLoad ? `${Math.round(load.memPct)}%` : '—'}
+            hint={load.hasLoad ? 'cluster memory' : 'no capacity reports'}
+            pct={load.memPct}
+            tone={!load.hasLoad ? 'neutral' : load.memPct >= 90 ? 'bad' : load.memPct >= 75 ? 'warn' : 'ok'}
           />
         </div>
       )}
-
-      <div className="mb-5 flex flex-wrap gap-2">
-        <Link to="/projects" className="ax-pill"><FolderKanban className="size-3.5 text-primary" />Projects</Link>
-        <button
-          type="button"
-          className="ax-pill cursor-pointer"
-          onClick={() => {
-            if (!firstProject) { setOpen(true); return }
-            void nav({ to: '/projects/$projectId', params: { projectId: firstProject.id }, search: { new: 'github' } })
-          }}
-        >
-          <Rocket className="size-3.5 text-primary" />New service
-        </button>
-        <Link to="/settings/updates" className="ax-pill">
-          <ArrowUpCircle className="size-3.5 text-primary" />Updates
-          {skew ? <Badge tone="warning">skew</Badge> : null}
-        </Link>
-        <Link to="/settings/backups" className="ax-pill"><Cloud className="size-3.5 text-primary" />Backups</Link>
-        <Link to="/activity" className="ax-pill"><Activity className="size-3.5 text-primary" />Activity</Link>
-      </div>
 
       <div className="grid gap-3.5 lg:grid-cols-[1.4fr_1fr]">
         <section className="space-y-3.5">
@@ -241,15 +270,20 @@ export function DashboardPage() {
                 <Empty title="Quiet so far">Deployments, machine state and replica changes will show up here.</Empty>
               ) : (
                 <ul className="divide-y divide-border/60">
-                  {recent.map((e) => (
-                    <li key={e.id} className="ax-row flex gap-3 px-4 py-3 text-sm">
-                      <div className="min-w-0 flex-1">
-                        <div className="leading-snug">{e.message}</div>
-                        <code className="text-[11px] text-muted-foreground">{e.type}</code>
-                      </div>
-                      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{timeAgo(e.time)}</span>
-                    </li>
-                  ))}
+                  {recent.map((e) => {
+                    const ic = eventGlyph(e.type)
+                    return (
+                      <li key={e.id} className="ax-row flex gap-3 px-4 py-3 text-sm" title={e.type}>
+                        <span className={cn('grid size-7 shrink-0 place-items-center rounded-[9px] text-[12px]', ic.cls)} aria-hidden>
+                          {ic.glyph}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="leading-snug">{e.message}</div>
+                        </div>
+                        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{timeAgo(e.time)}</span>
+                      </li>
+                    )
+                  })}
                 </ul>
               )}
             </CardContent>

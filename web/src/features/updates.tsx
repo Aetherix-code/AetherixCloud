@@ -235,7 +235,6 @@ export function UpdatesSettings() {
     <Page>
       <PageHeader
         title="Updates"
-        hideTitle
         description="Roll aetherixd across the cluster. Nodes download the release and restart themselves."
       />
 
