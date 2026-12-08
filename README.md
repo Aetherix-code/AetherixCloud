@@ -25,6 +25,7 @@ Every machine in your fleet runs the same daemon, `aetherixd`. The cluster is ju
 | ⚡ **Deploy on push** | A GitHub App turns `git push` into build → deploy → live |
 | 🌐 **Built-in ingress** | Caddy terminates TLS and routes traffic to healthy replicas |
 | 🖥️ **Embedded dashboard** | The React SPA ships inside the daemon binary — one process, zero external services |
+| 📊 **Fleet monitor** | Live CPU, memory, network and disk I/O per app, project and node |
 | 🤖 **MCP server** | ChatGPT, Claude, and Cursor can operate your cluster over OAuth 2.1 |
 
 ## Architecture
@@ -54,7 +55,7 @@ flowchart LR
 
 ## Dashboard
 
-Light and dark themes, live cluster health, service logs and build output, deploy and rollback controls — all served by the daemon itself, embedded in the binary.
+Light and dark themes, live cluster health and fleet monitoring, service logs and build output, deploy and rollback controls — all served by the daemon itself, embedded in the binary.
 
 <table>
   <tr>
@@ -134,7 +135,7 @@ Multi-arch release archives are cut with [GoReleaser](.goreleaser.yaml): `gorele
 
 ## Status
 
-**v0.4.1** — daemon, mesh, CRDT store, Docker runtime, rolling deploys, dashboard, GitHub deploy-on-push, MCP/OAuth, the `ax dev` playground, and the release install path are all in tree, covered by unit, DinD integration, and Playwright tests.
+**v0.5.0** — daemon, mesh, CRDT store, Docker runtime, rolling deploys, dashboard with fleet monitoring and project resource widgets, GitHub deploy-on-push with inline repo search, MCP/OAuth, the `ax dev` playground, and the release install path are all in tree, covered by unit, DinD integration, and Playwright tests.
 
 ## License
 
