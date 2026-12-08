@@ -9,6 +9,9 @@
     <img src="https://img.shields.io/badge/MCP-ready-24292f?style=flat-square" alt="MCP ready">
     <img src="https://img.shields.io/badge/self--hosted-no%20control%20plane-24292f?style=flat-square" alt="Self-hosted, no control plane">
   </p>
+  <p>
+    <a href="https://buymeacoffee.com/jerryvdp"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" width="160" height="45"></a>
+  </p>
   <img src="docs/assets/dashboard-light.png" alt="AetherixCloud dashboard" width="760">
 </div>
 
