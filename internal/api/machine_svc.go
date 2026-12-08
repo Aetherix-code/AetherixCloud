@@ -192,6 +192,7 @@ func (s *machineSvc) ReportHeartbeat(ctx context.Context, req *connect.Request[v
 		return nil, errNotFound("machine", req.Msg.MachineId)
 	}
 	m.Used, m.Capacity = req.Msg.Used, req.Msg.Capacity
+	m.Daemon = req.Msg.Daemon
 	m.LastSeen = timestamppb.Now()
 	if err := store.PutMachine(ctx, s.Store, m); err != nil {
 		return nil, internalErr(err)

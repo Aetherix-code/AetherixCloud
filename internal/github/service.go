@@ -5,13 +5,16 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"sort"
 	"strings"
+	"time"
 
 	"connectrpc.com/connect"
 	v1 "github.com/aetherix/aetherixcloud/gen/aetherix/v1"
 	"github.com/aetherix/aetherixcloud/gen/aetherix/v1/aetherixv1connect"
 	"github.com/aetherix/aetherixcloud/internal/build"
 	"github.com/aetherix/aetherixcloud/internal/store"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 // Service implements aetherixv1connect.GitHubServiceHandler.
@@ -116,11 +119,31 @@ func (s *Service) ListRepositories(ctx context.Context, req *connect.Request[v1.
 			if q != "" && !strings.Contains(strings.ToLower(r.FullName), q) {
 				continue
 			}
-			resp.Repositories = append(resp.Repositories, &v1.Repository{FullName: r.FullName,
-				DefaultBranch: r.DefaultBranch, Private: r.Private, InstallationId: id})
+			repo := &v1.Repository{FullName: r.FullName, DefaultBranch: r.DefaultBranch,
+				Private: r.Private, InstallationId: id}
+			if act := r.LastActivity(); !act.IsZero() {
+				repo.LastActivity = timestamppb.New(act)
+			}
+			resp.Repositories = append(resp.Repositories, repo)
 		}
 	}
+	// Newest activity first across installations; repositories without a
+	// timestamp sink to the bottom and ties fall back to the name.
+	sort.SliceStable(resp.Repositories, func(i, j int) bool {
+		ai, aj := repoActivity(resp.Repositories[i]), repoActivity(resp.Repositories[j])
+		if !ai.Equal(aj) {
+			return ai.After(aj)
+		}
+		return resp.Repositories[i].FullName < resp.Repositories[j].FullName
+	})
 	return connect.NewResponse(resp), nil
+}
+
+func repoActivity(r *v1.Repository) time.Time {
+	if r.GetLastActivity() == nil {
+		return time.Time{}
+	}
+	return r.GetLastActivity().AsTime()
 }
 
 // ListBranches implements GitHubService.

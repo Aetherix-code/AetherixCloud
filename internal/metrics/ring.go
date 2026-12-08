@@ -1,20 +1,21 @@
 package metrics
 
 import (
+	"sort"
 	"sync"
 	"time"
 )
 
 // Sample is one Docker-stats observation for a container.
 type Sample struct {
-	Time         time.Time `json:"time"`
-	CPUPercent   float64   `json:"cpu_percent"`
-	MemoryUsage  uint64    `json:"memory_usage"`
-	MemoryLimit  uint64    `json:"memory_limit"`
-	NetRxBytes   uint64    `json:"net_rx_bytes"`
-	NetTxBytes   uint64    `json:"net_tx_bytes"`
-	BlockRead    uint64    `json:"block_read"`
-	BlockWrite   uint64    `json:"block_write"`
+	Time        time.Time `json:"time"`
+	CPUPercent  float64   `json:"cpu_percent"`
+	MemoryUsage uint64    `json:"memory_usage"`
+	MemoryLimit uint64    `json:"memory_limit"`
+	NetRxBytes  uint64    `json:"net_rx_bytes"`
+	NetTxBytes  uint64    `json:"net_tx_bytes"`
+	BlockRead   uint64    `json:"block_read"`
+	BlockWrite  uint64    `json:"block_write"`
 }
 
 // Series is a fixed-capacity ring of samples for one key (replica/container).
@@ -72,11 +73,11 @@ func (s *Series) Latest() (Sample, bool) {
 
 // Buffer holds many series keyed by an opaque id (usually replica id).
 type Buffer struct {
-	mu       sync.Mutex
-	cap      int
-	series   map[string]*Series
-	meta     map[string]Meta
-	maxKeys  int
+	mu      sync.Mutex
+	cap     int
+	series  map[string]*Series
+	meta    map[string]Meta
+	maxKeys int
 }
 
 // Meta tags a series with service/replica/container ids.
@@ -121,6 +122,22 @@ func (b *Buffer) Record(key string, m Meta, s Sample) {
 
 // ForService returns series snapshots for every key matching serviceID.
 func (b *Buffer) ForService(serviceID string) []SeriesView {
+	return b.forService(serviceID, 0, time.Time{})
+}
+
+// ForServiceTail is ForService limited to the n most recent samples per series.
+// The overview endpoint uses it so peer nodes do not ship whole ring buffers.
+func (b *Buffer) ForServiceTail(serviceID string, n int) []SeriesView {
+	return b.forService(serviceID, n, time.Time{})
+}
+
+// ForServiceSince is ForService limited to samples at or after since. Project
+// sparklines use it to fetch only the visible window from local and peer nodes.
+func (b *Buffer) ForServiceSince(serviceID string, since time.Time) []SeriesView {
+	return b.forService(serviceID, 0, since)
+}
+
+func (b *Buffer) forService(serviceID string, tail int, since time.Time) []SeriesView {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	var out []SeriesView
@@ -129,7 +146,15 @@ func (b *Buffer) ForService(serviceID string) []SeriesView {
 		if serviceID != "" && m.ServiceID != serviceID {
 			continue
 		}
-		out = append(out, SeriesView{Meta: m, Samples: ser.Snapshot()})
+		samples := ser.Snapshot()
+		if !since.IsZero() {
+			i := sort.Search(len(samples), func(i int) bool { return !samples[i].Time.Before(since) })
+			samples = samples[i:]
+		}
+		if tail > 0 && len(samples) > tail {
+			samples = samples[len(samples)-tail:]
+		}
+		out = append(out, SeriesView{Meta: m, Samples: samples})
 	}
 	return out
 }

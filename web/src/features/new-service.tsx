@@ -3,11 +3,13 @@ import { useQuery } from '@tanstack/react-query'
 import { Container, Database, GitBranch, HardDrive, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog'
-import { Field, Input, Select, Textarea } from '@/components/ui/input'
+import { Field, Input, Textarea } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { VolumeFields } from '@/features/volume-form'
+import { GitHubRepoPicker } from '@/features/github-repo-picker'
 import { api, orUnimplemented } from '@/lib/api'
 import { DeployStrategy, PortProtocol, ServiceMode } from '@/gen/aetherix/v1/types_pb'
+import type { Repository } from '@/gen/aetherix/v1/github_pb'
 import { useAction } from '@/lib/queries'
 import { emptyVolume, volumeToSpec, volumeValid, type VolumeDraft } from '@/lib/volumes'
 import { cn } from '@/lib/utils'
@@ -82,6 +84,22 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
   )
   const [envText, setEnvText] = useState('')
   const repos = useQuery({ queryKey: ['github', 'repos'], retry: false, queryFn: () => orUnimplemented(api.github.listRepositories({ installationId: 0n, query: '' }).then((r) => r.repositories), null) })
+
+  const repoHint = repos.isPending
+    ? 'Loading repositories…'
+    : repos.isError
+      ? 'Could not load repositories — enter owner/name manually.'
+      : repos.data === null
+        ? 'GitHub App is not configured yet — enter owner/name manually.'
+        : repos.data?.length === 0
+          ? 'No repositories found — enter owner/name manually.'
+          : undefined
+
+  const pickRepo = (next: Repository) => {
+    setRepo(next.fullName)
+    if (!name) setName(next.fullName.split('/')[1] ?? '')
+    if (next.defaultBranch) setBranch(next.defaultBranch)
+  }
 
   const pickSource = (next: SourceKind) => {
     setK(next)
@@ -255,12 +273,11 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
             <div className="space-y-4">
               {k === 'github' && (
                 <>
-                  <Field label="Repository" hint={repos.data === null ? 'GitHub App is not configured yet — enter owner/name manually.' : undefined}>
-                    {repos.data?.length ? (
-                      <Select value={repo} onChange={(e) => { setRepo(e.target.value); if (!name) setName(e.target.value.split('/')[1] ?? '') }}>
-                        <option value="">Select a repository…</option>
-                        {repos.data.map((r) => <option key={r.fullName} value={r.fullName}>{r.fullName}</option>)}
-                      </Select>
+                  <Field label="Repository" hint={repoHint}>
+                    {repos.isPending ? (
+                      <Input disabled placeholder="Loading repositories…" />
+                    ) : repos.data?.length ? (
+                      <GitHubRepoPicker repositories={repos.data} value={repo} onChange={pickRepo} />
                     ) : (
                       <Input value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="owner/name" autoFocus />
                     )}

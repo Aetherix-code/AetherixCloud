@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Command } from 'cmdk'
 import { useNavigate } from '@tanstack/react-router'
-import { Activity, ArrowUpCircle, Bot, Box, Cloud, Container, Database, FolderKanban, GitBranch, LayoutDashboard, Moon, Plus, ScrollText, Server, Settings, Sun, Users } from 'lucide-react'
+import { Activity, ArrowUpCircle, Bot, Box, Cloud, Container, Database, FolderKanban, Gauge, GitBranch, LayoutDashboard, Moon, Plus, ScrollText, Server, Settings, Sun, Users } from 'lucide-react'
 import { useMachines, useProjects } from '@/lib/queries'
 import { useTheme } from '@/lib/theme'
 
@@ -58,6 +58,7 @@ export function CommandPalette() {
         </Command.Group>
         <Command.Group heading="Go to" className="text-xs text-muted-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
           <Command.Item className={item} onSelect={go(() => void nav({ to: '/' }))}><LayoutDashboard className="size-4" />Dashboard</Command.Item>
+          <Command.Item className={item} onSelect={go(() => void nav({ to: '/monitor' }))}><Gauge className="size-4" />Monitor</Command.Item>
           <Command.Item className={item} onSelect={go(() => void nav({ to: '/projects' }))}><FolderKanban className="size-4" />Projects</Command.Item>
           <Command.Item className={item} onSelect={go(() => void nav({ to: '/cluster' }))}><Server className="size-4" />Cluster</Command.Item>
           <Command.Item className={item} onSelect={go(() => void nav({ to: '/activity' }))}><Activity className="size-4" />Activity</Command.Item>

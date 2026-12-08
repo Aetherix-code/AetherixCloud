@@ -555,8 +555,11 @@ type Machine struct {
 	UpgradeStatus string `protobuf:"bytes,19,opt,name=upgrade_status,json=upgradeStatus,proto3" json:"upgrade_status,omitempty"`
 	// Human-readable upgrade error or note (cleared when idle/healthy).
 	UpgradeMessage string `protobuf:"bytes,20,opt,name=upgrade_message,json=upgradeMessage,proto3" json:"upgrade_message,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Resources used by this node's aetherixd process itself (not app
+	// containers). CPU is average millicores over the latest heartbeat.
+	Daemon        *Resources `protobuf:"bytes,21,opt,name=daemon,proto3" json:"daemon,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Machine) Reset() {
@@ -727,6 +730,13 @@ func (x *Machine) GetUpgradeMessage() string {
 		return x.UpgradeMessage
 	}
 	return ""
+}
+
+func (x *Machine) GetDaemon() *Resources {
+	if x != nil {
+		return x.Daemon
+	}
+	return nil
 }
 
 type Cluster struct {
@@ -2729,7 +2739,7 @@ const file_aetherix_v1_types_proto_rawDesc = "" +
 	"cpu_millis\x18\x01 \x01(\x03R\tcpuMillis\x12!\n" +
 	"\fmemory_bytes\x18\x02 \x01(\x03R\vmemoryBytes\x12\x1d\n" +
 	"\n" +
-	"disk_bytes\x18\x03 \x01(\x03R\tdiskBytes\"\xa1\x06\n" +
+	"disk_bytes\x18\x03 \x01(\x03R\tdiskBytes\"\xd1\x06\n" +
 	"\aMachine\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1d\n" +
@@ -2753,7 +2763,8 @@ const file_aetherix_v1_types_proto_rawDesc = "" +
 	"\ragent_version\x18\x11 \x01(\tR\fagentVersion\x12\x12\n" +
 	"\x04arch\x18\x12 \x01(\tR\x04arch\x12%\n" +
 	"\x0eupgrade_status\x18\x13 \x01(\tR\rupgradeStatus\x12'\n" +
-	"\x0fupgrade_message\x18\x14 \x01(\tR\x0eupgradeMessage\x1a9\n" +
+	"\x0fupgrade_message\x18\x14 \x01(\tR\x0eupgradeMessage\x12.\n" +
+	"\x06daemon\x18\x15 \x01(\v2\x16.aetherix.v1.ResourcesR\x06daemon\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xff\x01\n" +
@@ -3098,47 +3109,48 @@ var file_aetherix_v1_types_proto_depIdxs = []int32{
 	0,  // 4: aetherix.v1.Machine.state:type_name -> aetherix.v1.MachineState
 	35, // 5: aetherix.v1.Machine.last_seen:type_name -> google.protobuf.Timestamp
 	35, // 6: aetherix.v1.Machine.created_at:type_name -> google.protobuf.Timestamp
-	35, // 7: aetherix.v1.Cluster.created_at:type_name -> google.protobuf.Timestamp
-	35, // 8: aetherix.v1.Project.created_at:type_name -> google.protobuf.Timestamp
-	35, // 9: aetherix.v1.Environment.created_at:type_name -> google.protobuf.Timestamp
-	4,  // 10: aetherix.v1.ServicePort.protocol:type_name -> aetherix.v1.PortProtocol
-	31, // 11: aetherix.v1.Placement.labels:type_name -> aetherix.v1.Placement.LabelsEntry
-	32, // 12: aetherix.v1.BuildSpec.args:type_name -> aetherix.v1.BuildSpec.ArgsEntry
-	20, // 13: aetherix.v1.ServiceSource.github:type_name -> aetherix.v1.GitHubSource
-	19, // 14: aetherix.v1.ServiceSpec.source:type_name -> aetherix.v1.ServiceSource
-	2,  // 15: aetherix.v1.ServiceSpec.mode:type_name -> aetherix.v1.ServiceMode
-	17, // 16: aetherix.v1.ServiceSpec.placement:type_name -> aetherix.v1.Placement
-	15, // 17: aetherix.v1.ServiceSpec.health_check:type_name -> aetherix.v1.HealthCheck
-	14, // 18: aetherix.v1.ServiceSpec.ports:type_name -> aetherix.v1.ServicePort
-	8,  // 19: aetherix.v1.ServiceSpec.resources:type_name -> aetherix.v1.Resources
-	16, // 20: aetherix.v1.ServiceSpec.volumes:type_name -> aetherix.v1.VolumeMount
-	33, // 21: aetherix.v1.ServiceSpec.labels:type_name -> aetherix.v1.ServiceSpec.LabelsEntry
-	3,  // 22: aetherix.v1.ServiceSpec.strategy:type_name -> aetherix.v1.DeployStrategy
-	18, // 23: aetherix.v1.ServiceSpec.build:type_name -> aetherix.v1.BuildSpec
-	21, // 24: aetherix.v1.Service.spec:type_name -> aetherix.v1.ServiceSpec
-	35, // 25: aetherix.v1.Service.created_at:type_name -> google.protobuf.Timestamp
-	35, // 26: aetherix.v1.Service.updated_at:type_name -> google.protobuf.Timestamp
-	21, // 27: aetherix.v1.Deployment.spec:type_name -> aetherix.v1.ServiceSpec
-	5,  // 28: aetherix.v1.Deployment.status:type_name -> aetherix.v1.DeploymentStatus
-	35, // 29: aetherix.v1.Deployment.created_at:type_name -> google.protobuf.Timestamp
-	35, // 30: aetherix.v1.Deployment.finished_at:type_name -> google.protobuf.Timestamp
-	6,  // 31: aetherix.v1.Replica.state:type_name -> aetherix.v1.ReplicaState
-	35, // 32: aetherix.v1.Replica.updated_at:type_name -> google.protobuf.Timestamp
-	35, // 33: aetherix.v1.Domain.tls_expires_at:type_name -> google.protobuf.Timestamp
-	35, // 34: aetherix.v1.Build.created_at:type_name -> google.protobuf.Timestamp
-	35, // 35: aetherix.v1.Build.finished_at:type_name -> google.protobuf.Timestamp
-	34, // 36: aetherix.v1.Event.attributes:type_name -> aetherix.v1.Event.AttributesEntry
-	35, // 37: aetherix.v1.Event.time:type_name -> google.protobuf.Timestamp
-	7,  // 38: aetherix.v1.User.role:type_name -> aetherix.v1.Role
-	35, // 39: aetherix.v1.User.created_at:type_name -> google.protobuf.Timestamp
-	35, // 40: aetherix.v1.ApiToken.created_at:type_name -> google.protobuf.Timestamp
-	35, // 41: aetherix.v1.ApiToken.expires_at:type_name -> google.protobuf.Timestamp
-	35, // 42: aetherix.v1.ApiToken.last_used_at:type_name -> google.protobuf.Timestamp
-	43, // [43:43] is the sub-list for method output_type
-	43, // [43:43] is the sub-list for method input_type
-	43, // [43:43] is the sub-list for extension type_name
-	43, // [43:43] is the sub-list for extension extendee
-	0,  // [0:43] is the sub-list for field type_name
+	8,  // 7: aetherix.v1.Machine.daemon:type_name -> aetherix.v1.Resources
+	35, // 8: aetherix.v1.Cluster.created_at:type_name -> google.protobuf.Timestamp
+	35, // 9: aetherix.v1.Project.created_at:type_name -> google.protobuf.Timestamp
+	35, // 10: aetherix.v1.Environment.created_at:type_name -> google.protobuf.Timestamp
+	4,  // 11: aetherix.v1.ServicePort.protocol:type_name -> aetherix.v1.PortProtocol
+	31, // 12: aetherix.v1.Placement.labels:type_name -> aetherix.v1.Placement.LabelsEntry
+	32, // 13: aetherix.v1.BuildSpec.args:type_name -> aetherix.v1.BuildSpec.ArgsEntry
+	20, // 14: aetherix.v1.ServiceSource.github:type_name -> aetherix.v1.GitHubSource
+	19, // 15: aetherix.v1.ServiceSpec.source:type_name -> aetherix.v1.ServiceSource
+	2,  // 16: aetherix.v1.ServiceSpec.mode:type_name -> aetherix.v1.ServiceMode
+	17, // 17: aetherix.v1.ServiceSpec.placement:type_name -> aetherix.v1.Placement
+	15, // 18: aetherix.v1.ServiceSpec.health_check:type_name -> aetherix.v1.HealthCheck
+	14, // 19: aetherix.v1.ServiceSpec.ports:type_name -> aetherix.v1.ServicePort
+	8,  // 20: aetherix.v1.ServiceSpec.resources:type_name -> aetherix.v1.Resources
+	16, // 21: aetherix.v1.ServiceSpec.volumes:type_name -> aetherix.v1.VolumeMount
+	33, // 22: aetherix.v1.ServiceSpec.labels:type_name -> aetherix.v1.ServiceSpec.LabelsEntry
+	3,  // 23: aetherix.v1.ServiceSpec.strategy:type_name -> aetherix.v1.DeployStrategy
+	18, // 24: aetherix.v1.ServiceSpec.build:type_name -> aetherix.v1.BuildSpec
+	21, // 25: aetherix.v1.Service.spec:type_name -> aetherix.v1.ServiceSpec
+	35, // 26: aetherix.v1.Service.created_at:type_name -> google.protobuf.Timestamp
+	35, // 27: aetherix.v1.Service.updated_at:type_name -> google.protobuf.Timestamp
+	21, // 28: aetherix.v1.Deployment.spec:type_name -> aetherix.v1.ServiceSpec
+	5,  // 29: aetherix.v1.Deployment.status:type_name -> aetherix.v1.DeploymentStatus
+	35, // 30: aetherix.v1.Deployment.created_at:type_name -> google.protobuf.Timestamp
+	35, // 31: aetherix.v1.Deployment.finished_at:type_name -> google.protobuf.Timestamp
+	6,  // 32: aetherix.v1.Replica.state:type_name -> aetherix.v1.ReplicaState
+	35, // 33: aetherix.v1.Replica.updated_at:type_name -> google.protobuf.Timestamp
+	35, // 34: aetherix.v1.Domain.tls_expires_at:type_name -> google.protobuf.Timestamp
+	35, // 35: aetherix.v1.Build.created_at:type_name -> google.protobuf.Timestamp
+	35, // 36: aetherix.v1.Build.finished_at:type_name -> google.protobuf.Timestamp
+	34, // 37: aetherix.v1.Event.attributes:type_name -> aetherix.v1.Event.AttributesEntry
+	35, // 38: aetherix.v1.Event.time:type_name -> google.protobuf.Timestamp
+	7,  // 39: aetherix.v1.User.role:type_name -> aetherix.v1.Role
+	35, // 40: aetherix.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	35, // 41: aetherix.v1.ApiToken.created_at:type_name -> google.protobuf.Timestamp
+	35, // 42: aetherix.v1.ApiToken.expires_at:type_name -> google.protobuf.Timestamp
+	35, // 43: aetherix.v1.ApiToken.last_used_at:type_name -> google.protobuf.Timestamp
+	44, // [44:44] is the sub-list for method output_type
+	44, // [44:44] is the sub-list for method input_type
+	44, // [44:44] is the sub-list for extension type_name
+	44, // [44:44] is the sub-list for extension extendee
+	0,  // [0:44] is the sub-list for field type_name
 }
 
 func init() { file_aetherix_v1_types_proto_init() }

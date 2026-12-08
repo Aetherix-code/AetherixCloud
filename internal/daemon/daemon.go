@@ -457,20 +457,22 @@ func joinPeers(ctx context.Context, st store.Store, mem *membership.Membership, 
 	}
 }
 
-// heartbeat publishes this machine's capacity, usage, version and last-seen time.
+// heartbeat publishes this machine's capacity, usage, aetherixd footprint,
+// version and last-seen time.
 func heartbeat(ctx context.Context, st store.Store, self, version, arch string) {
-	// Prime CPU delta so the first published sample is meaningful.
+	// Prime CPU deltas so the first published samples are meaningful.
 	_ = usage()
+	_ = daemonUsage()
 	t := time.NewTicker(15 * time.Second)
 	defer t.Stop()
 	for {
-		cap, used := capacity(), usage()
+		cap, used, daemon := capacity(), usage(), daemonUsage()
 		if m, err := store.GetMachine(ctx, st, self); err == nil {
 			// Preserve upgrade_* from a concurrent watcher write: re-read those
 			// fields immediately before put so a stale Get doesn't wipe status
 			// (which previously helped drive a downloading ↔ pending_restart loop).
 			upgradeStatus, upgradeMessage := m.UpgradeStatus, m.UpgradeMessage
-			m.Capacity, m.Used, m.LastSeen = cap, used, timestamppb.Now()
+			m.Capacity, m.Used, m.Daemon, m.LastSeen = cap, used, daemon, timestamppb.Now()
 			m.AgentVersion, m.Arch = version, arch
 			if latest, err2 := store.GetMachine(ctx, st, self); err2 == nil {
 				upgradeStatus, upgradeMessage = latest.UpgradeStatus, latest.UpgradeMessage

@@ -173,7 +173,7 @@ func (s *Server) registerReadTools() {
 		Project     string `json:"project,omitempty"`
 		Environment string `json:"environment,omitempty"`
 	}
-	register(s, "get_metrics", "Resource view of a service or the cluster: replica states and machine capacity/usage.", auth.LevelRead, ro("Get metrics"),
+	register(s, "get_metrics", "Resource view of a service or the cluster: replica states, machine capacity/usage and aetherixd footprint.", auth.LevelRead, ro("Get metrics"),
 		func(ctx context.Context, c *call, in metricsIn) (any, error) {
 			svcID := ""
 			if in.Service != "" {
@@ -198,7 +198,7 @@ func (s *Server) registerReadTools() {
 			machines := []any{}
 			for _, m := range mm.Msg.Machines {
 				machines = append(machines, map[string]any{"id": m.Id, "name": m.Name, "state": m.State.String(),
-					"capacity": toAny(m.Capacity), "used": toAny(m.Used)})
+					"capacity": toAny(m.Capacity), "used": toAny(m.Used), "daemon": toAny(m.Daemon)})
 			}
 			return map[string]any{"replica_states": states, "replicas": listAny(rr.Msg.Replicas), "machines": machines,
 				"note": "time series live at GET /api/metrics?service_id=… on each node; this tool returns the replica/machine resource view"}, nil

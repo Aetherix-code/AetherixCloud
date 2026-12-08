@@ -72,6 +72,9 @@ message Repository {
   string default_branch = 2;
   bool private = 3;
   int64 installation_id = 4;
+  // Last push to the repository (falls back to updated_at for empty repos).
+  // Repositories are returned newest first so pickers can sort by activity.
+  google.protobuf.Timestamp last_activity = 5;
 }
 message ListRepositoriesRequest {
   int64 installation_id = 1;

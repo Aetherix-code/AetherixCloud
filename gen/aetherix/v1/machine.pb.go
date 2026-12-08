@@ -1007,6 +1007,7 @@ type ReportHeartbeatRequest struct {
 	Used          *Resources             `protobuf:"bytes,2,opt,name=used,proto3" json:"used,omitempty"`
 	Capacity      *Resources             `protobuf:"bytes,3,opt,name=capacity,proto3" json:"capacity,omitempty"`
 	Containers    int32                  `protobuf:"varint,4,opt,name=containers,proto3" json:"containers,omitempty"`
+	Daemon        *Resources             `protobuf:"bytes,5,opt,name=daemon,proto3" json:"daemon,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1067,6 +1068,13 @@ func (x *ReportHeartbeatRequest) GetContainers() int32 {
 		return x.Containers
 	}
 	return 0
+}
+
+func (x *ReportHeartbeatRequest) GetDaemon() *Resources {
+	if x != nil {
+		return x.Daemon
+	}
+	return nil
 }
 
 type ReportHeartbeatResponse struct {
@@ -1492,7 +1500,7 @@ const file_aetherix_v1_machine_proto_rawDesc = "" +
 	"\x14RemoveMachineRequest\x12\x18\n" +
 	"\amachine\x18\x01 \x01(\tR\amachine\x12\x14\n" +
 	"\x05force\x18\x02 \x01(\bR\x05force\"\x17\n" +
-	"\x15RemoveMachineResponse\"\xb7\x01\n" +
+	"\x15RemoveMachineResponse\"\xe7\x01\n" +
 	"\x16ReportHeartbeatRequest\x12\x1d\n" +
 	"\n" +
 	"machine_id\x18\x01 \x01(\tR\tmachineId\x12*\n" +
@@ -1500,7 +1508,8 @@ const file_aetherix_v1_machine_proto_rawDesc = "" +
 	"\bcapacity\x18\x03 \x01(\v2\x16.aetherix.v1.ResourcesR\bcapacity\x12\x1e\n" +
 	"\n" +
 	"containers\x18\x04 \x01(\x05R\n" +
-	"containers\"\x19\n" +
+	"containers\x12.\n" +
+	"\x06daemon\x18\x05 \x01(\v2\x16.aetherix.v1.ResourcesR\x06daemon\"\x19\n" +
 	"\x17ReportHeartbeatResponse\"V\n" +
 	"\rHostExecStart\x12\x1d\n" +
 	"\n" +
@@ -1594,33 +1603,34 @@ var file_aetherix_v1_machine_proto_depIdxs = []int32{
 	25, // 12: aetherix.v1.DrainMachineResponse.machine:type_name -> aetherix.v1.Machine
 	27, // 13: aetherix.v1.ReportHeartbeatRequest.used:type_name -> aetherix.v1.Resources
 	27, // 14: aetherix.v1.ReportHeartbeatRequest.capacity:type_name -> aetherix.v1.Resources
-	19, // 15: aetherix.v1.HostExecRequest.start:type_name -> aetherix.v1.HostExecStart
-	20, // 16: aetherix.v1.HostExecRequest.resize:type_name -> aetherix.v1.HostExecResize
-	0,  // 17: aetherix.v1.MachineService.ListMachines:input_type -> aetherix.v1.ListMachinesRequest
-	2,  // 18: aetherix.v1.MachineService.GetMachine:input_type -> aetherix.v1.GetMachineRequest
-	4,  // 19: aetherix.v1.MachineService.CreateJoinToken:input_type -> aetherix.v1.CreateJoinTokenRequest
-	7,  // 20: aetherix.v1.MachineService.JoinMachine:input_type -> aetherix.v1.JoinMachineRequest
-	9,  // 21: aetherix.v1.MachineService.UpdateMachine:input_type -> aetherix.v1.UpdateMachineRequest
-	11, // 22: aetherix.v1.MachineService.CordonMachine:input_type -> aetherix.v1.CordonMachineRequest
-	13, // 23: aetherix.v1.MachineService.DrainMachine:input_type -> aetherix.v1.DrainMachineRequest
-	15, // 24: aetherix.v1.MachineService.RemoveMachine:input_type -> aetherix.v1.RemoveMachineRequest
-	17, // 25: aetherix.v1.MachineService.ReportHeartbeat:input_type -> aetherix.v1.ReportHeartbeatRequest
-	21, // 26: aetherix.v1.MachineService.HostExec:input_type -> aetherix.v1.HostExecRequest
-	1,  // 27: aetherix.v1.MachineService.ListMachines:output_type -> aetherix.v1.ListMachinesResponse
-	3,  // 28: aetherix.v1.MachineService.GetMachine:output_type -> aetherix.v1.GetMachineResponse
-	5,  // 29: aetherix.v1.MachineService.CreateJoinToken:output_type -> aetherix.v1.CreateJoinTokenResponse
-	8,  // 30: aetherix.v1.MachineService.JoinMachine:output_type -> aetherix.v1.JoinMachineResponse
-	10, // 31: aetherix.v1.MachineService.UpdateMachine:output_type -> aetherix.v1.UpdateMachineResponse
-	12, // 32: aetherix.v1.MachineService.CordonMachine:output_type -> aetherix.v1.CordonMachineResponse
-	14, // 33: aetherix.v1.MachineService.DrainMachine:output_type -> aetherix.v1.DrainMachineResponse
-	16, // 34: aetherix.v1.MachineService.RemoveMachine:output_type -> aetherix.v1.RemoveMachineResponse
-	18, // 35: aetherix.v1.MachineService.ReportHeartbeat:output_type -> aetherix.v1.ReportHeartbeatResponse
-	22, // 36: aetherix.v1.MachineService.HostExec:output_type -> aetherix.v1.HostExecResponse
-	27, // [27:37] is the sub-list for method output_type
-	17, // [17:27] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	27, // 15: aetherix.v1.ReportHeartbeatRequest.daemon:type_name -> aetherix.v1.Resources
+	19, // 16: aetherix.v1.HostExecRequest.start:type_name -> aetherix.v1.HostExecStart
+	20, // 17: aetherix.v1.HostExecRequest.resize:type_name -> aetherix.v1.HostExecResize
+	0,  // 18: aetherix.v1.MachineService.ListMachines:input_type -> aetherix.v1.ListMachinesRequest
+	2,  // 19: aetherix.v1.MachineService.GetMachine:input_type -> aetherix.v1.GetMachineRequest
+	4,  // 20: aetherix.v1.MachineService.CreateJoinToken:input_type -> aetherix.v1.CreateJoinTokenRequest
+	7,  // 21: aetherix.v1.MachineService.JoinMachine:input_type -> aetherix.v1.JoinMachineRequest
+	9,  // 22: aetherix.v1.MachineService.UpdateMachine:input_type -> aetherix.v1.UpdateMachineRequest
+	11, // 23: aetherix.v1.MachineService.CordonMachine:input_type -> aetherix.v1.CordonMachineRequest
+	13, // 24: aetherix.v1.MachineService.DrainMachine:input_type -> aetherix.v1.DrainMachineRequest
+	15, // 25: aetherix.v1.MachineService.RemoveMachine:input_type -> aetherix.v1.RemoveMachineRequest
+	17, // 26: aetherix.v1.MachineService.ReportHeartbeat:input_type -> aetherix.v1.ReportHeartbeatRequest
+	21, // 27: aetherix.v1.MachineService.HostExec:input_type -> aetherix.v1.HostExecRequest
+	1,  // 28: aetherix.v1.MachineService.ListMachines:output_type -> aetherix.v1.ListMachinesResponse
+	3,  // 29: aetherix.v1.MachineService.GetMachine:output_type -> aetherix.v1.GetMachineResponse
+	5,  // 30: aetherix.v1.MachineService.CreateJoinToken:output_type -> aetherix.v1.CreateJoinTokenResponse
+	8,  // 31: aetherix.v1.MachineService.JoinMachine:output_type -> aetherix.v1.JoinMachineResponse
+	10, // 32: aetherix.v1.MachineService.UpdateMachine:output_type -> aetherix.v1.UpdateMachineResponse
+	12, // 33: aetherix.v1.MachineService.CordonMachine:output_type -> aetherix.v1.CordonMachineResponse
+	14, // 34: aetherix.v1.MachineService.DrainMachine:output_type -> aetherix.v1.DrainMachineResponse
+	16, // 35: aetherix.v1.MachineService.RemoveMachine:output_type -> aetherix.v1.RemoveMachineResponse
+	18, // 36: aetherix.v1.MachineService.ReportHeartbeat:output_type -> aetherix.v1.ReportHeartbeatResponse
+	22, // 37: aetherix.v1.MachineService.HostExec:output_type -> aetherix.v1.HostExecResponse
+	28, // [28:38] is the sub-list for method output_type
+	18, // [18:28] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_aetherix_v1_machine_proto_init() }

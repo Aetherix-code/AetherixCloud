@@ -501,8 +501,11 @@ type Repository struct {
 	DefaultBranch  string                 `protobuf:"bytes,2,opt,name=default_branch,json=defaultBranch,proto3" json:"default_branch,omitempty"`
 	Private        bool                   `protobuf:"varint,3,opt,name=private,proto3" json:"private,omitempty"`
 	InstallationId int64                  `protobuf:"varint,4,opt,name=installation_id,json=installationId,proto3" json:"installation_id,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Last push to the repository (falls back to updated_at for empty repos).
+	// Repositories are returned newest first so pickers can sort by activity.
+	LastActivity  *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=last_activity,json=lastActivity,proto3" json:"last_activity,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Repository) Reset() {
@@ -561,6 +564,13 @@ func (x *Repository) GetInstallationId() int64 {
 		return x.InstallationId
 	}
 	return 0
+}
+
+func (x *Repository) GetLastActivity() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastActivity
+	}
+	return nil
 }
 
 type ListRepositoriesRequest struct {
@@ -1054,13 +1064,14 @@ const file_aetherix_v1_github_proto_rawDesc = "" +
 	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\x1a\n" +
 	"\x18ListInstallationsRequest\"\\\n" +
 	"\x19ListInstallationsResponse\x12?\n" +
-	"\rinstallations\x18\x01 \x03(\v2\x19.aetherix.v1.InstallationR\rinstallations\"\x93\x01\n" +
+	"\rinstallations\x18\x01 \x03(\v2\x19.aetherix.v1.InstallationR\rinstallations\"\xd4\x01\n" +
 	"\n" +
 	"Repository\x12\x1b\n" +
 	"\tfull_name\x18\x01 \x01(\tR\bfullName\x12%\n" +
 	"\x0edefault_branch\x18\x02 \x01(\tR\rdefaultBranch\x12\x18\n" +
 	"\aprivate\x18\x03 \x01(\bR\aprivate\x12'\n" +
-	"\x0finstallation_id\x18\x04 \x01(\x03R\x0einstallationId\"X\n" +
+	"\x0finstallation_id\x18\x04 \x01(\x03R\x0einstallationId\x12?\n" +
+	"\rlast_activity\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\flastActivity\"X\n" +
 	"\x17ListRepositoriesRequest\x12'\n" +
 	"\x0finstallation_id\x18\x01 \x01(\x03R\x0einstallationId\x12\x14\n" +
 	"\x05query\x18\x02 \x01(\tR\x05query\"W\n" +
@@ -1137,30 +1148,31 @@ var file_aetherix_v1_github_proto_depIdxs = []int32{
 	1,  // 0: aetherix.v1.CompleteManifestSetupResponse.app:type_name -> aetherix.v1.GetAppResponse
 	20, // 1: aetherix.v1.Installation.created_at:type_name -> google.protobuf.Timestamp
 	6,  // 2: aetherix.v1.ListInstallationsResponse.installations:type_name -> aetherix.v1.Installation
-	9,  // 3: aetherix.v1.ListRepositoriesResponse.repositories:type_name -> aetherix.v1.Repository
-	0,  // 4: aetherix.v1.GitHubService.GetApp:input_type -> aetherix.v1.GetAppRequest
-	2,  // 5: aetherix.v1.GitHubService.BeginManifestSetup:input_type -> aetherix.v1.BeginManifestSetupRequest
-	4,  // 6: aetherix.v1.GitHubService.CompleteManifestSetup:input_type -> aetherix.v1.CompleteManifestSetupRequest
-	7,  // 7: aetherix.v1.GitHubService.ListInstallations:input_type -> aetherix.v1.ListInstallationsRequest
-	10, // 8: aetherix.v1.GitHubService.ListRepositories:input_type -> aetherix.v1.ListRepositoriesRequest
-	12, // 9: aetherix.v1.GitHubService.ListBranches:input_type -> aetherix.v1.ListBranchesRequest
-	14, // 10: aetherix.v1.GitHubService.SimulatePush:input_type -> aetherix.v1.SimulatePushRequest
-	16, // 11: aetherix.v1.GitHubService.SetWebhookUrl:input_type -> aetherix.v1.SetWebhookUrlRequest
-	18, // 12: aetherix.v1.GitHubService.DisconnectApp:input_type -> aetherix.v1.DisconnectAppRequest
-	1,  // 13: aetherix.v1.GitHubService.GetApp:output_type -> aetherix.v1.GetAppResponse
-	3,  // 14: aetherix.v1.GitHubService.BeginManifestSetup:output_type -> aetherix.v1.BeginManifestSetupResponse
-	5,  // 15: aetherix.v1.GitHubService.CompleteManifestSetup:output_type -> aetherix.v1.CompleteManifestSetupResponse
-	8,  // 16: aetherix.v1.GitHubService.ListInstallations:output_type -> aetherix.v1.ListInstallationsResponse
-	11, // 17: aetherix.v1.GitHubService.ListRepositories:output_type -> aetherix.v1.ListRepositoriesResponse
-	13, // 18: aetherix.v1.GitHubService.ListBranches:output_type -> aetherix.v1.ListBranchesResponse
-	15, // 19: aetherix.v1.GitHubService.SimulatePush:output_type -> aetherix.v1.SimulatePushResponse
-	17, // 20: aetherix.v1.GitHubService.SetWebhookUrl:output_type -> aetherix.v1.SetWebhookUrlResponse
-	19, // 21: aetherix.v1.GitHubService.DisconnectApp:output_type -> aetherix.v1.DisconnectAppResponse
-	13, // [13:22] is the sub-list for method output_type
-	4,  // [4:13] is the sub-list for method input_type
-	4,  // [4:4] is the sub-list for extension type_name
-	4,  // [4:4] is the sub-list for extension extendee
-	0,  // [0:4] is the sub-list for field type_name
+	20, // 3: aetherix.v1.Repository.last_activity:type_name -> google.protobuf.Timestamp
+	9,  // 4: aetherix.v1.ListRepositoriesResponse.repositories:type_name -> aetherix.v1.Repository
+	0,  // 5: aetherix.v1.GitHubService.GetApp:input_type -> aetherix.v1.GetAppRequest
+	2,  // 6: aetherix.v1.GitHubService.BeginManifestSetup:input_type -> aetherix.v1.BeginManifestSetupRequest
+	4,  // 7: aetherix.v1.GitHubService.CompleteManifestSetup:input_type -> aetherix.v1.CompleteManifestSetupRequest
+	7,  // 8: aetherix.v1.GitHubService.ListInstallations:input_type -> aetherix.v1.ListInstallationsRequest
+	10, // 9: aetherix.v1.GitHubService.ListRepositories:input_type -> aetherix.v1.ListRepositoriesRequest
+	12, // 10: aetherix.v1.GitHubService.ListBranches:input_type -> aetherix.v1.ListBranchesRequest
+	14, // 11: aetherix.v1.GitHubService.SimulatePush:input_type -> aetherix.v1.SimulatePushRequest
+	16, // 12: aetherix.v1.GitHubService.SetWebhookUrl:input_type -> aetherix.v1.SetWebhookUrlRequest
+	18, // 13: aetherix.v1.GitHubService.DisconnectApp:input_type -> aetherix.v1.DisconnectAppRequest
+	1,  // 14: aetherix.v1.GitHubService.GetApp:output_type -> aetherix.v1.GetAppResponse
+	3,  // 15: aetherix.v1.GitHubService.BeginManifestSetup:output_type -> aetherix.v1.BeginManifestSetupResponse
+	5,  // 16: aetherix.v1.GitHubService.CompleteManifestSetup:output_type -> aetherix.v1.CompleteManifestSetupResponse
+	8,  // 17: aetherix.v1.GitHubService.ListInstallations:output_type -> aetherix.v1.ListInstallationsResponse
+	11, // 18: aetherix.v1.GitHubService.ListRepositories:output_type -> aetherix.v1.ListRepositoriesResponse
+	13, // 19: aetherix.v1.GitHubService.ListBranches:output_type -> aetherix.v1.ListBranchesResponse
+	15, // 20: aetherix.v1.GitHubService.SimulatePush:output_type -> aetherix.v1.SimulatePushResponse
+	17, // 21: aetherix.v1.GitHubService.SetWebhookUrl:output_type -> aetherix.v1.SetWebhookUrlResponse
+	19, // 22: aetherix.v1.GitHubService.DisconnectApp:output_type -> aetherix.v1.DisconnectAppResponse
+	14, // [14:23] is the sub-list for method output_type
+	5,  // [5:14] is the sub-list for method input_type
+	5,  // [5:5] is the sub-list for extension type_name
+	5,  // [5:5] is the sub-list for extension extendee
+	0,  // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_aetherix_v1_github_proto_init() }

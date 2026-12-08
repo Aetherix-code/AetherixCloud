@@ -1,7 +1,9 @@
 package daemon
 
 import (
+	goruntime "runtime"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 )
@@ -29,5 +31,22 @@ func TestCapacityAndUsage(t *testing.T) {
 	}
 	if c.DiskBytes > 0 && u.DiskBytes > 0 {
 		require.LessOrEqual(t, u.DiskBytes, c.DiskBytes)
+	}
+}
+
+func TestDaemonProcessUsage(t *testing.T) {
+	_ = daemonUsage() // prime the CPU delta
+
+	// Burn a little CPU so the second sample has a measurable delta.
+	deadline := time.Now().Add(30 * time.Millisecond)
+	for time.Now().Before(deadline) {
+	}
+
+	u := daemonUsage()
+	require.NotNil(t, u)
+	require.GreaterOrEqual(t, u.CpuMillis, int64(0))
+	require.LessOrEqual(t, u.CpuMillis, int64(goruntime.NumCPU())*1000)
+	if goruntime.GOOS == "linux" {
+		require.Greater(t, u.MemoryBytes, int64(0), "resident memory should be readable on Linux")
 	}
 }

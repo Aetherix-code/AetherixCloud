@@ -44,6 +44,63 @@ export async function fetchMetrics(serviceId: string): Promise<MetricsResponse |
   }
 }
 
+/** Latest sample for one replica, with counters expressed as per-second rates. */
+export type ReplicaUsage = {
+  replica_id: string
+  service_id: string
+  machine_id: string
+  /** Docker CPU stat: 100 = one fully used core. */
+  cpu_percent: number
+  memory_bytes: number
+  net_rx_bytes_per_sec: number
+  net_tx_bytes_per_sec: number
+  block_read_bytes_per_sec: number
+  block_write_bytes_per_sec: number
+  sampled_at: number
+}
+
+export type UsageOverview = {
+  replicas: ReplicaUsage[]
+  sampled_at?: number
+}
+
+/** Cluster-wide current usage (GET /api/metrics?overview=1). */
+export async function fetchUsageOverview(): Promise<UsageOverview | null> {
+  if (isMock) return null
+  try {
+    return await getJSON<UsageOverview>('/api/metrics?overview=1')
+  } catch {
+    return null
+  }
+}
+
+/** Current usage plus a short history for one project. */
+export type ProjectUsage = {
+  project_id: string
+  cpu_percent: number
+  memory_bytes: number
+  cpu_history: number[]
+  memory_history: number[]
+  times: number[]
+  replicas: number
+  sampled_at?: number
+}
+
+export type ProjectsUsage = {
+  projects: ProjectUsage[]
+  sampled_at?: number
+}
+
+/** Per-project usage and sparkline history (GET /api/metrics?projects=1). */
+export async function fetchProjectsUsage(windowSeconds = 60): Promise<ProjectsUsage | null> {
+  if (isMock) return null
+  try {
+    return await getJSON<ProjectsUsage>(`/api/metrics?projects=1&window=${windowSeconds}`)
+  } catch {
+    return null
+  }
+}
+
 /** Response from GET /api/builds/plan?service=… (Railpack / Dockerfile preview). */
 export type BuildPlanResponse = {
   commit?: string

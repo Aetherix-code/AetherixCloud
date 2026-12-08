@@ -6,6 +6,7 @@ import {
   Cloud,
   Database,
   FolderKanban,
+  Gauge,
   GitBranch,
   LayoutDashboard,
   LogOut,
@@ -46,6 +47,7 @@ type NavLink = {
 
 const MAIN_NAV: NavLink[] = [
   { to: '/', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, exact: true },
+  { to: '/monitor', label: 'Monitor', icon: Gauge },
   { to: '/projects', label: 'Projects', icon: FolderKanban },
   { to: '/cluster', label: 'Cluster', icon: Server },
   { to: '/activity', label: 'Activity', icon: Activity },
@@ -65,6 +67,7 @@ const SETTINGS_NAV: NavLink[] = [
 /** Compact title shown in the top bar once the page's large title has collapsed. */
 function chromeTitle(pathname: string): string {
   if (pathname === '/') return 'Dashboard'
+  if (pathname.startsWith('/monitor')) return 'Monitor'
   if (pathname.startsWith('/projects')) return 'Projects'
   if (pathname.startsWith('/cluster')) return 'Cluster'
   if (pathname.startsWith('/activity')) return 'Activity'

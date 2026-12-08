@@ -63,6 +63,9 @@ message Machine {
   string upgrade_status = 19;
   // Human-readable upgrade error or note (cleared when idle/healthy).
   string upgrade_message = 20;
+  // Resources used by this node's aetherixd process itself (not app
+  // containers). CPU is average millicores over the latest heartbeat.
+  Resources daemon = 21;
 }
 
 message Cluster {

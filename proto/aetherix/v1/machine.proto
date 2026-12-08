@@ -124,6 +124,7 @@ message ReportHeartbeatRequest {
   Resources used = 2;
   Resources capacity = 3;
   int32 containers = 4;
+  Resources daemon = 5;
 }
 message ReportHeartbeatResponse {}
 

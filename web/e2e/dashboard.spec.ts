@@ -84,6 +84,30 @@ test.describe('dashboard (VITE_MOCK=1)', () => {
     await expect(dialog.getByText('Service name')).toBeVisible()
   })
 
+  test('github repo picker searches inline and sorts by activity', async ({ page }) => {
+    await reachProjects(page)
+    await page.getByRole('link', { name: /shop/i }).click()
+    await page.getByRole('button', { name: 'New' }).click()
+    const dialog = page.getByRole('dialog', { name: 'New service' })
+    await dialog.getByRole('button', { name: 'Continue' }).click()
+
+    const picker = dialog.getByRole('combobox', { name: 'Repository' })
+    await expect(picker).toBeVisible()
+    await picker.click()
+    const options = dialog.getByRole('option')
+    await expect(options).toHaveCount(5)
+    // Mock timestamps: shop-web was pushed most recently.
+    await expect(options.first()).toHaveAttribute('title', 'acme/shop-web')
+
+    await picker.fill('shop-api')
+    await expect(options).toHaveCount(1)
+    await expect(options.first()).toHaveAttribute('title', 'acme/shop-api')
+    await options.first().click()
+    await expect(picker).toHaveValue('acme/shop-api')
+    await expect(dialog.getByRole('textbox').first()).toHaveValue('develop')
+    await expect(dialog.getByRole('textbox').last()).toHaveValue('shop-api')
+  })
+
   test('updates page shows status-first layout', async ({ page }) => {
     await reachDashboard(page)
     await page.getByRole('link', { name: /Updates/i }).first().click()

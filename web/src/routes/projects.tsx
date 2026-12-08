@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Boxes, FolderKanban, Plus, Search } from 'lucide-react'
 import { Page, PageHeader } from '@/components/layout'
@@ -8,13 +9,34 @@ import { Card } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog'
 import { Empty, ListSkeleton, QueryError } from '@/components/ui/states'
 import { Field, Input } from '@/components/ui/input'
-import { api } from '@/lib/api'
-import { keys, useAction, useProjects, useServices } from '@/lib/queries'
+import { ProjectUsageWidget } from '@/features/project-usage-widget'
+import { api, isMock } from '@/lib/api'
+import { fetchProjectsUsage } from '@/lib/extras'
+import { clusterTotals } from '@/lib/monitor'
+import { mockProjectUsage } from '@/lib/project-usage'
+import { keys, useAction, useMachines, useProjects, useServices } from '@/lib/queries'
 import { timeAgo } from '@/lib/utils'
 
 export function ProjectsPage() {
   const q = useProjects()
   const services = useServices()
+  const machines = useMachines()
+  const replicas = useQuery({
+    queryKey: ['replicas', 'all'],
+    queryFn: async () => (await api.services.listReplicas({})).replicas,
+    enabled: isMock,
+  })
+  const usage = useQuery({
+    queryKey: ['metrics', 'projects'],
+    queryFn: () => fetchProjectsUsage(60),
+    refetchInterval: 10_000,
+    enabled: !isMock,
+  })
+  const totals = useMemo(() => clusterTotals(machines.data ?? []), [machines.data])
+  const usageByProject = useMemo(() => {
+    if (isMock) return new Map((q.data ?? []).map((p) => [p.id, mockProjectUsage(p, services.data ?? [], replicas.data ?? [])]))
+    return new Map((usage.data?.projects ?? []).map((u) => [u.project_id, u]))
+  }, [q.data, services.data, replicas.data, usage.data])
   const nav = useNavigate()
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
@@ -90,6 +112,12 @@ export function ProjectsPage() {
                       {p.description ? <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.description}</p> : null}
                     </div>
                   </div>
+                  <ProjectUsageWidget
+                    usage={usageByProject.get(p.id)}
+                    serviceCount={n}
+                    cpuTotal={totals.cpuTotal}
+                    memoryTotal={totals.memoryTotal}
+                  />
                   <div className="mt-4 flex items-center justify-between gap-2 text-xs text-muted-foreground">
                     <Badge tone="neutral" className="gap-1 font-medium">
                       <Boxes className="size-3 opacity-70" />

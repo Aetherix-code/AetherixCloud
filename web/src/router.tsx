@@ -6,6 +6,7 @@ import { LoginPage } from '@/routes/login'
 import { DashboardPage } from '@/routes/dashboard'
 import { ProjectsPage } from '@/routes/projects'
 import { ProjectPage } from '@/routes/project'
+import { MonitorPage } from '@/routes/monitor'
 import { ClusterPage, MachinePage } from '@/routes/cluster'
 import { AddMachinePage } from '@/routes/add-machine'
 import { ActivityPage } from '@/routes/activity'
@@ -50,6 +51,7 @@ const appRoute = createRoute({ getParentRoute: () => rootRoute, id: 'app', compo
 
 const indexRoute = createRoute({ getParentRoute: () => appRoute, path: '/', component: DashboardPage })
 const projectsRoute = createRoute({ getParentRoute: () => appRoute, path: '/projects', component: ProjectsPage })
+const monitorRoute = createRoute({ getParentRoute: () => appRoute, path: '/monitor', component: MonitorPage })
 
 export interface ProjectSearch {
   service?: string
@@ -90,6 +92,7 @@ const routeTree = rootRoute.addChildren([
   consentRoute,
   appRoute.addChildren([
     indexRoute,
+    monitorRoute,
     projectsRoute,
     projectRoute,
     clusterRoute,

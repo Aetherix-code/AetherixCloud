@@ -6,9 +6,11 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"sync/atomic"
+	"time"
 
 	"github.com/aetherix/aetherixcloud/internal/api"
 	"github.com/aetherix/aetherixcloud/internal/auth"
@@ -83,13 +85,22 @@ func runExtras(ctx context.Context, deps *daemon.Deps, h *atomic.Pointer[http.Ha
 	coll := metrics.NewCollector(deps.Store, deps.Runtime, deps.State.MachineID, deps.Logger)
 	mapi := &metrics.API{
 		Collector: coll, Store: deps.Store, Self: deps.State.MachineID, Authenticate: bearer,
-		PeerFetch: func(ctx context.Context, machineID, serviceID string) ([]metrics.SeriesView, error) {
+		PeerFetch: func(ctx context.Context, machineID, serviceID string, latest bool, window time.Duration) ([]metrics.SeriesView, error) {
 			m, err := store.GetMachine(ctx, deps.Store, machineID)
 			if err != nil {
 				return nil, err
 			}
+			q := url.Values{}
+			q.Set("service_id", serviceID)
+			q.Set("local", "1")
+			if latest {
+				q.Set("latest", "1")
+			}
+			if window > 0 {
+				q.Set("window", strconv.Itoa(int(window.Seconds())))
+			}
 			u := "http://" + net.JoinHostPort(m.MeshIp, strconv.Itoa(cluster.DefaultMeshAPIPort)) +
-				metrics.Path + "?service_id=" + serviceID + "&local=1"
+				metrics.Path + "?" + q.Encode()
 			req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 			if err != nil {
 				return nil, err

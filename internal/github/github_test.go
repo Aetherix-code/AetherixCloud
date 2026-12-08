@@ -123,8 +123,10 @@ func (f *fakeGH) serve(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case r.URL.Path == "/installation/repositories":
 			js(map[string]any{"repositories": []map[string]any{
-				{"full_name": "octo/web", "default_branch": "main", "private": true},
-				{"full_name": "octo/api", "default_branch": "dev"}}})
+				{"full_name": "octo/web", "default_branch": "main", "private": true,
+					"pushed_at": "2024-01-02T03:04:05Z", "updated_at": "2024-02-02T03:04:05Z"},
+				{"full_name": "octo/api", "default_branch": "dev",
+					"pushed_at": "2024-03-04T05:06:07Z", "updated_at": "2024-01-01T00:00:00Z"}}})
 		case r.URL.Path == "/repos/octo/web/branches":
 			js([]map[string]any{{"name": "main"}, {"name": "dev"}})
 		case strings.HasPrefix(r.URL.Path, "/repos/octo/web/commits/"):
@@ -331,6 +333,14 @@ func TestManifestStateAppearsAfterLag(t *testing.T) {
 
 // ---- API client + service RPCs
 
+func TestRepoLastActivity(t *testing.T) {
+	pushed := time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC)
+	updated := pushed.Add(48 * time.Hour)
+	require.Equal(t, pushed, Repo{PushedAt: pushed, UpdatedAt: updated}.LastActivity())
+	require.Equal(t, updated, Repo{UpdatedAt: updated}.LastActivity(), "empty repos have no pushed_at")
+	require.True(t, Repo{}.LastActivity().IsZero())
+}
+
 func TestRepoBranchListingAndSimulatePush(t *testing.T) {
 	m, gh, st := newModule(t)
 	ctx := context.Background()
@@ -343,6 +353,17 @@ func TestRepoBranchListingAndSimulatePush(t *testing.T) {
 	require.Equal(t, "octo/web", repos.Msg.Repositories[0].FullName)
 	require.True(t, repos.Msg.Repositories[0].Private)
 	require.EqualValues(t, 7, repos.Msg.Repositories[0].InstallationId)
+	require.NotNil(t, repos.Msg.Repositories[0].LastActivity)
+	require.Equal(t, "2024-01-02T03:04:05Z", repos.Msg.Repositories[0].LastActivity.AsTime().UTC().Format(time.RFC3339))
+
+	// The unfiltered list is sorted by most recent push, regardless of the
+	// order GitHub returned the installation's repositories in.
+	all, err := svc.ListRepositories(ctx, connect.NewRequest(&v1.ListRepositoriesRequest{}))
+	require.NoError(t, err)
+	require.Len(t, all.Msg.Repositories, 2)
+	require.Equal(t, "octo/api", all.Msg.Repositories[0].FullName)
+	require.Equal(t, "octo/web", all.Msg.Repositories[1].FullName)
+	require.Equal(t, "2024-03-04T05:06:07Z", all.Msg.Repositories[0].LastActivity.AsTime().UTC().Format(time.RFC3339))
 
 	br, err := svc.ListBranches(ctx, connect.NewRequest(&v1.ListBranchesRequest{InstallationId: 7, Repo: "octo/web"}))
 	require.NoError(t, err)

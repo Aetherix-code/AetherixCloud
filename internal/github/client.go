@@ -236,9 +236,21 @@ func (c *Client) ListInstallations(ctx context.Context) ([]Installation, error) 
 
 // Repo is a repository visible to an installation.
 type Repo struct {
-	FullName      string `json:"full_name"`
-	DefaultBranch string `json:"default_branch"`
-	Private       bool   `json:"private"`
+	FullName      string    `json:"full_name"`
+	DefaultBranch string    `json:"default_branch"`
+	Private       bool      `json:"private"`
+	PushedAt      time.Time `json:"pushed_at"`  // last push; zero for empty repos
+	UpdatedAt     time.Time `json:"updated_at"` // repository metadata update
+}
+
+// LastActivity is the most recent push, falling back to the last repository
+// update (empty repos have no pushed_at). It returns zero when GitHub sent
+// neither timestamp.
+func (r Repo) LastActivity() time.Time {
+	if !r.PushedAt.IsZero() {
+		return r.PushedAt
+	}
+	return r.UpdatedAt
 }
 
 // ListRepos lists repositories accessible to an installation.

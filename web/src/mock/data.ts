@@ -70,6 +70,9 @@ function machine(id: string, name: string, ip: number, state: MachineState, role
     labels: { region: ip === 1 ? 'eu-west' : 'eu-central', zone: `z${ip}` },
     capacity: { cpuMillis: 4000n, memoryBytes: 16n * GiB, diskBytes: 200n * GiB },
     used: { cpuMillis: BigInt(used[0]), memoryBytes: BigInt(used[1]) * GiB, diskBytes: 60n * GiB },
+    daemon: state === MachineState.DOWN
+      ? { cpuMillis: 0n, memoryBytes: 0n }
+      : { cpuMillis: BigInt(24 + ip * 7), memoryBytes: BigInt(96 + ip * 32) * 1024n * 1024n },
     roles,
     state,
     lastSeen: ago(state === MachineState.DOWN ? 400 : 2),

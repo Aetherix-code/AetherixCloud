@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	v1 "github.com/aetherix/aetherixcloud/gen/aetherix/v1"
 	"golang.org/x/sys/unix"
@@ -36,6 +37,67 @@ func usage() *v1.Resources {
 		r.DiskBytes = total - free
 	}
 	return r
+}
+
+// daemonUsage reports the aetherixd process itself: average CPU millicores
+// since the previous sample plus resident memory. App containers are measured
+// separately by the metrics collector.
+func daemonUsage() *v1.Resources {
+	return &v1.Resources{CpuMillis: daemonCPU(), MemoryBytes: daemonRSS()}
+}
+
+var (
+	procMu     sync.Mutex
+	procPrev   time.Duration
+	procPrevAt time.Time
+	procLast   int64
+)
+
+func daemonCPU() int64 {
+	cpu, ok := processCPUTime()
+	if !ok {
+		return 0
+	}
+	now := time.Now()
+	procMu.Lock()
+	defer procMu.Unlock()
+	if !procPrevAt.IsZero() {
+		elapsed := now.Sub(procPrevAt).Seconds()
+		used := (cpu - procPrev).Seconds()
+		if elapsed > 0 && used >= 0 {
+			procLast = int64(used / elapsed * 1000)
+		}
+	}
+	procPrev, procPrevAt = cpu, now
+	return procLast
+}
+
+// processCPUTime is the process's cumulative user+system CPU time.
+func processCPUTime() (time.Duration, bool) {
+	var ru unix.Rusage
+	if err := unix.Getrusage(unix.RUSAGE_SELF, &ru); err != nil {
+		return 0, false
+	}
+	return time.Duration(ru.Utime.Sec+ru.Stime.Sec)*time.Second +
+		time.Duration(ru.Utime.Usec+ru.Stime.Usec)*time.Microsecond, true
+}
+
+// daemonRSS is the process's resident set size. Linux-only; other platforms
+// report 0 rather than a misleading virtual-memory number.
+func daemonRSS() int64 {
+	data, err := os.ReadFile("/proc/self/statm")
+	if err != nil {
+		return 0
+	}
+	fs := strings.Fields(string(data))
+	if len(fs) < 2 {
+		return 0
+	}
+	pages, err := strconv.ParseInt(fs[1], 10, 64)
+	if err != nil || pages <= 0 {
+		return 0
+	}
+	return pages * int64(os.Getpagesize())
 }
 
 func memTotalFromProc() int64 {

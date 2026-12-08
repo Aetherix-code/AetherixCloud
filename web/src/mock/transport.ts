@@ -2,7 +2,7 @@
 // an in-memory implementation through connect's router transport, so every
 // page exercises the same client code paths as against a real node.
 import { create } from '@bufbuild/protobuf'
-import { timestampFromDate, timestampNow } from '@bufbuild/protobuf/wkt'
+import { timestampDate, timestampFromDate, timestampNow } from '@bufbuild/protobuf/wkt'
 import { Code, ConnectError, createRouterTransport, type Transport } from '@connectrpc/connect'
 import { AuditEntrySchema, AuthService, MeResponseSchema } from '@/gen/aetherix/v1/auth_pb'
 import { ClusterService } from '@/gen/aetherix/v1/cluster_pb'
@@ -650,9 +650,29 @@ export function createMockTransport(): Transport {
         return { app: { ...db.github } }
       },
       listInstallations: () => ({ installations: db.github.configured ? [{ id: 1n, account: 'acme', accountType: 'Organization', createdAt: timestampNow() }] : [] }),
-      listRepositories: (r) => ({
-        repositories: ['acme/shop-web', 'acme/shop-api', 'acme/shop-worker', 'acme/blog', 'acme/infra'].filter((n) => n.includes(r.query)).map((fullName) => ({ fullName, defaultBranch: 'main', private: fullName !== 'acme/blog', installationId: 1n })),
-      }),
+      listRepositories: (r) => {
+        const now = Date.now()
+        const seeds: [string, number][] = [
+          // [full name, hours since last push]
+          ['acme/shop-web', 2],
+          ['acme/shop-api', 26],
+          ['acme/shop-worker', 240],
+          ['acme/blog', 24 * 40],
+          ['acme/infra', 24 * 90],
+        ]
+        return {
+          repositories: seeds
+            .filter(([fullName]) => fullName.includes(r.query))
+            .map(([fullName, ageHours]) => ({
+              fullName,
+              defaultBranch: fullName === 'acme/shop-api' ? 'develop' : 'main',
+              private: fullName !== 'acme/blog',
+              installationId: 1n,
+              lastActivity: timestampFromDate(new Date(now - ageHours * 3600_000)),
+            }))
+            .sort((a, b) => timestampDate(b.lastActivity).getTime() - timestampDate(a.lastActivity).getTime()),
+        }
+      },
       listBranches: () => ({ branches: ['main', 'develop', 'feature/search'] }),
       simulatePush: (r) => {
         const d = newDeployment(r.serviceId, Math.random().toString(16).slice(2, 9), 'Simulated push')
