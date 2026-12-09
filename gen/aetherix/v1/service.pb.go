@@ -757,6 +757,182 @@ func (*RestartServiceResponse) Descriptor() ([]byte, []int) {
 	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{13}
 }
 
+type SleepServiceRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ServiceId     string                 `protobuf:"bytes,1,opt,name=service_id,json=serviceId,proto3" json:"service_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SleepServiceRequest) Reset() {
+	*x = SleepServiceRequest{}
+	mi := &file_aetherix_v1_service_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SleepServiceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SleepServiceRequest) ProtoMessage() {}
+
+func (x *SleepServiceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aetherix_v1_service_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SleepServiceRequest.ProtoReflect.Descriptor instead.
+func (*SleepServiceRequest) Descriptor() ([]byte, []int) {
+	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *SleepServiceRequest) GetServiceId() string {
+	if x != nil {
+		return x.ServiceId
+	}
+	return ""
+}
+
+type SleepServiceResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Service       *Service               `protobuf:"bytes,1,opt,name=service,proto3" json:"service,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SleepServiceResponse) Reset() {
+	*x = SleepServiceResponse{}
+	mi := &file_aetherix_v1_service_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SleepServiceResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SleepServiceResponse) ProtoMessage() {}
+
+func (x *SleepServiceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_aetherix_v1_service_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SleepServiceResponse.ProtoReflect.Descriptor instead.
+func (*SleepServiceResponse) Descriptor() ([]byte, []int) {
+	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *SleepServiceResponse) GetService() *Service {
+	if x != nil {
+		return x.Service
+	}
+	return nil
+}
+
+type WakeServiceRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ServiceId     string                 `protobuf:"bytes,1,opt,name=service_id,json=serviceId,proto3" json:"service_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WakeServiceRequest) Reset() {
+	*x = WakeServiceRequest{}
+	mi := &file_aetherix_v1_service_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WakeServiceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WakeServiceRequest) ProtoMessage() {}
+
+func (x *WakeServiceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aetherix_v1_service_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WakeServiceRequest.ProtoReflect.Descriptor instead.
+func (*WakeServiceRequest) Descriptor() ([]byte, []int) {
+	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *WakeServiceRequest) GetServiceId() string {
+	if x != nil {
+		return x.ServiceId
+	}
+	return ""
+}
+
+type WakeServiceResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Service       *Service               `protobuf:"bytes,1,opt,name=service,proto3" json:"service,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WakeServiceResponse) Reset() {
+	*x = WakeServiceResponse{}
+	mi := &file_aetherix_v1_service_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WakeServiceResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WakeServiceResponse) ProtoMessage() {}
+
+func (x *WakeServiceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_aetherix_v1_service_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WakeServiceResponse.ProtoReflect.Descriptor instead.
+func (*WakeServiceResponse) Descriptor() ([]byte, []int) {
+	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *WakeServiceResponse) GetService() *Service {
+	if x != nil {
+		return x.Service
+	}
+	return nil
+}
+
 type ListReplicasRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ServiceId     string                 `protobuf:"bytes,1,opt,name=service_id,json=serviceId,proto3" json:"service_id,omitempty"` // "" => all services
@@ -767,7 +943,7 @@ type ListReplicasRequest struct {
 
 func (x *ListReplicasRequest) Reset() {
 	*x = ListReplicasRequest{}
-	mi := &file_aetherix_v1_service_proto_msgTypes[14]
+	mi := &file_aetherix_v1_service_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -779,7 +955,7 @@ func (x *ListReplicasRequest) String() string {
 func (*ListReplicasRequest) ProtoMessage() {}
 
 func (x *ListReplicasRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_service_proto_msgTypes[14]
+	mi := &file_aetherix_v1_service_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -792,7 +968,7 @@ func (x *ListReplicasRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListReplicasRequest.ProtoReflect.Descriptor instead.
 func (*ListReplicasRequest) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{14}
+	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ListReplicasRequest) GetServiceId() string {
@@ -818,7 +994,7 @@ type ListReplicasResponse struct {
 
 func (x *ListReplicasResponse) Reset() {
 	*x = ListReplicasResponse{}
-	mi := &file_aetherix_v1_service_proto_msgTypes[15]
+	mi := &file_aetherix_v1_service_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -830,7 +1006,7 @@ func (x *ListReplicasResponse) String() string {
 func (*ListReplicasResponse) ProtoMessage() {}
 
 func (x *ListReplicasResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_service_proto_msgTypes[15]
+	mi := &file_aetherix_v1_service_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -843,7 +1019,7 @@ func (x *ListReplicasResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListReplicasResponse.ProtoReflect.Descriptor instead.
 func (*ListReplicasResponse) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{15}
+	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ListReplicasResponse) GetReplicas() []*Replica {
@@ -862,7 +1038,7 @@ type ListDomainsRequest struct {
 
 func (x *ListDomainsRequest) Reset() {
 	*x = ListDomainsRequest{}
-	mi := &file_aetherix_v1_service_proto_msgTypes[16]
+	mi := &file_aetherix_v1_service_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -874,7 +1050,7 @@ func (x *ListDomainsRequest) String() string {
 func (*ListDomainsRequest) ProtoMessage() {}
 
 func (x *ListDomainsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_service_proto_msgTypes[16]
+	mi := &file_aetherix_v1_service_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -887,7 +1063,7 @@ func (x *ListDomainsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDomainsRequest.ProtoReflect.Descriptor instead.
 func (*ListDomainsRequest) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{16}
+	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ListDomainsRequest) GetServiceId() string {
@@ -906,7 +1082,7 @@ type ListDomainsResponse struct {
 
 func (x *ListDomainsResponse) Reset() {
 	*x = ListDomainsResponse{}
-	mi := &file_aetherix_v1_service_proto_msgTypes[17]
+	mi := &file_aetherix_v1_service_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -918,7 +1094,7 @@ func (x *ListDomainsResponse) String() string {
 func (*ListDomainsResponse) ProtoMessage() {}
 
 func (x *ListDomainsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_service_proto_msgTypes[17]
+	mi := &file_aetherix_v1_service_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -931,7 +1107,7 @@ func (x *ListDomainsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDomainsResponse.ProtoReflect.Descriptor instead.
 func (*ListDomainsResponse) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{17}
+	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ListDomainsResponse) GetDomains() []*Domain {
@@ -952,7 +1128,7 @@ type AddDomainRequest struct {
 
 func (x *AddDomainRequest) Reset() {
 	*x = AddDomainRequest{}
-	mi := &file_aetherix_v1_service_proto_msgTypes[18]
+	mi := &file_aetherix_v1_service_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -964,7 +1140,7 @@ func (x *AddDomainRequest) String() string {
 func (*AddDomainRequest) ProtoMessage() {}
 
 func (x *AddDomainRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_service_proto_msgTypes[18]
+	mi := &file_aetherix_v1_service_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -977,7 +1153,7 @@ func (x *AddDomainRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddDomainRequest.ProtoReflect.Descriptor instead.
 func (*AddDomainRequest) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{18}
+	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *AddDomainRequest) GetServiceId() string {
@@ -1012,7 +1188,7 @@ type AddDomainResponse struct {
 
 func (x *AddDomainResponse) Reset() {
 	*x = AddDomainResponse{}
-	mi := &file_aetherix_v1_service_proto_msgTypes[19]
+	mi := &file_aetherix_v1_service_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1024,7 +1200,7 @@ func (x *AddDomainResponse) String() string {
 func (*AddDomainResponse) ProtoMessage() {}
 
 func (x *AddDomainResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_service_proto_msgTypes[19]
+	mi := &file_aetherix_v1_service_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1037,7 +1213,7 @@ func (x *AddDomainResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddDomainResponse.ProtoReflect.Descriptor instead.
 func (*AddDomainResponse) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{19}
+	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *AddDomainResponse) GetDomain() *Domain {
@@ -1063,7 +1239,7 @@ type RemoveDomainRequest struct {
 
 func (x *RemoveDomainRequest) Reset() {
 	*x = RemoveDomainRequest{}
-	mi := &file_aetherix_v1_service_proto_msgTypes[20]
+	mi := &file_aetherix_v1_service_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1075,7 +1251,7 @@ func (x *RemoveDomainRequest) String() string {
 func (*RemoveDomainRequest) ProtoMessage() {}
 
 func (x *RemoveDomainRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_service_proto_msgTypes[20]
+	mi := &file_aetherix_v1_service_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1088,7 +1264,7 @@ func (x *RemoveDomainRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveDomainRequest.ProtoReflect.Descriptor instead.
 func (*RemoveDomainRequest) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{20}
+	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *RemoveDomainRequest) GetDomainId() string {
@@ -1106,7 +1282,7 @@ type RemoveDomainResponse struct {
 
 func (x *RemoveDomainResponse) Reset() {
 	*x = RemoveDomainResponse{}
-	mi := &file_aetherix_v1_service_proto_msgTypes[21]
+	mi := &file_aetherix_v1_service_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1118,7 +1294,7 @@ func (x *RemoveDomainResponse) String() string {
 func (*RemoveDomainResponse) ProtoMessage() {}
 
 func (x *RemoveDomainResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_service_proto_msgTypes[21]
+	mi := &file_aetherix_v1_service_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1131,7 +1307,7 @@ func (x *RemoveDomainResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveDomainResponse.ProtoReflect.Descriptor instead.
 func (*RemoveDomainResponse) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{21}
+	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{25}
 }
 
 type ExecStart struct {
@@ -1150,7 +1326,7 @@ type ExecStart struct {
 
 func (x *ExecStart) Reset() {
 	*x = ExecStart{}
-	mi := &file_aetherix_v1_service_proto_msgTypes[22]
+	mi := &file_aetherix_v1_service_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1162,7 +1338,7 @@ func (x *ExecStart) String() string {
 func (*ExecStart) ProtoMessage() {}
 
 func (x *ExecStart) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_service_proto_msgTypes[22]
+	mi := &file_aetherix_v1_service_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1175,7 +1351,7 @@ func (x *ExecStart) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecStart.ProtoReflect.Descriptor instead.
 func (*ExecStart) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{22}
+	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ExecStart) GetServiceId() string {
@@ -1244,7 +1420,7 @@ type ExecResize struct {
 
 func (x *ExecResize) Reset() {
 	*x = ExecResize{}
-	mi := &file_aetherix_v1_service_proto_msgTypes[23]
+	mi := &file_aetherix_v1_service_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1256,7 +1432,7 @@ func (x *ExecResize) String() string {
 func (*ExecResize) ProtoMessage() {}
 
 func (x *ExecResize) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_service_proto_msgTypes[23]
+	mi := &file_aetherix_v1_service_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1269,7 +1445,7 @@ func (x *ExecResize) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecResize.ProtoReflect.Descriptor instead.
 func (*ExecResize) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{23}
+	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ExecResize) GetRows() int32 {
@@ -1300,7 +1476,7 @@ type ExecRequest struct {
 
 func (x *ExecRequest) Reset() {
 	*x = ExecRequest{}
-	mi := &file_aetherix_v1_service_proto_msgTypes[24]
+	mi := &file_aetherix_v1_service_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1312,7 +1488,7 @@ func (x *ExecRequest) String() string {
 func (*ExecRequest) ProtoMessage() {}
 
 func (x *ExecRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_service_proto_msgTypes[24]
+	mi := &file_aetherix_v1_service_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1325,7 +1501,7 @@ func (x *ExecRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecRequest.ProtoReflect.Descriptor instead.
 func (*ExecRequest) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{24}
+	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ExecRequest) GetMsg() isExecRequest_Msg {
@@ -1398,7 +1574,7 @@ type ExecResponse struct {
 
 func (x *ExecResponse) Reset() {
 	*x = ExecResponse{}
-	mi := &file_aetherix_v1_service_proto_msgTypes[25]
+	mi := &file_aetherix_v1_service_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1410,7 +1586,7 @@ func (x *ExecResponse) String() string {
 func (*ExecResponse) ProtoMessage() {}
 
 func (x *ExecResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_service_proto_msgTypes[25]
+	mi := &file_aetherix_v1_service_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1423,7 +1599,7 @@ func (x *ExecResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecResponse.ProtoReflect.Descriptor instead.
 func (*ExecResponse) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{25}
+	return file_aetherix_v1_service_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ExecResponse) GetMsg() isExecResponse_Msg {
@@ -1535,7 +1711,17 @@ const file_aetherix_v1_service_proto_rawDesc = "" +
 	"\x15RestartServiceRequest\x12\x1d\n" +
 	"\n" +
 	"service_id\x18\x01 \x01(\tR\tserviceId\"\x18\n" +
-	"\x16RestartServiceResponse\"S\n" +
+	"\x16RestartServiceResponse\"4\n" +
+	"\x13SleepServiceRequest\x12\x1d\n" +
+	"\n" +
+	"service_id\x18\x01 \x01(\tR\tserviceId\"F\n" +
+	"\x14SleepServiceResponse\x12.\n" +
+	"\aservice\x18\x01 \x01(\v2\x14.aetherix.v1.ServiceR\aservice\"3\n" +
+	"\x12WakeServiceRequest\x12\x1d\n" +
+	"\n" +
+	"service_id\x18\x01 \x01(\tR\tserviceId\"E\n" +
+	"\x13WakeServiceResponse\x12.\n" +
+	"\aservice\x18\x01 \x01(\v2\x14.aetherix.v1.ServiceR\aservice\"S\n" +
 	"\x13ListReplicasRequest\x12\x1d\n" +
 	"\n" +
 	"service_id\x18\x01 \x01(\tR\tserviceId\x12\x1d\n" +
@@ -1586,7 +1772,7 @@ const file_aetherix_v1_service_proto_rawDesc = "" +
 	"\x06stdout\x18\x01 \x01(\fH\x00R\x06stdout\x12\x18\n" +
 	"\x06stderr\x18\x02 \x01(\fH\x00R\x06stderr\x12\x1d\n" +
 	"\texit_code\x18\x03 \x01(\x05H\x00R\bexitCodeB\x05\n" +
-	"\x03msg2\xf5\a\n" +
+	"\x03msg2\x9c\t\n" +
 	"\x0eServiceService\x12V\n" +
 	"\rCreateService\x12!.aetherix.v1.CreateServiceRequest\x1a\".aetherix.v1.CreateServiceResponse\x12M\n" +
 	"\n" +
@@ -1596,6 +1782,8 @@ const file_aetherix_v1_service_proto_rawDesc = "" +
 	"\rDeleteService\x12!.aetherix.v1.DeleteServiceRequest\x1a\".aetherix.v1.DeleteServiceResponse\x12S\n" +
 	"\fScaleService\x12 .aetherix.v1.ScaleServiceRequest\x1a!.aetherix.v1.ScaleServiceResponse\x12Y\n" +
 	"\x0eRestartService\x12\".aetherix.v1.RestartServiceRequest\x1a#.aetherix.v1.RestartServiceResponse\x12S\n" +
+	"\fSleepService\x12 .aetherix.v1.SleepServiceRequest\x1a!.aetherix.v1.SleepServiceResponse\x12P\n" +
+	"\vWakeService\x12\x1f.aetherix.v1.WakeServiceRequest\x1a .aetherix.v1.WakeServiceResponse\x12S\n" +
 	"\fListReplicas\x12 .aetherix.v1.ListReplicasRequest\x1a!.aetherix.v1.ListReplicasResponse\x12P\n" +
 	"\vListDomains\x12\x1f.aetherix.v1.ListDomainsRequest\x1a .aetherix.v1.ListDomainsResponse\x12J\n" +
 	"\tAddDomain\x12\x1d.aetherix.v1.AddDomainRequest\x1a\x1e.aetherix.v1.AddDomainResponse\x12S\n" +
@@ -1615,7 +1803,7 @@ func file_aetherix_v1_service_proto_rawDescGZIP() []byte {
 	return file_aetherix_v1_service_proto_rawDescData
 }
 
-var file_aetherix_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
+var file_aetherix_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
 var file_aetherix_v1_service_proto_goTypes = []any{
 	(*CreateServiceRequest)(nil),   // 0: aetherix.v1.CreateServiceRequest
 	(*CreateServiceResponse)(nil),  // 1: aetherix.v1.CreateServiceResponse
@@ -1631,71 +1819,81 @@ var file_aetherix_v1_service_proto_goTypes = []any{
 	(*ScaleServiceResponse)(nil),   // 11: aetherix.v1.ScaleServiceResponse
 	(*RestartServiceRequest)(nil),  // 12: aetherix.v1.RestartServiceRequest
 	(*RestartServiceResponse)(nil), // 13: aetherix.v1.RestartServiceResponse
-	(*ListReplicasRequest)(nil),    // 14: aetherix.v1.ListReplicasRequest
-	(*ListReplicasResponse)(nil),   // 15: aetherix.v1.ListReplicasResponse
-	(*ListDomainsRequest)(nil),     // 16: aetherix.v1.ListDomainsRequest
-	(*ListDomainsResponse)(nil),    // 17: aetherix.v1.ListDomainsResponse
-	(*AddDomainRequest)(nil),       // 18: aetherix.v1.AddDomainRequest
-	(*AddDomainResponse)(nil),      // 19: aetherix.v1.AddDomainResponse
-	(*RemoveDomainRequest)(nil),    // 20: aetherix.v1.RemoveDomainRequest
-	(*RemoveDomainResponse)(nil),   // 21: aetherix.v1.RemoveDomainResponse
-	(*ExecStart)(nil),              // 22: aetherix.v1.ExecStart
-	(*ExecResize)(nil),             // 23: aetherix.v1.ExecResize
-	(*ExecRequest)(nil),            // 24: aetherix.v1.ExecRequest
-	(*ExecResponse)(nil),           // 25: aetherix.v1.ExecResponse
-	nil,                            // 26: aetherix.v1.ExecStart.EnvEntry
-	(*ServiceSpec)(nil),            // 27: aetherix.v1.ServiceSpec
-	(*Service)(nil),                // 28: aetherix.v1.Service
-	(*Deployment)(nil),             // 29: aetherix.v1.Deployment
-	(*Replica)(nil),                // 30: aetherix.v1.Replica
-	(*Domain)(nil),                 // 31: aetherix.v1.Domain
+	(*SleepServiceRequest)(nil),    // 14: aetherix.v1.SleepServiceRequest
+	(*SleepServiceResponse)(nil),   // 15: aetherix.v1.SleepServiceResponse
+	(*WakeServiceRequest)(nil),     // 16: aetherix.v1.WakeServiceRequest
+	(*WakeServiceResponse)(nil),    // 17: aetherix.v1.WakeServiceResponse
+	(*ListReplicasRequest)(nil),    // 18: aetherix.v1.ListReplicasRequest
+	(*ListReplicasResponse)(nil),   // 19: aetherix.v1.ListReplicasResponse
+	(*ListDomainsRequest)(nil),     // 20: aetherix.v1.ListDomainsRequest
+	(*ListDomainsResponse)(nil),    // 21: aetherix.v1.ListDomainsResponse
+	(*AddDomainRequest)(nil),       // 22: aetherix.v1.AddDomainRequest
+	(*AddDomainResponse)(nil),      // 23: aetherix.v1.AddDomainResponse
+	(*RemoveDomainRequest)(nil),    // 24: aetherix.v1.RemoveDomainRequest
+	(*RemoveDomainResponse)(nil),   // 25: aetherix.v1.RemoveDomainResponse
+	(*ExecStart)(nil),              // 26: aetherix.v1.ExecStart
+	(*ExecResize)(nil),             // 27: aetherix.v1.ExecResize
+	(*ExecRequest)(nil),            // 28: aetherix.v1.ExecRequest
+	(*ExecResponse)(nil),           // 29: aetherix.v1.ExecResponse
+	nil,                            // 30: aetherix.v1.ExecStart.EnvEntry
+	(*ServiceSpec)(nil),            // 31: aetherix.v1.ServiceSpec
+	(*Service)(nil),                // 32: aetherix.v1.Service
+	(*Deployment)(nil),             // 33: aetherix.v1.Deployment
+	(*Replica)(nil),                // 34: aetherix.v1.Replica
+	(*Domain)(nil),                 // 35: aetherix.v1.Domain
 }
 var file_aetherix_v1_service_proto_depIdxs = []int32{
-	27, // 0: aetherix.v1.CreateServiceRequest.spec:type_name -> aetherix.v1.ServiceSpec
-	28, // 1: aetherix.v1.CreateServiceResponse.service:type_name -> aetherix.v1.Service
-	29, // 2: aetherix.v1.CreateServiceResponse.deployment:type_name -> aetherix.v1.Deployment
-	28, // 3: aetherix.v1.GetServiceResponse.service:type_name -> aetherix.v1.Service
-	30, // 4: aetherix.v1.GetServiceResponse.replicas:type_name -> aetherix.v1.Replica
-	31, // 5: aetherix.v1.GetServiceResponse.domains:type_name -> aetherix.v1.Domain
-	28, // 6: aetherix.v1.ListServicesResponse.services:type_name -> aetherix.v1.Service
-	27, // 7: aetherix.v1.UpdateServiceRequest.spec:type_name -> aetherix.v1.ServiceSpec
-	28, // 8: aetherix.v1.UpdateServiceResponse.service:type_name -> aetherix.v1.Service
-	28, // 9: aetherix.v1.ScaleServiceResponse.service:type_name -> aetherix.v1.Service
-	30, // 10: aetherix.v1.ListReplicasResponse.replicas:type_name -> aetherix.v1.Replica
-	31, // 11: aetherix.v1.ListDomainsResponse.domains:type_name -> aetherix.v1.Domain
-	31, // 12: aetherix.v1.AddDomainResponse.domain:type_name -> aetherix.v1.Domain
-	26, // 13: aetherix.v1.ExecStart.env:type_name -> aetherix.v1.ExecStart.EnvEntry
-	22, // 14: aetherix.v1.ExecRequest.start:type_name -> aetherix.v1.ExecStart
-	23, // 15: aetherix.v1.ExecRequest.resize:type_name -> aetherix.v1.ExecResize
-	0,  // 16: aetherix.v1.ServiceService.CreateService:input_type -> aetherix.v1.CreateServiceRequest
-	2,  // 17: aetherix.v1.ServiceService.GetService:input_type -> aetherix.v1.GetServiceRequest
-	4,  // 18: aetherix.v1.ServiceService.ListServices:input_type -> aetherix.v1.ListServicesRequest
-	6,  // 19: aetherix.v1.ServiceService.UpdateService:input_type -> aetherix.v1.UpdateServiceRequest
-	8,  // 20: aetherix.v1.ServiceService.DeleteService:input_type -> aetherix.v1.DeleteServiceRequest
-	10, // 21: aetherix.v1.ServiceService.ScaleService:input_type -> aetherix.v1.ScaleServiceRequest
-	12, // 22: aetherix.v1.ServiceService.RestartService:input_type -> aetherix.v1.RestartServiceRequest
-	14, // 23: aetherix.v1.ServiceService.ListReplicas:input_type -> aetherix.v1.ListReplicasRequest
-	16, // 24: aetherix.v1.ServiceService.ListDomains:input_type -> aetherix.v1.ListDomainsRequest
-	18, // 25: aetherix.v1.ServiceService.AddDomain:input_type -> aetherix.v1.AddDomainRequest
-	20, // 26: aetherix.v1.ServiceService.RemoveDomain:input_type -> aetherix.v1.RemoveDomainRequest
-	24, // 27: aetherix.v1.ServiceService.Exec:input_type -> aetherix.v1.ExecRequest
-	1,  // 28: aetherix.v1.ServiceService.CreateService:output_type -> aetherix.v1.CreateServiceResponse
-	3,  // 29: aetherix.v1.ServiceService.GetService:output_type -> aetherix.v1.GetServiceResponse
-	5,  // 30: aetherix.v1.ServiceService.ListServices:output_type -> aetherix.v1.ListServicesResponse
-	7,  // 31: aetherix.v1.ServiceService.UpdateService:output_type -> aetherix.v1.UpdateServiceResponse
-	9,  // 32: aetherix.v1.ServiceService.DeleteService:output_type -> aetherix.v1.DeleteServiceResponse
-	11, // 33: aetherix.v1.ServiceService.ScaleService:output_type -> aetherix.v1.ScaleServiceResponse
-	13, // 34: aetherix.v1.ServiceService.RestartService:output_type -> aetherix.v1.RestartServiceResponse
-	15, // 35: aetherix.v1.ServiceService.ListReplicas:output_type -> aetherix.v1.ListReplicasResponse
-	17, // 36: aetherix.v1.ServiceService.ListDomains:output_type -> aetherix.v1.ListDomainsResponse
-	19, // 37: aetherix.v1.ServiceService.AddDomain:output_type -> aetherix.v1.AddDomainResponse
-	21, // 38: aetherix.v1.ServiceService.RemoveDomain:output_type -> aetherix.v1.RemoveDomainResponse
-	25, // 39: aetherix.v1.ServiceService.Exec:output_type -> aetherix.v1.ExecResponse
-	28, // [28:40] is the sub-list for method output_type
-	16, // [16:28] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	31, // 0: aetherix.v1.CreateServiceRequest.spec:type_name -> aetherix.v1.ServiceSpec
+	32, // 1: aetherix.v1.CreateServiceResponse.service:type_name -> aetherix.v1.Service
+	33, // 2: aetherix.v1.CreateServiceResponse.deployment:type_name -> aetherix.v1.Deployment
+	32, // 3: aetherix.v1.GetServiceResponse.service:type_name -> aetherix.v1.Service
+	34, // 4: aetherix.v1.GetServiceResponse.replicas:type_name -> aetherix.v1.Replica
+	35, // 5: aetherix.v1.GetServiceResponse.domains:type_name -> aetherix.v1.Domain
+	32, // 6: aetherix.v1.ListServicesResponse.services:type_name -> aetherix.v1.Service
+	31, // 7: aetherix.v1.UpdateServiceRequest.spec:type_name -> aetherix.v1.ServiceSpec
+	32, // 8: aetherix.v1.UpdateServiceResponse.service:type_name -> aetherix.v1.Service
+	32, // 9: aetherix.v1.ScaleServiceResponse.service:type_name -> aetherix.v1.Service
+	32, // 10: aetherix.v1.SleepServiceResponse.service:type_name -> aetherix.v1.Service
+	32, // 11: aetherix.v1.WakeServiceResponse.service:type_name -> aetherix.v1.Service
+	34, // 12: aetherix.v1.ListReplicasResponse.replicas:type_name -> aetherix.v1.Replica
+	35, // 13: aetherix.v1.ListDomainsResponse.domains:type_name -> aetherix.v1.Domain
+	35, // 14: aetherix.v1.AddDomainResponse.domain:type_name -> aetherix.v1.Domain
+	30, // 15: aetherix.v1.ExecStart.env:type_name -> aetherix.v1.ExecStart.EnvEntry
+	26, // 16: aetherix.v1.ExecRequest.start:type_name -> aetherix.v1.ExecStart
+	27, // 17: aetherix.v1.ExecRequest.resize:type_name -> aetherix.v1.ExecResize
+	0,  // 18: aetherix.v1.ServiceService.CreateService:input_type -> aetherix.v1.CreateServiceRequest
+	2,  // 19: aetherix.v1.ServiceService.GetService:input_type -> aetherix.v1.GetServiceRequest
+	4,  // 20: aetherix.v1.ServiceService.ListServices:input_type -> aetherix.v1.ListServicesRequest
+	6,  // 21: aetherix.v1.ServiceService.UpdateService:input_type -> aetherix.v1.UpdateServiceRequest
+	8,  // 22: aetherix.v1.ServiceService.DeleteService:input_type -> aetherix.v1.DeleteServiceRequest
+	10, // 23: aetherix.v1.ServiceService.ScaleService:input_type -> aetherix.v1.ScaleServiceRequest
+	12, // 24: aetherix.v1.ServiceService.RestartService:input_type -> aetherix.v1.RestartServiceRequest
+	14, // 25: aetherix.v1.ServiceService.SleepService:input_type -> aetherix.v1.SleepServiceRequest
+	16, // 26: aetherix.v1.ServiceService.WakeService:input_type -> aetherix.v1.WakeServiceRequest
+	18, // 27: aetherix.v1.ServiceService.ListReplicas:input_type -> aetherix.v1.ListReplicasRequest
+	20, // 28: aetherix.v1.ServiceService.ListDomains:input_type -> aetherix.v1.ListDomainsRequest
+	22, // 29: aetherix.v1.ServiceService.AddDomain:input_type -> aetherix.v1.AddDomainRequest
+	24, // 30: aetherix.v1.ServiceService.RemoveDomain:input_type -> aetherix.v1.RemoveDomainRequest
+	28, // 31: aetherix.v1.ServiceService.Exec:input_type -> aetherix.v1.ExecRequest
+	1,  // 32: aetherix.v1.ServiceService.CreateService:output_type -> aetherix.v1.CreateServiceResponse
+	3,  // 33: aetherix.v1.ServiceService.GetService:output_type -> aetherix.v1.GetServiceResponse
+	5,  // 34: aetherix.v1.ServiceService.ListServices:output_type -> aetherix.v1.ListServicesResponse
+	7,  // 35: aetherix.v1.ServiceService.UpdateService:output_type -> aetherix.v1.UpdateServiceResponse
+	9,  // 36: aetherix.v1.ServiceService.DeleteService:output_type -> aetherix.v1.DeleteServiceResponse
+	11, // 37: aetherix.v1.ServiceService.ScaleService:output_type -> aetherix.v1.ScaleServiceResponse
+	13, // 38: aetherix.v1.ServiceService.RestartService:output_type -> aetherix.v1.RestartServiceResponse
+	15, // 39: aetherix.v1.ServiceService.SleepService:output_type -> aetherix.v1.SleepServiceResponse
+	17, // 40: aetherix.v1.ServiceService.WakeService:output_type -> aetherix.v1.WakeServiceResponse
+	19, // 41: aetherix.v1.ServiceService.ListReplicas:output_type -> aetherix.v1.ListReplicasResponse
+	21, // 42: aetherix.v1.ServiceService.ListDomains:output_type -> aetherix.v1.ListDomainsResponse
+	23, // 43: aetherix.v1.ServiceService.AddDomain:output_type -> aetherix.v1.AddDomainResponse
+	25, // 44: aetherix.v1.ServiceService.RemoveDomain:output_type -> aetherix.v1.RemoveDomainResponse
+	29, // 45: aetherix.v1.ServiceService.Exec:output_type -> aetherix.v1.ExecResponse
+	32, // [32:46] is the sub-list for method output_type
+	18, // [18:32] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_aetherix_v1_service_proto_init() }
@@ -1704,12 +1902,12 @@ func file_aetherix_v1_service_proto_init() {
 		return
 	}
 	file_aetherix_v1_types_proto_init()
-	file_aetherix_v1_service_proto_msgTypes[24].OneofWrappers = []any{
+	file_aetherix_v1_service_proto_msgTypes[28].OneofWrappers = []any{
 		(*ExecRequest_Start)(nil),
 		(*ExecRequest_Stdin)(nil),
 		(*ExecRequest_Resize)(nil),
 	}
-	file_aetherix_v1_service_proto_msgTypes[25].OneofWrappers = []any{
+	file_aetherix_v1_service_proto_msgTypes[29].OneofWrappers = []any{
 		(*ExecResponse_Stdout)(nil),
 		(*ExecResponse_Stderr)(nil),
 		(*ExecResponse_ExitCode)(nil),
@@ -1720,7 +1918,7 @@ func file_aetherix_v1_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_aetherix_v1_service_proto_rawDesc), len(file_aetherix_v1_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   27,
+			NumMessages:   31,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

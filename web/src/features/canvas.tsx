@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Background, BackgroundVariant, Controls, Handle, MarkerType, Position, ReactFlow, useEdgesState, useNodesState, type Connection, type Edge, type Node, type NodeProps } from '@xyflow/react'
-import { Box, Container, GitBranch, Globe } from 'lucide-react'
+import { Box, Container, GitBranch, Globe, Moon } from 'lucide-react'
 import type { Domain, Replica, Service, Variable } from '@/gen/aetherix/v1/types_pb'
 import { ReplicaState } from '@/gen/aetherix/v1/types_pb'
 import { Button } from '@/components/ui/button'
@@ -25,6 +25,10 @@ export interface ServiceNodeData extends Record<string, unknown> {
 type ServiceNode = Node<ServiceNodeData, 'service'>
 
 export function serviceHealth(s: Service, replicas: Replica[]): { tone: Tone; label: string } {
+  // Sleeping is an explicit runtime state, not a count: the spec still asks for
+  // replicas but the app is deliberately scaled to zero. Report it distinctly
+  // instead of the ambiguous "0/0 running".
+  if (s.sleep?.sleeping) return { tone: 'info', label: 'sleeping' }
   const desired = s.spec?.replicas ?? 0
   const running = replicas.filter((r) => r.state === ReplicaState.RUNNING).length
   if (!s.activeDeploymentId && !replicas.length) return { tone: 'neutral', label: 'not deployed' }
@@ -38,9 +42,10 @@ export function serviceHealth(s: Service, replicas: Replica[]): { tone: Tone; la
 function ServiceNodeView({ data }: NodeProps<ServiceNode>) {
   const { service: s, replicas, domain } = data
   const h = serviceHealth(s, replicas)
+  const sleeping = !!s.sleep?.sleeping
   const gh = s.spec?.source?.github
   return (
-    <div className={cn('w-64 cursor-pointer rounded-lg border bg-card p-3 shadow-sm transition-shadow hover:shadow-md', data.selected && 'border-primary ring-2 ring-primary/40')}>
+    <div className={cn('w-64 cursor-pointer rounded-lg border bg-card p-3 shadow-sm transition-shadow hover:shadow-md', data.selected && 'border-primary ring-2 ring-primary/40', sleeping && 'border-primary/40')} data-sleeping={sleeping || undefined}>
       <Handle type="target" position={Position.Left} className="!size-2.5 !border-2 !border-background !bg-muted-foreground" title="Referenced by other services" />
       <div className="flex items-center gap-2">
         <div className="grid size-7 place-items-center rounded-md bg-muted">{gh ? <GitBranch className="size-4" /> : s.spec?.source?.image ? <Container className="size-4" /> : <Box className="size-4" />}</div>
@@ -49,9 +54,9 @@ function ServiceNodeView({ data }: NodeProps<ServiceNode>) {
           <div className="truncate text-[11px] text-muted-foreground">{gh ? `${gh.repo}@${gh.branch}` : s.spec?.source?.image || s.spec?.image}</div>
         </div>
       </div>
-      <div className="mt-3 flex items-center gap-1.5 text-xs">
-        <Dot tone={h.tone} pulse={h.tone === 'info'} />
-        <span className="text-muted-foreground">{h.label}</span>
+      <div className="mt-3 flex items-center gap-1.5 text-xs" data-testid={`service-status-${s.id}`} title={sleeping ? (s.sleep?.message || 'Scaled to zero while idle — the next request wakes it') : undefined}>
+        {sleeping ? <Moon className="size-3.5 shrink-0 text-primary" aria-hidden /> : <Dot tone={h.tone} pulse={h.tone === 'info'} />}
+        <span className={cn('text-muted-foreground', sleeping && 'font-medium text-primary')}>{h.label}</span>
       </div>
       {domain && (
         <div className="mt-1.5 flex items-center gap-1.5 truncate text-[11px] text-muted-foreground"><Globe className="size-3" />{domain.hostname}</div>

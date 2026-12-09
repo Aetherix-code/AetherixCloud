@@ -22,7 +22,10 @@ import {
   ProjectSchema,
   ReplicaSchema,
   ReplicaState,
+  ServiceMode,
   ServiceSchema,
+  SleepPolicySchema,
+  SleepStateSchema,
   UserSchema,
   VariableSchema,
   type Deployment,
@@ -97,6 +100,12 @@ const APP_LINES = [
 
 export function createMockTransport(): Transport {
   const db: MockDB = seed()
+  // Sleep is opt-in per service. Seed the (disabled) policy so the settings UI
+  // always has a concrete policy object to edit, like the real API does after
+  // NormalizeSpec.
+  for (const s of db.services) {
+    if (s.spec && !s.spec.sleep) s.spec.sleep = create(SleepPolicySchema, {})
+  }
   const emit: ((e: Event) => void)[] = []
   const nid = (p: string) => `${p}_${++db.seq}`
   const pushEvent = (type: string, subjectId: string, message: string) => {
@@ -131,6 +140,18 @@ export function createMockTransport(): Transport {
     }))
   }
   const svcOf = (id: string): Service => db.services.find((s) => s.id === id) ?? (() => { throw notFound('service', id) })()
+  /** Flip the runtime sleep state the same way internal/sleep.SetSleeping does. */
+  const setSleeping = (s: Service, sleeping: boolean, message: string) => {
+    const now = timestampNow()
+    s.sleep = create(SleepStateSchema, {
+      sleeping,
+      // Sleeping keeps the last activity timestamp; waking records a fresh one.
+      lastActivity: sleeping ? s.sleep?.lastActivity ?? now : now,
+      sleptAt: sleeping ? now : undefined,
+      message,
+    })
+    s.updatedAt = now
+  }
   const mach = (ref: string) => db.machines.find((m) => m.id === ref || m.name === ref) ?? (() => { throw notFound('machine', ref) })()
   const proj = (ref: string) => db.projects.find((p) => p.id === ref || p.name === ref) ?? (() => { throw notFound('project', ref) })()
   const prodEnv = (projectId: string) => db.environments.find((e) => e.projectId === projectId && !e.ephemeral)
@@ -228,6 +249,8 @@ export function createMockTransport(): Transport {
 
   function newDeployment(serviceId: string, sha: string, message: string, previous?: string, digest?: string): Deployment {
     const s = svcOf(serviceId)
+    // Deploying (including rollback and push-triggered deploys) wakes a sleeping service.
+    if (s.sleep?.sleeping) setSleeping(s, false, 'Woken by deployment')
     const d = create(DeploymentSchema, {
       id: nid('dep'),
       serviceId,
@@ -493,6 +516,10 @@ export function createMockTransport(): Transport {
         const env = db.environments.find((e) => e.id === r.environment || e.name === r.environment) ?? prodEnv(p.id)
         const s = create(ServiceSchema, { id: nid('svc'), projectId: p.id, environmentId: env?.id ?? '', name: r.name, spec: r.spec, createdAt: timestampNow(), updatedAt: timestampNow() })
         if (s.spec && !s.spec.replicas) s.spec.replicas = 1
+        if (s.spec && !s.spec.sleep) s.spec.sleep = create(SleepPolicySchema, {})
+        if (s.spec?.sleep?.enabled && s.spec.mode === ServiceMode.GLOBAL) {
+          throw new ConnectError('global services cannot sleep', Code.InvalidArgument)
+        }
         db.services.push(s)
         const templateSecrets: Record<string, string[]> = {
           postgres: ['POSTGRES_PASSWORD'],
@@ -512,13 +539,21 @@ export function createMockTransport(): Transport {
       },
       updateService: (r) => {
         const s = svcOf(r.serviceId)
+        const camel = (n: string) => n.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())
+        const src = r.spec as unknown as Record<string, unknown> | undefined
+        // Validate the policy before mutating, like the real API.
+        const touchesSleep = !!r.spec && (r.updateMask.length === 0 || r.updateMask.some((m) => camel(m) === 'sleep'))
+        const nextSleep = (touchesSleep ? src?.sleep : s.spec?.sleep) as { enabled?: boolean } | undefined
+        if (nextSleep?.enabled && s.spec?.mode === ServiceMode.GLOBAL) {
+          throw new ConnectError('global services cannot sleep', Code.InvalidArgument)
+        }
         if (r.spec && s.spec) {
-          const camel = (n: string) => n.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())
           const target = s.spec as unknown as Record<string, unknown>
-          const src = r.spec as unknown as Record<string, unknown>
-          if (r.updateMask.length) for (const m of r.updateMask) target[camel(m)] = src[camel(m)]
+          if (r.updateMask.length) for (const m of r.updateMask) target[camel(m)] = src![camel(m)]
           else s.spec = r.spec
         } else if (r.spec) s.spec = r.spec
+        // Disabling the policy clears a sleeping runtime state.
+        if (!s.spec?.sleep?.enabled && s.sleep?.sleeping) setSleeping(s, false, 'Sleep disabled')
         s.updatedAt = timestampNow()
         return { service: s }
       },
@@ -529,11 +564,31 @@ export function createMockTransport(): Transport {
       scaleService: (r) => {
         const s = svcOf(r.serviceId)
         if (s.spec) s.spec.replicas = r.replicas
+        // Scaling a sleeping service wakes it, matching the real API.
+        if (s.sleep?.sleeping) setSleeping(s, false, 'Woken by scale')
         return { service: s }
       },
       restartService: (r) => {
-        pushEvent('service.restart', r.serviceId, `${svcOf(r.serviceId).name} restarted`)
+        const s = svcOf(r.serviceId)
+        if (s.sleep?.sleeping) setSleeping(s, false, 'Woken by restart')
+        pushEvent('service.restart', s.id, `${s.name} restarted`)
         return {}
+      },
+      sleepService: (r) => {
+        const s = svcOf(r.serviceId)
+        if (!s.spec?.sleep?.enabled) {
+          throw new ConnectError('enable sleep in Settings first', Code.FailedPrecondition)
+        }
+        if (s.spec.mode === ServiceMode.GLOBAL) {
+          throw new ConnectError('global services cannot sleep', Code.InvalidArgument)
+        }
+        if (!s.sleep?.sleeping) setSleeping(s, true, 'Sleeping (manual)')
+        return { service: s }
+      },
+      wakeService: (r) => {
+        const s = svcOf(r.serviceId)
+        if (s.sleep?.sleeping) setSleeping(s, false, 'Woken')
+        return { service: s }
       },
       listReplicas: (r) => ({
         replicas: currentReplicas(db.replicas.filter((x) => (!r.serviceId || x.serviceId === r.serviceId) && (!r.machineId || x.machineId === r.machineId))),

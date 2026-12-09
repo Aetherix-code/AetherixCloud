@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, Check, Copy, Globe, HardDrive, Hammer, Pencil, Plus, RotateCw, Trash2 } from 'lucide-react'
+import { AlertTriangle, Check, Copy, Globe, HardDrive, Hammer, Moon, Pencil, Plus, RotateCw, Trash2 } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -10,21 +10,34 @@ import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { VolumeFields } from '@/features/volume-form'
 import { GitHubBranchPicker } from '@/features/github-branch-picker'
-import { DeployStrategy, PortProtocol, ReplicaState, type Domain, type Replica, type Service, type ServicePort, type ServiceSpec, type VolumeMount } from '@/gen/aetherix/v1/types_pb'
+import { DeployStrategy, PortProtocol, ReplicaState, ServiceMode, type Domain, type Replica, type Service, type ServicePort, type ServiceSpec, type VolumeMount } from '@/gen/aetherix/v1/types_pb'
 import { api } from '@/lib/api'
 import { guessHttpPort, guessHttpPortSource } from '@/lib/ports'
 import { keys, useAction, useMachines, useProject } from '@/lib/queries'
 import { detectPlan, loadBuildPlan } from '@/lib/railpack'
 import { emptyVolume, volumeFromSpec, volumeToSpec, volumeValid, type VolumeDraft } from '@/lib/volumes'
-import { copy, dnsLabel, formatBytes, tsDate } from '@/lib/utils'
+import { copy, dnsLabel, formatBytes, timeAgo, tsDate } from '@/lib/utils'
 
-function Section({ title, description, children, icon }: { title: string; description?: string; children: React.ReactNode; icon?: React.ReactNode }) {
+function Section({ title, description, children, icon, testId }: { title: string; description?: string; children: React.ReactNode; icon?: React.ReactNode; testId?: string }) {
   return (
-    <Card>
+    <Card data-testid={testId}>
       <CardHeader><CardTitle className="flex items-center gap-2">{icon}{title}</CardTitle>{description && <CardDescription>{description}</CardDescription>}</CardHeader>
       <CardContent className="space-y-4">{children}</CardContent>
     </Card>
   )
+}
+
+/** Default idle window when the policy leaves idle_minutes at 0. */
+export const DEFAULT_IDLE_MINUTES = 15
+export const MIN_IDLE_MINUTES = 1
+export const MAX_IDLE_MINUTES = 1440
+
+/** Clamp the idle window to the range the API accepts (0 falls back to the default). */
+export function normalizeIdleMinutes(minutes: number): number {
+  if (!Number.isFinite(minutes)) return DEFAULT_IDLE_MINUTES
+  const n = Math.round(minutes)
+  if (n <= 0) return DEFAULT_IDLE_MINUTES
+  return Math.min(MAX_IDLE_MINUTES, Math.max(MIN_IDLE_MINUTES, n))
 }
 
 /** Partial spec update using proto field names in the update mask. */
@@ -49,6 +62,7 @@ export function SettingsTab({ service, replicas, domains }: { service: Service; 
       <BuildSection service={service} />
       <PortsSection service={service} />
       <ScalingSection service={service} replicas={replicas} />
+      <SleepSection service={service} domains={domains} />
       <ReschedulableSection service={service} replicas={replicas} />
       <DomainsSection service={service} domains={domains} />
       <VolumesSection service={service} />
@@ -421,6 +435,121 @@ function ScalingSection({ service, replicas: reps }: { service: Service; replica
       </div>
       <div className="flex justify-end">
         <Button size="sm" variant="secondary" disabled={save.isPending} onClick={() => save.mutate({ mask: ['strategy', 'placement'], spec: { strategy, placement: { ...spec?.placement, machines: machines.split(',').map((x) => x.trim()).filter(Boolean) } } })}>Save</Button>
+      </div>
+    </Section>
+  )
+}
+
+function SleepSection({ service, domains }: { service: Service; domains: Domain[] }) {
+  const saved = service.spec?.sleep
+  const savedEnabled = !!saved?.enabled
+  const savedIdle = normalizeIdleMinutes(saved?.idleMinutes ?? 0)
+  // Remount after the persisted policy changes so the form does not keep a
+  // stale draft (e.g. after Save or an update from the API).
+  return <SleepSectionForm key={`${savedEnabled}:${savedIdle}`} service={service} domains={domains} />
+}
+
+function SleepSectionForm({ service, domains }: { service: Service; domains: Domain[] }) {
+  const saved = service.spec?.sleep
+  const savedEnabled = !!saved?.enabled
+  const savedIdle = normalizeIdleMinutes(saved?.idleMinutes ?? 0)
+  const [enabled, setEnabled] = useState(savedEnabled)
+  const [idle, setIdle] = useState(savedIdle)
+  const state = service.sleep
+  const sleeping = !!state?.sleeping
+  const global = service.spec?.mode === ServiceMode.GLOBAL
+  const hasDomain = domains.length > 0
+  const idleValid = Number.isFinite(idle) && idle >= MIN_IDLE_MINUTES && idle <= MAX_IDLE_MINUTES
+  const dirty = enabled !== savedEnabled || (enabled && idle !== savedIdle)
+  const invalidate = [keys.service(service.id), ['project'], ['replicas'], keys.deployments(service.id)]
+  const save = useSpecUpdate(service)
+  const sleepNow = useAction(() => api.services.sleepService({ serviceId: service.id }), { invalidate, success: 'App is sleeping' })
+  const wake = useAction(() => api.services.wakeService({ serviceId: service.id }), { invalidate, success: 'App is awake' })
+  const pending = save.isPending || sleepNow.isPending || wake.isPending
+  const savePolicy = () =>
+    save.mutate({
+      mask: ['sleep'],
+      spec: { sleep: { enabled, idleMinutes: enabled ? normalizeIdleMinutes(idle) : savedIdle } },
+    })
+  return (
+    <Section
+      title="Sleep"
+      icon={<Moon className="size-4" />}
+      description="Opt-in scale-to-zero. A sleeping app stays deployed and configured but runs zero replicas until something wakes it."
+      testId="sleep-section"
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 space-y-1">
+          <div className="text-sm font-medium">Scale to zero when idle</div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Only for replicated HTTP services with a domain. The first request after the idle window wakes the app; active requests keep it awake.
+          </p>
+        </div>
+        <Switch
+          checked={enabled}
+          onCheckedChange={setEnabled}
+          aria-label="Scale to zero when idle"
+          disabled={pending || global}
+        />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 sm:items-start">
+        <Field label="Idle minutes" hint={`${MIN_IDLE_MINUTES}–${MAX_IDLE_MINUTES} minutes; ${DEFAULT_IDLE_MINUTES} is the default.`}>
+          <Input
+            type="number"
+            min={MIN_IDLE_MINUTES}
+            max={MAX_IDLE_MINUTES}
+            step={1}
+            inputMode="numeric"
+            value={idle}
+            onChange={(e) => setIdle(Number(e.target.value))}
+            aria-label="Idle minutes"
+            disabled={!enabled || pending || global}
+            className="w-28"
+          />
+        </Field>
+        <div className="flex flex-wrap items-end gap-2 sm:justify-end">
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={pending || !savedEnabled || global || sleeping}
+            onClick={() => sleepNow.mutate(undefined)}
+          >
+            <Moon />Sleep now
+          </Button>
+          <Button size="sm" variant="secondary" disabled={pending || !sleeping} onClick={() => wake.mutate(undefined)}>
+            Wake
+          </Button>
+        </div>
+      </div>
+      <div role="status" aria-label="Sleep state" className="space-y-2 rounded-md border bg-muted/30 p-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone={sleeping ? 'info' : 'success'}>{sleeping ? 'Sleeping' : 'Awake'}</Badge>
+          {state?.message && <span className="text-xs text-muted-foreground">{state.message}</span>}
+        </div>
+        <dl className="grid gap-x-4 gap-y-1 text-xs text-muted-foreground sm:grid-cols-2">
+          <div className="flex gap-1.5"><dt>Last activity</dt><dd className="text-foreground">{timeAgo(state?.lastActivity)}</dd></div>
+          <div className="flex gap-1.5"><dt>Last slept</dt><dd className="text-foreground">{timeAgo(state?.sleptAt)}</dd></div>
+        </dl>
+      </div>
+      {global && (
+        <p className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 p-2.5 text-xs">
+          <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warning" />
+          Global services run on every machine and cannot sleep. Sleep is only available for replicated services.
+        </p>
+      )}
+      {!global && !hasDomain && (
+        <p className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 p-2.5 text-xs">
+          <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warning" />
+          This service has no domain yet. Sleep is meant for HTTP services with a domain — without one, only the Wake button can bring it back.
+        </p>
+      )}
+      {enabled && !savedEnabled && (
+        <p className="text-right text-xs text-muted-foreground">Save the policy to turn on manual sleep.</p>
+      )}
+      <div className="flex justify-end">
+        <Button size="sm" disabled={!dirty || !idleValid || pending || global} onClick={savePolicy}>
+          {save.isPending ? 'Saving…' : 'Save sleep settings'}
+        </Button>
       </div>
     </Section>
   )

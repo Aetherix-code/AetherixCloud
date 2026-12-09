@@ -85,6 +85,8 @@ func runIngress(ctx context.Context, deps *daemon.Deps, sh *ingress.StorageHandl
 		domain = cl.Domain
 	}
 	opts := ingress.OptionsFromEnv(os.Getenv, domain)
+	opts.WakeAddr = deps.SleepProxyAddr
+	opts.WakeToken = deps.SleepProxyToken
 	if ingress.HasStorageModule(ctx, bin) {
 		opts.Storage = &ingress.StorageRef{
 			Endpoint: fmt.Sprintf("http://127.0.0.1:%d%s", cluster.DefaultMeshAPIPort, ingress.StoragePath),

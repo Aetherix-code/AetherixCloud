@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file aetherix/v1/service.proto.
  */
 export const file_aetherix_v1_service: GenFile = /*@__PURE__*/
-  fileDesc("ChlhZXRoZXJpeC92MS9zZXJ2aWNlLnByb3RvEgthZXRoZXJpeC52MSKUAQoUQ3JlYXRlU2VydmljZVJlcXVlc3QSDwoHcHJvamVjdBgBIAEoCRITCgtlbnZpcm9ubWVudBgCIAEoCRIMCgRuYW1lGAMgASgJEiYKBHNwZWMYBCABKAsyGC5hZXRoZXJpeC52MS5TZXJ2aWNlU3BlYxIOCgZkZXBsb3kYBSABKAgSEAoIdGVtcGxhdGUYBiABKAkihgEKFUNyZWF0ZVNlcnZpY2VSZXNwb25zZRIlCgdzZXJ2aWNlGAEgASgLMhQuYWV0aGVyaXgudjEuU2VydmljZRIrCgpkZXBsb3ltZW50GAIgASgLMhcuYWV0aGVyaXgudjEuRGVwbG95bWVudBIZChFnZW5lcmF0ZWRfc2VjcmV0cxgDIAMoCSJKChFHZXRTZXJ2aWNlUmVxdWVzdBIPCgdzZXJ2aWNlGAEgASgJEg8KB3Byb2plY3QYAiABKAkSEwoLZW52aXJvbm1lbnQYAyABKAkiiQEKEkdldFNlcnZpY2VSZXNwb25zZRIlCgdzZXJ2aWNlGAEgASgLMhQuYWV0aGVyaXgudjEuU2VydmljZRImCghyZXBsaWNhcxgCIAMoCzIULmFldGhlcml4LnYxLlJlcGxpY2ESJAoHZG9tYWlucxgDIAMoCzITLmFldGhlcml4LnYxLkRvbWFpbiI7ChNMaXN0U2VydmljZXNSZXF1ZXN0Eg8KB3Byb2plY3QYASABKAkSEwoLZW52aXJvbm1lbnQYAiABKAkiPgoUTGlzdFNlcnZpY2VzUmVzcG9uc2USJgoIc2VydmljZXMYASADKAsyFC5hZXRoZXJpeC52MS5TZXJ2aWNlImcKFFVwZGF0ZVNlcnZpY2VSZXF1ZXN0EhIKCnNlcnZpY2VfaWQYASABKAkSJgoEc3BlYxgCIAEoCzIYLmFldGhlcml4LnYxLlNlcnZpY2VTcGVjEhMKC3VwZGF0ZV9tYXNrGAMgAygJIj4KFVVwZGF0ZVNlcnZpY2VSZXNwb25zZRIlCgdzZXJ2aWNlGAEgASgLMhQuYWV0aGVyaXgudjEuU2VydmljZSI7ChREZWxldGVTZXJ2aWNlUmVxdWVzdBISCgpzZXJ2aWNlX2lkGAEgASgJEg8KB2NvbmZpcm0YAiABKAgiFwoVRGVsZXRlU2VydmljZVJlc3BvbnNlIjsKE1NjYWxlU2VydmljZVJlcXVlc3QSEgoKc2VydmljZV9pZBgBIAEoCRIQCghyZXBsaWNhcxgCIAEoBSI9ChRTY2FsZVNlcnZpY2VSZXNwb25zZRIlCgdzZXJ2aWNlGAEgASgLMhQuYWV0aGVyaXgudjEuU2VydmljZSIrChVSZXN0YXJ0U2VydmljZVJlcXVlc3QSEgoKc2VydmljZV9pZBgBIAEoCSIYChZSZXN0YXJ0U2VydmljZVJlc3BvbnNlIj0KE0xpc3RSZXBsaWNhc1JlcXVlc3QSEgoKc2VydmljZV9pZBgBIAEoCRISCgptYWNoaW5lX2lkGAIgASgJIj4KFExpc3RSZXBsaWNhc1Jlc3BvbnNlEiYKCHJlcGxpY2FzGAEgAygLMhQuYWV0aGVyaXgudjEuUmVwbGljYSIoChJMaXN0RG9tYWluc1JlcXVlc3QSEgoKc2VydmljZV9pZBgBIAEoCSI7ChNMaXN0RG9tYWluc1Jlc3BvbnNlEiQKB2RvbWFpbnMYASADKAsyEy5hZXRoZXJpeC52MS5Eb21haW4iRgoQQWRkRG9tYWluUmVxdWVzdBISCgpzZXJ2aWNlX2lkGAEgASgJEhAKCGhvc3RuYW1lGAIgASgJEgwKBHBvcnQYAyABKAUiSwoRQWRkRG9tYWluUmVzcG9uc2USIwoGZG9tYWluGAEgASgLMhMuYWV0aGVyaXgudjEuRG9tYWluEhEKCWRuc19oaW50cxgCIAMoCSIoChNSZW1vdmVEb21haW5SZXF1ZXN0EhEKCWRvbWFpbl9pZBgBIAEoCSIWChRSZW1vdmVEb21haW5SZXNwb25zZSLWAQoJRXhlY1N0YXJ0EhIKCnNlcnZpY2VfaWQYASABKAkSEgoKcmVwbGljYV9pZBgCIAEoCRIPCgdjb21tYW5kGAMgAygJEgsKA3R0eRgEIAEoCBINCgVzdGRpbhgFIAEoCBIMCgRyb3dzGAYgASgFEgwKBGNvbHMYByABKAUSLAoDZW52GAggAygLMh8uYWV0aGVyaXgudjEuRXhlY1N0YXJ0LkVudkVudHJ5GioKCEVudkVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiKAoKRXhlY1Jlc2l6ZRIMCgRyb3dzGAEgASgFEgwKBGNvbHMYAiABKAUieQoLRXhlY1JlcXVlc3QSJwoFc3RhcnQYASABKAsyFi5hZXRoZXJpeC52MS5FeGVjU3RhcnRIABIPCgVzdGRpbhgCIAEoDEgAEikKBnJlc2l6ZRgDIAEoCzIXLmFldGhlcml4LnYxLkV4ZWNSZXNpemVIAEIFCgNtc2ciTgoMRXhlY1Jlc3BvbnNlEhAKBnN0ZG91dBgBIAEoDEgAEhAKBnN0ZGVychgCIAEoDEgAEhMKCWV4aXRfY29kZRgDIAEoBUgAQgUKA21zZzL1BwoOU2VydmljZVNlcnZpY2USVgoNQ3JlYXRlU2VydmljZRIhLmFldGhlcml4LnYxLkNyZWF0ZVNlcnZpY2VSZXF1ZXN0GiIuYWV0aGVyaXgudjEuQ3JlYXRlU2VydmljZVJlc3BvbnNlEk0KCkdldFNlcnZpY2USHi5hZXRoZXJpeC52MS5HZXRTZXJ2aWNlUmVxdWVzdBofLmFldGhlcml4LnYxLkdldFNlcnZpY2VSZXNwb25zZRJTCgxMaXN0U2VydmljZXMSIC5hZXRoZXJpeC52MS5MaXN0U2VydmljZXNSZXF1ZXN0GiEuYWV0aGVyaXgudjEuTGlzdFNlcnZpY2VzUmVzcG9uc2USVgoNVXBkYXRlU2VydmljZRIhLmFldGhlcml4LnYxLlVwZGF0ZVNlcnZpY2VSZXF1ZXN0GiIuYWV0aGVyaXgudjEuVXBkYXRlU2VydmljZVJlc3BvbnNlElYKDURlbGV0ZVNlcnZpY2USIS5hZXRoZXJpeC52MS5EZWxldGVTZXJ2aWNlUmVxdWVzdBoiLmFldGhlcml4LnYxLkRlbGV0ZVNlcnZpY2VSZXNwb25zZRJTCgxTY2FsZVNlcnZpY2USIC5hZXRoZXJpeC52MS5TY2FsZVNlcnZpY2VSZXF1ZXN0GiEuYWV0aGVyaXgudjEuU2NhbGVTZXJ2aWNlUmVzcG9uc2USWQoOUmVzdGFydFNlcnZpY2USIi5hZXRoZXJpeC52MS5SZXN0YXJ0U2VydmljZVJlcXVlc3QaIy5hZXRoZXJpeC52MS5SZXN0YXJ0U2VydmljZVJlc3BvbnNlElMKDExpc3RSZXBsaWNhcxIgLmFldGhlcml4LnYxLkxpc3RSZXBsaWNhc1JlcXVlc3QaIS5hZXRoZXJpeC52MS5MaXN0UmVwbGljYXNSZXNwb25zZRJQCgtMaXN0RG9tYWlucxIfLmFldGhlcml4LnYxLkxpc3REb21haW5zUmVxdWVzdBogLmFldGhlcml4LnYxLkxpc3REb21haW5zUmVzcG9uc2USSgoJQWRkRG9tYWluEh0uYWV0aGVyaXgudjEuQWRkRG9tYWluUmVxdWVzdBoeLmFldGhlcml4LnYxLkFkZERvbWFpblJlc3BvbnNlElMKDFJlbW92ZURvbWFpbhIgLmFldGhlcml4LnYxLlJlbW92ZURvbWFpblJlcXVlc3QaIS5hZXRoZXJpeC52MS5SZW1vdmVEb21haW5SZXNwb25zZRI/CgRFeGVjEhguYWV0aGVyaXgudjEuRXhlY1JlcXVlc3QaGS5hZXRoZXJpeC52MS5FeGVjUmVzcG9uc2UoATABYgZwcm90bzM", [file_aetherix_v1_types]);
+  fileDesc("ChlhZXRoZXJpeC92MS9zZXJ2aWNlLnByb3RvEgthZXRoZXJpeC52MSKUAQoUQ3JlYXRlU2VydmljZVJlcXVlc3QSDwoHcHJvamVjdBgBIAEoCRITCgtlbnZpcm9ubWVudBgCIAEoCRIMCgRuYW1lGAMgASgJEiYKBHNwZWMYBCABKAsyGC5hZXRoZXJpeC52MS5TZXJ2aWNlU3BlYxIOCgZkZXBsb3kYBSABKAgSEAoIdGVtcGxhdGUYBiABKAkihgEKFUNyZWF0ZVNlcnZpY2VSZXNwb25zZRIlCgdzZXJ2aWNlGAEgASgLMhQuYWV0aGVyaXgudjEuU2VydmljZRIrCgpkZXBsb3ltZW50GAIgASgLMhcuYWV0aGVyaXgudjEuRGVwbG95bWVudBIZChFnZW5lcmF0ZWRfc2VjcmV0cxgDIAMoCSJKChFHZXRTZXJ2aWNlUmVxdWVzdBIPCgdzZXJ2aWNlGAEgASgJEg8KB3Byb2plY3QYAiABKAkSEwoLZW52aXJvbm1lbnQYAyABKAkiiQEKEkdldFNlcnZpY2VSZXNwb25zZRIlCgdzZXJ2aWNlGAEgASgLMhQuYWV0aGVyaXgudjEuU2VydmljZRImCghyZXBsaWNhcxgCIAMoCzIULmFldGhlcml4LnYxLlJlcGxpY2ESJAoHZG9tYWlucxgDIAMoCzITLmFldGhlcml4LnYxLkRvbWFpbiI7ChNMaXN0U2VydmljZXNSZXF1ZXN0Eg8KB3Byb2plY3QYASABKAkSEwoLZW52aXJvbm1lbnQYAiABKAkiPgoUTGlzdFNlcnZpY2VzUmVzcG9uc2USJgoIc2VydmljZXMYASADKAsyFC5hZXRoZXJpeC52MS5TZXJ2aWNlImcKFFVwZGF0ZVNlcnZpY2VSZXF1ZXN0EhIKCnNlcnZpY2VfaWQYASABKAkSJgoEc3BlYxgCIAEoCzIYLmFldGhlcml4LnYxLlNlcnZpY2VTcGVjEhMKC3VwZGF0ZV9tYXNrGAMgAygJIj4KFVVwZGF0ZVNlcnZpY2VSZXNwb25zZRIlCgdzZXJ2aWNlGAEgASgLMhQuYWV0aGVyaXgudjEuU2VydmljZSI7ChREZWxldGVTZXJ2aWNlUmVxdWVzdBISCgpzZXJ2aWNlX2lkGAEgASgJEg8KB2NvbmZpcm0YAiABKAgiFwoVRGVsZXRlU2VydmljZVJlc3BvbnNlIjsKE1NjYWxlU2VydmljZVJlcXVlc3QSEgoKc2VydmljZV9pZBgBIAEoCRIQCghyZXBsaWNhcxgCIAEoBSI9ChRTY2FsZVNlcnZpY2VSZXNwb25zZRIlCgdzZXJ2aWNlGAEgASgLMhQuYWV0aGVyaXgudjEuU2VydmljZSIrChVSZXN0YXJ0U2VydmljZVJlcXVlc3QSEgoKc2VydmljZV9pZBgBIAEoCSIYChZSZXN0YXJ0U2VydmljZVJlc3BvbnNlIikKE1NsZWVwU2VydmljZVJlcXVlc3QSEgoKc2VydmljZV9pZBgBIAEoCSI9ChRTbGVlcFNlcnZpY2VSZXNwb25zZRIlCgdzZXJ2aWNlGAEgASgLMhQuYWV0aGVyaXgudjEuU2VydmljZSIoChJXYWtlU2VydmljZVJlcXVlc3QSEgoKc2VydmljZV9pZBgBIAEoCSI8ChNXYWtlU2VydmljZVJlc3BvbnNlEiUKB3NlcnZpY2UYASABKAsyFC5hZXRoZXJpeC52MS5TZXJ2aWNlIj0KE0xpc3RSZXBsaWNhc1JlcXVlc3QSEgoKc2VydmljZV9pZBgBIAEoCRISCgptYWNoaW5lX2lkGAIgASgJIj4KFExpc3RSZXBsaWNhc1Jlc3BvbnNlEiYKCHJlcGxpY2FzGAEgAygLMhQuYWV0aGVyaXgudjEuUmVwbGljYSIoChJMaXN0RG9tYWluc1JlcXVlc3QSEgoKc2VydmljZV9pZBgBIAEoCSI7ChNMaXN0RG9tYWluc1Jlc3BvbnNlEiQKB2RvbWFpbnMYASADKAsyEy5hZXRoZXJpeC52MS5Eb21haW4iRgoQQWRkRG9tYWluUmVxdWVzdBISCgpzZXJ2aWNlX2lkGAEgASgJEhAKCGhvc3RuYW1lGAIgASgJEgwKBHBvcnQYAyABKAUiSwoRQWRkRG9tYWluUmVzcG9uc2USIwoGZG9tYWluGAEgASgLMhMuYWV0aGVyaXgudjEuRG9tYWluEhEKCWRuc19oaW50cxgCIAMoCSIoChNSZW1vdmVEb21haW5SZXF1ZXN0EhEKCWRvbWFpbl9pZBgBIAEoCSIWChRSZW1vdmVEb21haW5SZXNwb25zZSLWAQoJRXhlY1N0YXJ0EhIKCnNlcnZpY2VfaWQYASABKAkSEgoKcmVwbGljYV9pZBgCIAEoCRIPCgdjb21tYW5kGAMgAygJEgsKA3R0eRgEIAEoCBINCgVzdGRpbhgFIAEoCBIMCgRyb3dzGAYgASgFEgwKBGNvbHMYByABKAUSLAoDZW52GAggAygLMh8uYWV0aGVyaXgudjEuRXhlY1N0YXJ0LkVudkVudHJ5GioKCEVudkVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiKAoKRXhlY1Jlc2l6ZRIMCgRyb3dzGAEgASgFEgwKBGNvbHMYAiABKAUieQoLRXhlY1JlcXVlc3QSJwoFc3RhcnQYASABKAsyFi5hZXRoZXJpeC52MS5FeGVjU3RhcnRIABIPCgVzdGRpbhgCIAEoDEgAEikKBnJlc2l6ZRgDIAEoCzIXLmFldGhlcml4LnYxLkV4ZWNSZXNpemVIAEIFCgNtc2ciTgoMRXhlY1Jlc3BvbnNlEhAKBnN0ZG91dBgBIAEoDEgAEhAKBnN0ZGVychgCIAEoDEgAEhMKCWV4aXRfY29kZRgDIAEoBUgAQgUKA21zZzKcCQoOU2VydmljZVNlcnZpY2USVgoNQ3JlYXRlU2VydmljZRIhLmFldGhlcml4LnYxLkNyZWF0ZVNlcnZpY2VSZXF1ZXN0GiIuYWV0aGVyaXgudjEuQ3JlYXRlU2VydmljZVJlc3BvbnNlEk0KCkdldFNlcnZpY2USHi5hZXRoZXJpeC52MS5HZXRTZXJ2aWNlUmVxdWVzdBofLmFldGhlcml4LnYxLkdldFNlcnZpY2VSZXNwb25zZRJTCgxMaXN0U2VydmljZXMSIC5hZXRoZXJpeC52MS5MaXN0U2VydmljZXNSZXF1ZXN0GiEuYWV0aGVyaXgudjEuTGlzdFNlcnZpY2VzUmVzcG9uc2USVgoNVXBkYXRlU2VydmljZRIhLmFldGhlcml4LnYxLlVwZGF0ZVNlcnZpY2VSZXF1ZXN0GiIuYWV0aGVyaXgudjEuVXBkYXRlU2VydmljZVJlc3BvbnNlElYKDURlbGV0ZVNlcnZpY2USIS5hZXRoZXJpeC52MS5EZWxldGVTZXJ2aWNlUmVxdWVzdBoiLmFldGhlcml4LnYxLkRlbGV0ZVNlcnZpY2VSZXNwb25zZRJTCgxTY2FsZVNlcnZpY2USIC5hZXRoZXJpeC52MS5TY2FsZVNlcnZpY2VSZXF1ZXN0GiEuYWV0aGVyaXgudjEuU2NhbGVTZXJ2aWNlUmVzcG9uc2USWQoOUmVzdGFydFNlcnZpY2USIi5hZXRoZXJpeC52MS5SZXN0YXJ0U2VydmljZVJlcXVlc3QaIy5hZXRoZXJpeC52MS5SZXN0YXJ0U2VydmljZVJlc3BvbnNlElMKDFNsZWVwU2VydmljZRIgLmFldGhlcml4LnYxLlNsZWVwU2VydmljZVJlcXVlc3QaIS5hZXRoZXJpeC52MS5TbGVlcFNlcnZpY2VSZXNwb25zZRJQCgtXYWtlU2VydmljZRIfLmFldGhlcml4LnYxLldha2VTZXJ2aWNlUmVxdWVzdBogLmFldGhlcml4LnYxLldha2VTZXJ2aWNlUmVzcG9uc2USUwoMTGlzdFJlcGxpY2FzEiAuYWV0aGVyaXgudjEuTGlzdFJlcGxpY2FzUmVxdWVzdBohLmFldGhlcml4LnYxLkxpc3RSZXBsaWNhc1Jlc3BvbnNlElAKC0xpc3REb21haW5zEh8uYWV0aGVyaXgudjEuTGlzdERvbWFpbnNSZXF1ZXN0GiAuYWV0aGVyaXgudjEuTGlzdERvbWFpbnNSZXNwb25zZRJKCglBZGREb21haW4SHS5hZXRoZXJpeC52MS5BZGREb21haW5SZXF1ZXN0Gh4uYWV0aGVyaXgudjEuQWRkRG9tYWluUmVzcG9uc2USUwoMUmVtb3ZlRG9tYWluEiAuYWV0aGVyaXgudjEuUmVtb3ZlRG9tYWluUmVxdWVzdBohLmFldGhlcml4LnYxLlJlbW92ZURvbWFpblJlc3BvbnNlEj8KBEV4ZWMSGC5hZXRoZXJpeC52MS5FeGVjUmVxdWVzdBoZLmFldGhlcml4LnYxLkV4ZWNSZXNwb25zZSgBMAFiBnByb3RvMw", [file_aetherix_v1_types]);
 
 /**
  * @generated from message aetherix.v1.CreateServiceRequest
@@ -349,6 +349,74 @@ export const RestartServiceResponseSchema: GenMessage<RestartServiceResponse> = 
   messageDesc(file_aetherix_v1_service, 13);
 
 /**
+ * @generated from message aetherix.v1.SleepServiceRequest
+ */
+export type SleepServiceRequest = Message<"aetherix.v1.SleepServiceRequest"> & {
+  /**
+   * @generated from field: string service_id = 1;
+   */
+  serviceId: string;
+};
+
+/**
+ * Describes the message aetherix.v1.SleepServiceRequest.
+ * Use `create(SleepServiceRequestSchema)` to create a new message.
+ */
+export const SleepServiceRequestSchema: GenMessage<SleepServiceRequest> = /*@__PURE__*/
+  messageDesc(file_aetherix_v1_service, 14);
+
+/**
+ * @generated from message aetherix.v1.SleepServiceResponse
+ */
+export type SleepServiceResponse = Message<"aetherix.v1.SleepServiceResponse"> & {
+  /**
+   * @generated from field: aetherix.v1.Service service = 1;
+   */
+  service?: Service | undefined;
+};
+
+/**
+ * Describes the message aetherix.v1.SleepServiceResponse.
+ * Use `create(SleepServiceResponseSchema)` to create a new message.
+ */
+export const SleepServiceResponseSchema: GenMessage<SleepServiceResponse> = /*@__PURE__*/
+  messageDesc(file_aetherix_v1_service, 15);
+
+/**
+ * @generated from message aetherix.v1.WakeServiceRequest
+ */
+export type WakeServiceRequest = Message<"aetherix.v1.WakeServiceRequest"> & {
+  /**
+   * @generated from field: string service_id = 1;
+   */
+  serviceId: string;
+};
+
+/**
+ * Describes the message aetherix.v1.WakeServiceRequest.
+ * Use `create(WakeServiceRequestSchema)` to create a new message.
+ */
+export const WakeServiceRequestSchema: GenMessage<WakeServiceRequest> = /*@__PURE__*/
+  messageDesc(file_aetherix_v1_service, 16);
+
+/**
+ * @generated from message aetherix.v1.WakeServiceResponse
+ */
+export type WakeServiceResponse = Message<"aetherix.v1.WakeServiceResponse"> & {
+  /**
+   * @generated from field: aetherix.v1.Service service = 1;
+   */
+  service?: Service | undefined;
+};
+
+/**
+ * Describes the message aetherix.v1.WakeServiceResponse.
+ * Use `create(WakeServiceResponseSchema)` to create a new message.
+ */
+export const WakeServiceResponseSchema: GenMessage<WakeServiceResponse> = /*@__PURE__*/
+  messageDesc(file_aetherix_v1_service, 17);
+
+/**
  * @generated from message aetherix.v1.ListReplicasRequest
  */
 export type ListReplicasRequest = Message<"aetherix.v1.ListReplicasRequest"> & {
@@ -372,7 +440,7 @@ export type ListReplicasRequest = Message<"aetherix.v1.ListReplicasRequest"> & {
  * Use `create(ListReplicasRequestSchema)` to create a new message.
  */
 export const ListReplicasRequestSchema: GenMessage<ListReplicasRequest> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_service, 14);
+  messageDesc(file_aetherix_v1_service, 18);
 
 /**
  * @generated from message aetherix.v1.ListReplicasResponse
@@ -389,7 +457,7 @@ export type ListReplicasResponse = Message<"aetherix.v1.ListReplicasResponse"> &
  * Use `create(ListReplicasResponseSchema)` to create a new message.
  */
 export const ListReplicasResponseSchema: GenMessage<ListReplicasResponse> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_service, 15);
+  messageDesc(file_aetherix_v1_service, 19);
 
 /**
  * @generated from message aetherix.v1.ListDomainsRequest
@@ -406,7 +474,7 @@ export type ListDomainsRequest = Message<"aetherix.v1.ListDomainsRequest"> & {
  * Use `create(ListDomainsRequestSchema)` to create a new message.
  */
 export const ListDomainsRequestSchema: GenMessage<ListDomainsRequest> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_service, 16);
+  messageDesc(file_aetherix_v1_service, 20);
 
 /**
  * @generated from message aetherix.v1.ListDomainsResponse
@@ -423,7 +491,7 @@ export type ListDomainsResponse = Message<"aetherix.v1.ListDomainsResponse"> & {
  * Use `create(ListDomainsResponseSchema)` to create a new message.
  */
 export const ListDomainsResponseSchema: GenMessage<ListDomainsResponse> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_service, 17);
+  messageDesc(file_aetherix_v1_service, 21);
 
 /**
  * @generated from message aetherix.v1.AddDomainRequest
@@ -450,7 +518,7 @@ export type AddDomainRequest = Message<"aetherix.v1.AddDomainRequest"> & {
  * Use `create(AddDomainRequestSchema)` to create a new message.
  */
 export const AddDomainRequestSchema: GenMessage<AddDomainRequest> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_service, 18);
+  messageDesc(file_aetherix_v1_service, 22);
 
 /**
  * @generated from message aetherix.v1.AddDomainResponse
@@ -474,7 +542,7 @@ export type AddDomainResponse = Message<"aetherix.v1.AddDomainResponse"> & {
  * Use `create(AddDomainResponseSchema)` to create a new message.
  */
 export const AddDomainResponseSchema: GenMessage<AddDomainResponse> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_service, 19);
+  messageDesc(file_aetherix_v1_service, 23);
 
 /**
  * @generated from message aetherix.v1.RemoveDomainRequest
@@ -491,7 +559,7 @@ export type RemoveDomainRequest = Message<"aetherix.v1.RemoveDomainRequest"> & {
  * Use `create(RemoveDomainRequestSchema)` to create a new message.
  */
 export const RemoveDomainRequestSchema: GenMessage<RemoveDomainRequest> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_service, 20);
+  messageDesc(file_aetherix_v1_service, 24);
 
 /**
  * @generated from message aetherix.v1.RemoveDomainResponse
@@ -504,7 +572,7 @@ export type RemoveDomainResponse = Message<"aetherix.v1.RemoveDomainResponse"> &
  * Use `create(RemoveDomainResponseSchema)` to create a new message.
  */
 export const RemoveDomainResponseSchema: GenMessage<RemoveDomainResponse> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_service, 21);
+  messageDesc(file_aetherix_v1_service, 25);
 
 /**
  * @generated from message aetherix.v1.ExecStart
@@ -558,7 +626,7 @@ export type ExecStart = Message<"aetherix.v1.ExecStart"> & {
  * Use `create(ExecStartSchema)` to create a new message.
  */
 export const ExecStartSchema: GenMessage<ExecStart> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_service, 22);
+  messageDesc(file_aetherix_v1_service, 26);
 
 /**
  * @generated from message aetherix.v1.ExecResize
@@ -580,7 +648,7 @@ export type ExecResize = Message<"aetherix.v1.ExecResize"> & {
  * Use `create(ExecResizeSchema)` to create a new message.
  */
 export const ExecResizeSchema: GenMessage<ExecResize> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_service, 23);
+  messageDesc(file_aetherix_v1_service, 27);
 
 /**
  * @generated from message aetherix.v1.ExecRequest
@@ -615,7 +683,7 @@ export type ExecRequest = Message<"aetherix.v1.ExecRequest"> & {
  * Use `create(ExecRequestSchema)` to create a new message.
  */
 export const ExecRequestSchema: GenMessage<ExecRequest> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_service, 24);
+  messageDesc(file_aetherix_v1_service, 28);
 
 /**
  * @generated from message aetherix.v1.ExecResponse
@@ -652,7 +720,7 @@ export type ExecResponse = Message<"aetherix.v1.ExecResponse"> & {
  * Use `create(ExecResponseSchema)` to create a new message.
  */
 export const ExecResponseSchema: GenMessage<ExecResponse> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_service, 25);
+  messageDesc(file_aetherix_v1_service, 29);
 
 /**
  * @generated from service aetherix.v1.ServiceService
@@ -718,6 +786,26 @@ export const ServiceService: GenService<{
     methodKind: "unary";
     input: typeof RestartServiceRequestSchema;
     output: typeof RestartServiceResponseSchema;
+  },
+  /**
+   * SleepService scales a sleep-enabled service to zero immediately.
+   *
+   * @generated from rpc aetherix.v1.ServiceService.SleepService
+   */
+  sleepService: {
+    methodKind: "unary";
+    input: typeof SleepServiceRequestSchema;
+    output: typeof SleepServiceResponseSchema;
+  },
+  /**
+   * WakeService clears the sleeping state and restores the configured replicas.
+   *
+   * @generated from rpc aetherix.v1.ServiceService.WakeService
+   */
+  wakeService: {
+    methodKind: "unary";
+    input: typeof WakeServiceRequestSchema;
+    output: typeof WakeServiceResponseSchema;
   },
   /**
    * @generated from rpc aetherix.v1.ServiceService.ListReplicas

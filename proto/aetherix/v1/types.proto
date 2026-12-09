@@ -252,6 +252,21 @@ message ServiceSpec {
   string working_dir = 20;
   string restart_policy = 21;  // "always" (default) | "on-failure" | "no"
   repeated string depends_on = 22;
+  // Opt-in scale-to-zero policy for HTTP services.
+  SleepPolicy sleep = 23;
+}
+
+message SleepPolicy {
+  bool enabled = 1;
+  // Idle minutes before scaling to zero; 0 means the default (15).
+  int32 idle_minutes = 2;
+}
+
+message SleepState {
+  bool sleeping = 1;
+  google.protobuf.Timestamp last_activity = 2;
+  google.protobuf.Timestamp slept_at = 3;
+  string message = 4;
 }
 
 message Service {
@@ -264,6 +279,7 @@ message Service {
   string active_deployment_id = 6;
   google.protobuf.Timestamp created_at = 7;
   google.protobuf.Timestamp updated_at = 8;
+  SleepState sleep = 9;
 }
 
 enum DeploymentStatus {

@@ -29,6 +29,7 @@ import (
 	"github.com/aetherix/aetherixcloud/internal/cluster"
 	"github.com/aetherix/aetherixcloud/internal/deploy"
 	"github.com/aetherix/aetherixcloud/internal/dns"
+	"github.com/aetherix/aetherixcloud/internal/ids"
 	"github.com/aetherix/aetherixcloud/internal/lease"
 	"github.com/aetherix/aetherixcloud/internal/logarchive"
 	"github.com/aetherix/aetherixcloud/internal/logstore"
@@ -39,6 +40,7 @@ import (
 	"github.com/aetherix/aetherixcloud/internal/registry"
 	"github.com/aetherix/aetherixcloud/internal/runtime"
 	"github.com/aetherix/aetherixcloud/internal/secrets"
+	"github.com/aetherix/aetherixcloud/internal/sleep"
 	"github.com/aetherix/aetherixcloud/internal/snapshot"
 	"github.com/aetherix/aetherixcloud/internal/store"
 	"github.com/aetherix/aetherixcloud/internal/upgrade"
@@ -93,6 +95,10 @@ type Deps struct {
 	Reconciler *reconciler.Reconciler
 	Logs       *logstore.Store
 	Logger     *slog.Logger
+	// SleepProxyAddr/Token let ingress route sleep-enabled services through
+	// the local wake proxy.
+	SleepProxyAddr  string
+	SleepProxyToken string
 	// BuildTrigger is shared with the API so the github hook can register
 	// enqueue-on-deploy for GitHub-sourced services.
 	BuildTrigger *api.BuildTrigger
@@ -253,6 +259,7 @@ func (d *Daemon) Run(ctx context.Context) error {
 	// ---- runtime + reconciler + controller
 	var rt runtime.Runtime
 	var rec *reconciler.Reconciler
+	sleepAddr, sleepToken := "", ""
 	if !cfg.NoDocker {
 		dk, err := runtime.NewDocker()
 		if err != nil {
@@ -285,6 +292,16 @@ func (d *Daemon) Run(ctx context.Context) error {
 		if collector != nil {
 			spawn("log-archive", func(ctx context.Context) error { collector.Run(ctx); return nil })
 		}
+		sleepAddr, sleepToken = sleep.DefaultAddr, ids.New()
+		sleepProxy := &sleep.Proxy{Store: st, Addr: sleepAddr, Token: sleepToken, Logger: log}
+		if rec != nil {
+			sleepProxy.OnWake = rec.Trigger
+		}
+		spawn("sleep-proxy", sleepProxy.Run)
+		spawn("sleep-controller", func(ctx context.Context) error {
+			(&sleep.Controller{Store: st, Leases: leases, Logger: log}).Run(ctx)
+			return nil
+		})
 	}
 
 	// ---- membership state -> store (single writer under a lease)
@@ -323,7 +340,8 @@ func (d *Daemon) Run(ctx context.Context) error {
 	if rec != nil {
 		deps.OnChange = rec.Trigger
 	}
-	hdeps := &Deps{Store: st, Leases: leases, Runtime: rt, Members: mem, State: state, Reconciler: rec, Logs: logStore, Logger: log, BuildTrigger: buildTrigger}
+	hdeps := &Deps{Store: st, Leases: leases, Runtime: rt, Members: mem, State: state, Reconciler: rec, Logs: logStore, Logger: log, BuildTrigger: buildTrigger,
+		SleepProxyAddr: sleepAddr, SleepProxyToken: sleepToken}
 	for _, svc := range d.Hooks.Services {
 		spawn("hook-service", func(ctx context.Context) error { return svc(ctx, hdeps) })
 	}

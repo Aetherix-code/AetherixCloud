@@ -1,4 +1,5 @@
-import { X } from 'lucide-react'
+import { Moon, X } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { Service } from '@/gen/aetherix/v1/types_pb'
@@ -26,6 +27,9 @@ export function ServicePanel({ service, environmentId, services, tab, onTab, onC
   const live = detail.data?.service ?? service
   const replicas = currentReplicas(detail.data?.replicas ?? [])
   const domains = detail.data?.domains ?? []
+  const sleep = live.sleep
+  const sleeping = !!sleep?.sleeping
+  const waking = !sleeping && /\bwaking\b/i.test(sleep?.message ?? '')
   return (
     <aside
       className="ax-glass ax-enter absolute inset-y-2.5 right-2.5 z-20 flex w-[calc(100%-1.25rem)] max-w-[640px] flex-col overflow-hidden md:w-[560px] lg:w-[640px]"
@@ -35,6 +39,23 @@ export function ServicePanel({ service, environmentId, services, tab, onTab, onC
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-base font-semibold">{live.name}</h2>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {sleeping && (
+              <Badge
+                tone="info"
+                role="status"
+                aria-label="Sleeping"
+                title={sleep?.message || 'Scaled to zero while idle — the next request wakes it'}
+              >
+                <Moon className="size-3" aria-hidden />
+                Sleeping
+              </Badge>
+            )}
+            {waking && (
+              <Badge tone="warning" role="status" aria-label="Waking">
+                <Moon className="size-3" aria-hidden />
+                Waking
+              </Badge>
+            )}
             {replicas.map((r) => <ReplicaBadge key={r.id} state={r.state} message={r.message} />)}
           </div>
           {replicas.some((r) => /health check fail/i.test(r.message || '')) && (

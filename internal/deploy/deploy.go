@@ -21,10 +21,12 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	v1 "github.com/aetherix/aetherixcloud/gen/aetherix/v1"
 	"github.com/aetherix/aetherixcloud/internal/ids"
 	"github.com/aetherix/aetherixcloud/internal/secrets"
+	"github.com/aetherix/aetherixcloud/internal/sleep"
 	"github.com/aetherix/aetherixcloud/internal/store"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -71,6 +73,9 @@ func Start(ctx context.Context, st store.Store, svc *v1.Service, o StartOptions)
 		return nil, err
 	}
 	svc.ActiveDeploymentId = dep.Id
+	if sleep.Sleeping(svc) {
+		sleep.SetSleeping(svc, false, time.Now(), "Woken by deployment")
+	}
 	svc.UpdatedAt = timestamppb.Now()
 	if err := store.PutService(ctx, st, svc); err != nil {
 		return nil, err

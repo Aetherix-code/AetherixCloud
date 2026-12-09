@@ -56,6 +56,12 @@ const (
 	// ServiceServiceRestartServiceProcedure is the fully-qualified name of the ServiceService's
 	// RestartService RPC.
 	ServiceServiceRestartServiceProcedure = "/aetherix.v1.ServiceService/RestartService"
+	// ServiceServiceSleepServiceProcedure is the fully-qualified name of the ServiceService's
+	// SleepService RPC.
+	ServiceServiceSleepServiceProcedure = "/aetherix.v1.ServiceService/SleepService"
+	// ServiceServiceWakeServiceProcedure is the fully-qualified name of the ServiceService's
+	// WakeService RPC.
+	ServiceServiceWakeServiceProcedure = "/aetherix.v1.ServiceService/WakeService"
 	// ServiceServiceListReplicasProcedure is the fully-qualified name of the ServiceService's
 	// ListReplicas RPC.
 	ServiceServiceListReplicasProcedure = "/aetherix.v1.ServiceService/ListReplicas"
@@ -84,6 +90,10 @@ type ServiceServiceClient interface {
 	// ScaleService sets the replica count (replicated mode) and reconciles now.
 	ScaleService(context.Context, *connect.Request[v1.ScaleServiceRequest]) (*connect.Response[v1.ScaleServiceResponse], error)
 	RestartService(context.Context, *connect.Request[v1.RestartServiceRequest]) (*connect.Response[v1.RestartServiceResponse], error)
+	// SleepService scales a sleep-enabled service to zero immediately.
+	SleepService(context.Context, *connect.Request[v1.SleepServiceRequest]) (*connect.Response[v1.SleepServiceResponse], error)
+	// WakeService clears the sleeping state and restores the configured replicas.
+	WakeService(context.Context, *connect.Request[v1.WakeServiceRequest]) (*connect.Response[v1.WakeServiceResponse], error)
 	ListReplicas(context.Context, *connect.Request[v1.ListReplicasRequest]) (*connect.Response[v1.ListReplicasResponse], error)
 	ListDomains(context.Context, *connect.Request[v1.ListDomainsRequest]) (*connect.Response[v1.ListDomainsResponse], error)
 	AddDomain(context.Context, *connect.Request[v1.AddDomainRequest]) (*connect.Response[v1.AddDomainResponse], error)
@@ -147,6 +157,18 @@ func NewServiceServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithSchema(serviceServiceMethods.ByName("RestartService")),
 			connect.WithClientOptions(opts...),
 		),
+		sleepService: connect.NewClient[v1.SleepServiceRequest, v1.SleepServiceResponse](
+			httpClient,
+			baseURL+ServiceServiceSleepServiceProcedure,
+			connect.WithSchema(serviceServiceMethods.ByName("SleepService")),
+			connect.WithClientOptions(opts...),
+		),
+		wakeService: connect.NewClient[v1.WakeServiceRequest, v1.WakeServiceResponse](
+			httpClient,
+			baseURL+ServiceServiceWakeServiceProcedure,
+			connect.WithSchema(serviceServiceMethods.ByName("WakeService")),
+			connect.WithClientOptions(opts...),
+		),
 		listReplicas: connect.NewClient[v1.ListReplicasRequest, v1.ListReplicasResponse](
 			httpClient,
 			baseURL+ServiceServiceListReplicasProcedure,
@@ -189,6 +211,8 @@ type serviceServiceClient struct {
 	deleteService  *connect.Client[v1.DeleteServiceRequest, v1.DeleteServiceResponse]
 	scaleService   *connect.Client[v1.ScaleServiceRequest, v1.ScaleServiceResponse]
 	restartService *connect.Client[v1.RestartServiceRequest, v1.RestartServiceResponse]
+	sleepService   *connect.Client[v1.SleepServiceRequest, v1.SleepServiceResponse]
+	wakeService    *connect.Client[v1.WakeServiceRequest, v1.WakeServiceResponse]
 	listReplicas   *connect.Client[v1.ListReplicasRequest, v1.ListReplicasResponse]
 	listDomains    *connect.Client[v1.ListDomainsRequest, v1.ListDomainsResponse]
 	addDomain      *connect.Client[v1.AddDomainRequest, v1.AddDomainResponse]
@@ -231,6 +255,16 @@ func (c *serviceServiceClient) RestartService(ctx context.Context, req *connect.
 	return c.restartService.CallUnary(ctx, req)
 }
 
+// SleepService calls aetherix.v1.ServiceService.SleepService.
+func (c *serviceServiceClient) SleepService(ctx context.Context, req *connect.Request[v1.SleepServiceRequest]) (*connect.Response[v1.SleepServiceResponse], error) {
+	return c.sleepService.CallUnary(ctx, req)
+}
+
+// WakeService calls aetherix.v1.ServiceService.WakeService.
+func (c *serviceServiceClient) WakeService(ctx context.Context, req *connect.Request[v1.WakeServiceRequest]) (*connect.Response[v1.WakeServiceResponse], error) {
+	return c.wakeService.CallUnary(ctx, req)
+}
+
 // ListReplicas calls aetherix.v1.ServiceService.ListReplicas.
 func (c *serviceServiceClient) ListReplicas(ctx context.Context, req *connect.Request[v1.ListReplicasRequest]) (*connect.Response[v1.ListReplicasResponse], error) {
 	return c.listReplicas.CallUnary(ctx, req)
@@ -268,6 +302,10 @@ type ServiceServiceHandler interface {
 	// ScaleService sets the replica count (replicated mode) and reconciles now.
 	ScaleService(context.Context, *connect.Request[v1.ScaleServiceRequest]) (*connect.Response[v1.ScaleServiceResponse], error)
 	RestartService(context.Context, *connect.Request[v1.RestartServiceRequest]) (*connect.Response[v1.RestartServiceResponse], error)
+	// SleepService scales a sleep-enabled service to zero immediately.
+	SleepService(context.Context, *connect.Request[v1.SleepServiceRequest]) (*connect.Response[v1.SleepServiceResponse], error)
+	// WakeService clears the sleeping state and restores the configured replicas.
+	WakeService(context.Context, *connect.Request[v1.WakeServiceRequest]) (*connect.Response[v1.WakeServiceResponse], error)
 	ListReplicas(context.Context, *connect.Request[v1.ListReplicasRequest]) (*connect.Response[v1.ListReplicasResponse], error)
 	ListDomains(context.Context, *connect.Request[v1.ListDomainsRequest]) (*connect.Response[v1.ListDomainsResponse], error)
 	AddDomain(context.Context, *connect.Request[v1.AddDomainRequest]) (*connect.Response[v1.AddDomainResponse], error)
@@ -327,6 +365,18 @@ func NewServiceServiceHandler(svc ServiceServiceHandler, opts ...connect.Handler
 		connect.WithSchema(serviceServiceMethods.ByName("RestartService")),
 		connect.WithHandlerOptions(opts...),
 	)
+	serviceServiceSleepServiceHandler := connect.NewUnaryHandler(
+		ServiceServiceSleepServiceProcedure,
+		svc.SleepService,
+		connect.WithSchema(serviceServiceMethods.ByName("SleepService")),
+		connect.WithHandlerOptions(opts...),
+	)
+	serviceServiceWakeServiceHandler := connect.NewUnaryHandler(
+		ServiceServiceWakeServiceProcedure,
+		svc.WakeService,
+		connect.WithSchema(serviceServiceMethods.ByName("WakeService")),
+		connect.WithHandlerOptions(opts...),
+	)
 	serviceServiceListReplicasHandler := connect.NewUnaryHandler(
 		ServiceServiceListReplicasProcedure,
 		svc.ListReplicas,
@@ -373,6 +423,10 @@ func NewServiceServiceHandler(svc ServiceServiceHandler, opts ...connect.Handler
 			serviceServiceScaleServiceHandler.ServeHTTP(w, r)
 		case ServiceServiceRestartServiceProcedure:
 			serviceServiceRestartServiceHandler.ServeHTTP(w, r)
+		case ServiceServiceSleepServiceProcedure:
+			serviceServiceSleepServiceHandler.ServeHTTP(w, r)
+		case ServiceServiceWakeServiceProcedure:
+			serviceServiceWakeServiceHandler.ServeHTTP(w, r)
 		case ServiceServiceListReplicasProcedure:
 			serviceServiceListReplicasHandler.ServeHTTP(w, r)
 		case ServiceServiceListDomainsProcedure:
@@ -418,6 +472,14 @@ func (UnimplementedServiceServiceHandler) ScaleService(context.Context, *connect
 
 func (UnimplementedServiceServiceHandler) RestartService(context.Context, *connect.Request[v1.RestartServiceRequest]) (*connect.Response[v1.RestartServiceResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("aetherix.v1.ServiceService.RestartService is not implemented"))
+}
+
+func (UnimplementedServiceServiceHandler) SleepService(context.Context, *connect.Request[v1.SleepServiceRequest]) (*connect.Response[v1.SleepServiceResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("aetherix.v1.ServiceService.SleepService is not implemented"))
+}
+
+func (UnimplementedServiceServiceHandler) WakeService(context.Context, *connect.Request[v1.WakeServiceRequest]) (*connect.Response[v1.WakeServiceResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("aetherix.v1.ServiceService.WakeService is not implemented"))
 }
 
 func (UnimplementedServiceServiceHandler) ListReplicas(context.Context, *connect.Request[v1.ListReplicasRequest]) (*connect.Response[v1.ListReplicasResponse], error) {

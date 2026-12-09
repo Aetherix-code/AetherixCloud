@@ -9,6 +9,7 @@ import (
 	"path"
 	"strings"
 	"sync"
+	"time"
 
 	"connectrpc.com/connect"
 	v1 "github.com/aetherix/aetherixcloud/gen/aetherix/v1"
@@ -17,6 +18,7 @@ import (
 	"github.com/aetherix/aetherixcloud/internal/ingress"
 	"github.com/aetherix/aetherixcloud/internal/names"
 	"github.com/aetherix/aetherixcloud/internal/runtime"
+	"github.com/aetherix/aetherixcloud/internal/sleep"
 	"github.com/aetherix/aetherixcloud/internal/store"
 	"github.com/aetherix/aetherixcloud/internal/templates"
 	"google.golang.org/protobuf/proto"
@@ -110,6 +112,9 @@ func (s *serviceSvc) CreateService(ctx context.Context, req *connect.Request[v1.
 	}
 	if err := validateServiceSpec(ctx, spec); err != nil {
 		return nil, err
+	}
+	if spec.GetSleep().GetEnabled() && spec.GetMode() == v1.ServiceMode_SERVICE_MODE_GLOBAL {
+		return nil, errInvalid("global services cannot sleep")
 	}
 	if err := AssignTCPPorts(ctx, s.Store, spec, ""); err != nil {
 		return nil, internalErr(err)
@@ -262,6 +267,12 @@ func (s *serviceSvc) UpdateService(ctx context.Context, req *connect.Request[v1.
 	if err := validateServiceSpec(ctx, svc.Spec); err != nil {
 		return nil, err
 	}
+	if svc.Spec.GetSleep().GetEnabled() && svc.Spec.GetMode() == v1.ServiceMode_SERVICE_MODE_GLOBAL {
+		return nil, errInvalid("global services cannot sleep")
+	}
+	if !svc.Spec.GetSleep().GetEnabled() && sleep.Sleeping(svc) {
+		sleep.SetSleeping(svc, false, time.Now(), "Sleep disabled")
+	}
 	if err := AssignTCPPorts(ctx, s.Store, svc.Spec, svc.Id); err != nil {
 		return nil, internalErr(err)
 	}
@@ -320,6 +331,9 @@ func (s *serviceSvc) ScaleService(ctx context.Context, req *connect.Request[v1.S
 		return nil, errInvalid("global services cannot be scaled")
 	}
 	svc.Spec.Replicas = req.Msg.Replicas
+	if sleep.Sleeping(svc) {
+		sleep.SetSleeping(svc, false, time.Now(), "Woken by scale")
+	}
 	svc.UpdatedAt = timestamppb.Now()
 	if err := store.PutService(ctx, s.Store, svc); err != nil {
 		return nil, internalErr(err)
@@ -342,6 +356,13 @@ func (s *serviceSvc) RestartService(ctx context.Context, req *connect.Request[v1
 	if err != nil {
 		return nil, errNotFound("service", req.Msg.ServiceId)
 	}
+	if sleep.Sleeping(svc) {
+		sleep.SetSleeping(svc, false, time.Now(), "Woken by restart")
+		svc.UpdatedAt = timestamppb.Now()
+		if err := store.PutService(ctx, s.Store, svc); err != nil {
+			return nil, internalErr(err)
+		}
+	}
 	reps, _ := store.ListReplicas(ctx, s.Store, map[string]string{"service_id": svc.Id})
 	for _, r := range reps {
 		if r.DesiredRunning {
@@ -354,6 +375,45 @@ func (s *serviceSvc) RestartService(ctx context.Context, req *connect.Request[v1
 	}
 	s.changed()
 	return connect.NewResponse(&v1.RestartServiceResponse{}), nil
+}
+
+func (s *serviceSvc) SleepService(ctx context.Context, req *connect.Request[v1.SleepServiceRequest]) (*connect.Response[v1.SleepServiceResponse], error) {
+	svc, err := store.GetService(ctx, s.Store, req.Msg.ServiceId)
+	if err != nil {
+		return nil, errNotFound("service", req.Msg.ServiceId)
+	}
+	if !sleep.Enabled(svc) {
+		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("enable sleep in Settings first"))
+	}
+	if svc.Spec.GetMode() == v1.ServiceMode_SERVICE_MODE_GLOBAL {
+		return nil, errInvalid("global services cannot sleep")
+	}
+	if !sleep.Sleeping(svc) {
+		sleep.SetSleeping(svc, true, time.Now(), "Sleeping (manual)")
+		svc.UpdatedAt = timestamppb.Now()
+		if err := store.PutService(ctx, s.Store, svc); err != nil {
+			return nil, internalErr(err)
+		}
+		s.changed()
+	}
+	return connect.NewResponse(&v1.SleepServiceResponse{Service: svc}), nil
+}
+
+func (s *serviceSvc) WakeService(ctx context.Context, req *connect.Request[v1.WakeServiceRequest]) (*connect.Response[v1.WakeServiceResponse], error) {
+	svc, err := store.GetService(ctx, s.Store, req.Msg.ServiceId)
+	if err != nil {
+		return nil, errNotFound("service", req.Msg.ServiceId)
+	}
+	if !sleep.Sleeping(svc) {
+		return connect.NewResponse(&v1.WakeServiceResponse{Service: svc}), nil
+	}
+	sleep.SetSleeping(svc, false, time.Now(), "Woken")
+	svc.UpdatedAt = timestamppb.Now()
+	if err := store.PutService(ctx, s.Store, svc); err != nil {
+		return nil, internalErr(err)
+	}
+	s.changed()
+	return connect.NewResponse(&v1.WakeServiceResponse{Service: svc}), nil
 }
 
 func (s *serviceSvc) ListReplicas(ctx context.Context, req *connect.Request[v1.ListReplicasRequest]) (*connect.Response[v1.ListReplicasResponse], error) {

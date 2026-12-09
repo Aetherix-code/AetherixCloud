@@ -16,6 +16,10 @@ service ServiceService {
   // ScaleService sets the replica count (replicated mode) and reconciles now.
   rpc ScaleService(ScaleServiceRequest) returns (ScaleServiceResponse);
   rpc RestartService(RestartServiceRequest) returns (RestartServiceResponse);
+  // SleepService scales a sleep-enabled service to zero immediately.
+  rpc SleepService(SleepServiceRequest) returns (SleepServiceResponse);
+  // WakeService clears the sleeping state and restores the configured replicas.
+  rpc WakeService(WakeServiceRequest) returns (WakeServiceResponse);
 
   rpc ListReplicas(ListReplicasRequest) returns (ListReplicasResponse);
 
@@ -95,6 +99,20 @@ message RestartServiceRequest {
   string service_id = 1;
 }
 message RestartServiceResponse {}
+
+message SleepServiceRequest {
+  string service_id = 1;
+}
+message SleepServiceResponse {
+  Service service = 1;
+}
+
+message WakeServiceRequest {
+  string service_id = 1;
+}
+message WakeServiceResponse {
+  Service service = 1;
+}
 
 message ListReplicasRequest {
   string service_id = 1;  // "" => all services

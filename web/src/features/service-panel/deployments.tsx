@@ -70,7 +70,7 @@ export function DeploymentsTab({ service }: { service: Service }) {
     queryFn: async () => (await api.services.listReplicas({ serviceId: service.id })).replicas,
     refetchInterval: 6000,
   })
-  const inv = [keys.deployments(service.id), keys.service(service.id), ['replicas'], ['service'], ['builds', service.id]]
+  const inv = [keys.deployments(service.id), keys.service(service.id), ['replicas'], ['service'], ['builds', service.id], ['project']]
   const buildsQ = useQuery({
     queryKey: ['builds', service.id],
     queryFn: () => fetchServiceBuilds(service.id),
@@ -90,9 +90,13 @@ export function DeploymentsTab({ service }: { service: Service }) {
     invalidate: inv,
     success: 'Scaled',
   })
+  const wake = useAction(() => api.services.wakeService({ serviceId: service.id }), { invalidate: inv, success: 'Waking app' })
   const global = service.spec?.mode === 2
+  const sleeping = !!service.sleep?.sleeping
   const replicasWanted = service.spec?.replicas ?? 0
-  const running = replicasWanted > 0
+  const configured = replicasWanted > 0
+  // While sleeping the spec still asks for replicas, but effective replicas are 0.
+  const running = configured && !sleeping
   const prevKey = `ax:prev-replicas:${service.id}`
   const stop = () => {
     if (global) return
@@ -101,6 +105,12 @@ export function DeploymentsTab({ service }: { service: Service }) {
   }
   const start = () => {
     if (global) return
+    // Start on a sleeping app must wake it; scaling would also clear sleep
+    // server-side but Wake keeps the spec replicas and the runtime state in sync.
+    if (sleeping) {
+      wake.mutate(undefined)
+      return
+    }
     const stored = Number(sessionStorage.getItem(prevKey) || '')
     scale.mutate(stored > 0 ? stored : 1)
   }
@@ -108,18 +118,20 @@ export function DeploymentsTab({ service }: { service: Service }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" onClick={() => redeploy.mutate(undefined)} disabled={redeploy.isPending || (!running && !(hasGithub && !hasImage) && !!service.activeDeploymentId)}><Rocket />{hasGithub && !hasImage ? 'Build & deploy' : service.activeDeploymentId ? 'Redeploy' : 'Deploy'}</Button>
+        <Button size="sm" onClick={() => redeploy.mutate(undefined)} disabled={redeploy.isPending || (!configured && !(hasGithub && !hasImage) && !!service.activeDeploymentId)}><Rocket />{hasGithub && !hasImage ? 'Build & deploy' : service.activeDeploymentId ? 'Redeploy' : 'Deploy'}</Button>
         {!global && (
           <>
-            <Button size="sm" variant="secondary" disabled={!running || scale.isPending} onClick={stop}><Power />Stop app</Button>
-            <Button size="sm" variant="secondary" disabled={running || scale.isPending} onClick={start}><Play />Start app</Button>
+            <Button size="sm" variant="secondary" disabled={!running || scale.isPending || wake.isPending} onClick={stop}><Power />Stop app</Button>
+            <Button size="sm" variant="secondary" disabled={running || scale.isPending || wake.isPending} onClick={start}><Play />{sleeping ? 'Wake app' : 'Start app'}</Button>
           </>
         )}
         {hasGithub && <Button size="sm" variant="outline" onClick={() => simulate.mutate(undefined)} disabled={simulate.isPending} title="Fetch the latest commit and run the real pipeline"><Play />Simulate push</Button>}
       </div>
       {!global && (
         <p className="text-xs text-muted-foreground">
-          Stop scales to 0 (brief downtime). Start restores the previous replica count{replicasWanted === 0 ? ' (app is stopped)' : ''}.
+          {sleeping
+            ? 'This app is sleeping: deployed and configured, but running zero replicas. Wake app restores its replicas; the next HTTP request also wakes it.'
+            : `Stop scales to 0 (brief downtime). Start restores the previous replica count${replicasWanted === 0 ? ' (app is stopped)' : ''}.`}
         </p>
       )}
       {simulate.error && isUnimplemented(simulate.error) && <p className="text-xs text-muted-foreground">GitHub integration isn’t available on this node yet.</p>}

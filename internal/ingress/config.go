@@ -38,6 +38,10 @@ type Options struct {
 	// Storage, when set, shares certificates and ACME locks via the store.
 	Storage *StorageRef
 	DNS01   *DNS01
+	// WakeAddr is the local sleep gateway (127.0.0.1:port). When set,
+	// sleep-enabled services route through it instead of direct upstreams.
+	WakeAddr  string
+	WakeToken string
 }
 
 // ExtraRoute lets other components (dashboard, MCP) be exposed through the
@@ -128,7 +132,7 @@ func Generate(in Input) (map[string]any, []Route) {
 			continue
 		}
 		hosts = append(hosts, e.Hosts...)
-		routes = append(routes, hostRoute(e.Hosts, e.Dial, nil, e.TLS))
+		routes = append(routes, hostRoute(e.Hosts, e.Dial, nil, e.TLS, nil))
 	}
 	domains := append([]*v1.Domain(nil), in.Domains...)
 	sort.Slice(domains, func(i, j int) bool { return domains[i].Hostname < domains[j].Hostname })
@@ -139,7 +143,13 @@ func Generate(in Input) (map[string]any, []Route) {
 		dials, health := in.upstreams(d)
 		summary = append(summary, Route{Hostname: d.Hostname, Upstreams: dials})
 		hosts = append(hosts, d.Hostname)
-		routes = append(routes, hostRoute([]string{d.Hostname}, dials, health, false))
+		var wake *wakeRoute
+		if o.WakeAddr != "" {
+			if svc := in.Services[d.ServiceId]; svc != nil && svc.Spec.GetSleep().GetEnabled() {
+				wake = &wakeRoute{Addr: o.WakeAddr, Token: o.WakeToken, ServiceID: d.ServiceId, Port: domainPort(&in, d)}
+			}
+		}
+		routes = append(routes, hostRoute([]string{d.Hostname}, dials, health, false, wake))
 	}
 
 	httpApp := map[string]any{
@@ -176,8 +186,32 @@ func orInt(v, def int) int {
 	return v
 }
 
-func hostRoute(hosts, dials []string, health map[string]any, tlsUpstream bool) map[string]any {
+type wakeRoute struct {
+	Addr      string
+	Token     string
+	ServiceID string
+	Port      int
+}
+
+func hostRoute(hosts, dials []string, health map[string]any, tlsUpstream bool, wake *wakeRoute) map[string]any {
 	route := map[string]any{"match": []any{map[string]any{"host": hosts}}, "terminal": true}
+	if wake != nil {
+		set := map[string]any{
+			"X-Ax-Sleep-Service": []string{wake.ServiceID},
+			"X-Ax-Sleep-Port":    []string{strconv.Itoa(wake.Port)},
+		}
+		if wake.Token != "" {
+			set["X-Ax-Sleep-Token"] = []string{wake.Token}
+		}
+		headers := map[string]any{"handler": "headers", "request": map[string]any{"set": set}}
+		rp := map[string]any{
+			"handler":        "reverse_proxy",
+			"upstreams":      []any{map[string]any{"dial": wake.Addr}},
+			"flush_interval": -1,
+		}
+		route["handle"] = []any{headers, rp}
+		return route
+	}
 	if len(dials) == 0 {
 		route["handle"] = []any{map[string]any{"handler": "static_response", "status_code": 503,
 			"headers": map[string]any{"Content-Type": []string{"text/plain; charset=utf-8"}, "Retry-After": []string{"5"}},
@@ -205,6 +239,27 @@ func hostRoute(hosts, dials []string, health map[string]any, tlsUpstream bool) m
 	}
 	route["handle"] = []any{rp}
 	return route
+}
+
+func domainPort(in *Input, d *v1.Domain) int {
+	if d.Port != 0 {
+		return int(d.Port)
+	}
+	svc := in.Services[d.ServiceId]
+	if svc == nil {
+		return 0
+	}
+	spec := svc.Spec
+	if dep := in.Deployments[svc.ActiveDeploymentId]; dep != nil && dep.Spec != nil {
+		spec = dep.Spec
+	}
+	if wp := webPorts(spec); len(wp) > 0 {
+		return int(wp[0].ContainerPort)
+	}
+	if len(spec.GetPorts()) > 0 {
+		return int(spec.Ports[0].ContainerPort)
+	}
+	return 0
 }
 
 func covered(host, zone string) bool {

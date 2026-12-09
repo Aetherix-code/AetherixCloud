@@ -1700,8 +1700,10 @@ type ServiceSpec struct {
 	WorkingDir       string                 `protobuf:"bytes,20,opt,name=working_dir,json=workingDir,proto3" json:"working_dir,omitempty"`
 	RestartPolicy    string                 `protobuf:"bytes,21,opt,name=restart_policy,json=restartPolicy,proto3" json:"restart_policy,omitempty"` // "always" (default) | "on-failure" | "no"
 	DependsOn        []string               `protobuf:"bytes,22,rep,name=depends_on,json=dependsOn,proto3" json:"depends_on,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Opt-in scale-to-zero policy for HTTP services.
+	Sleep         *SleepPolicy `protobuf:"bytes,23,opt,name=sleep,proto3" json:"sleep,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ServiceSpec) Reset() {
@@ -1881,6 +1883,134 @@ func (x *ServiceSpec) GetDependsOn() []string {
 	return nil
 }
 
+func (x *ServiceSpec) GetSleep() *SleepPolicy {
+	if x != nil {
+		return x.Sleep
+	}
+	return nil
+}
+
+type SleepPolicy struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Enabled bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// Idle minutes before scaling to zero; 0 means the default (15).
+	IdleMinutes   int32 `protobuf:"varint,2,opt,name=idle_minutes,json=idleMinutes,proto3" json:"idle_minutes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SleepPolicy) Reset() {
+	*x = SleepPolicy{}
+	mi := &file_aetherix_v1_types_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SleepPolicy) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SleepPolicy) ProtoMessage() {}
+
+func (x *SleepPolicy) ProtoReflect() protoreflect.Message {
+	mi := &file_aetherix_v1_types_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SleepPolicy.ProtoReflect.Descriptor instead.
+func (*SleepPolicy) Descriptor() ([]byte, []int) {
+	return file_aetherix_v1_types_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *SleepPolicy) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *SleepPolicy) GetIdleMinutes() int32 {
+	if x != nil {
+		return x.IdleMinutes
+	}
+	return 0
+}
+
+type SleepState struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Sleeping      bool                   `protobuf:"varint,1,opt,name=sleeping,proto3" json:"sleeping,omitempty"`
+	LastActivity  *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=last_activity,json=lastActivity,proto3" json:"last_activity,omitempty"`
+	SleptAt       *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=slept_at,json=sleptAt,proto3" json:"slept_at,omitempty"`
+	Message       string                 `protobuf:"bytes,4,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SleepState) Reset() {
+	*x = SleepState{}
+	mi := &file_aetherix_v1_types_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SleepState) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SleepState) ProtoMessage() {}
+
+func (x *SleepState) ProtoReflect() protoreflect.Message {
+	mi := &file_aetherix_v1_types_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SleepState.ProtoReflect.Descriptor instead.
+func (*SleepState) Descriptor() ([]byte, []int) {
+	return file_aetherix_v1_types_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *SleepState) GetSleeping() bool {
+	if x != nil {
+		return x.Sleeping
+	}
+	return false
+}
+
+func (x *SleepState) GetLastActivity() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastActivity
+	}
+	return nil
+}
+
+func (x *SleepState) GetSleptAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.SleptAt
+	}
+	return nil
+}
+
+func (x *SleepState) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
 type Service struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -1892,13 +2022,14 @@ type Service struct {
 	ActiveDeploymentId string                 `protobuf:"bytes,6,opt,name=active_deployment_id,json=activeDeploymentId,proto3" json:"active_deployment_id,omitempty"`
 	CreatedAt          *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt          *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Sleep              *SleepState            `protobuf:"bytes,9,opt,name=sleep,proto3" json:"sleep,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *Service) Reset() {
 	*x = Service{}
-	mi := &file_aetherix_v1_types_proto_msgTypes[14]
+	mi := &file_aetherix_v1_types_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1910,7 +2041,7 @@ func (x *Service) String() string {
 func (*Service) ProtoMessage() {}
 
 func (x *Service) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_types_proto_msgTypes[14]
+	mi := &file_aetherix_v1_types_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1923,7 +2054,7 @@ func (x *Service) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Service.ProtoReflect.Descriptor instead.
 func (*Service) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_types_proto_rawDescGZIP(), []int{14}
+	return file_aetherix_v1_types_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Service) GetId() string {
@@ -1982,6 +2113,13 @@ func (x *Service) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Service) GetSleep() *SleepState {
+	if x != nil {
+		return x.Sleep
+	}
+	return nil
+}
+
 type Deployment struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -2004,7 +2142,7 @@ type Deployment struct {
 
 func (x *Deployment) Reset() {
 	*x = Deployment{}
-	mi := &file_aetherix_v1_types_proto_msgTypes[15]
+	mi := &file_aetherix_v1_types_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2016,7 +2154,7 @@ func (x *Deployment) String() string {
 func (*Deployment) ProtoMessage() {}
 
 func (x *Deployment) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_types_proto_msgTypes[15]
+	mi := &file_aetherix_v1_types_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2029,7 +2167,7 @@ func (x *Deployment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Deployment.ProtoReflect.Descriptor instead.
 func (*Deployment) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_types_proto_rawDescGZIP(), []int{15}
+	return file_aetherix_v1_types_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *Deployment) GetId() string {
@@ -2146,7 +2284,7 @@ type Replica struct {
 
 func (x *Replica) Reset() {
 	*x = Replica{}
-	mi := &file_aetherix_v1_types_proto_msgTypes[16]
+	mi := &file_aetherix_v1_types_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2158,7 +2296,7 @@ func (x *Replica) String() string {
 func (*Replica) ProtoMessage() {}
 
 func (x *Replica) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_types_proto_msgTypes[16]
+	mi := &file_aetherix_v1_types_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2171,7 +2309,7 @@ func (x *Replica) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Replica.ProtoReflect.Descriptor instead.
 func (*Replica) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_types_proto_rawDescGZIP(), []int{16}
+	return file_aetherix_v1_types_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *Replica) GetId() string {
@@ -2274,7 +2412,7 @@ type Domain struct {
 
 func (x *Domain) Reset() {
 	*x = Domain{}
-	mi := &file_aetherix_v1_types_proto_msgTypes[17]
+	mi := &file_aetherix_v1_types_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2286,7 +2424,7 @@ func (x *Domain) String() string {
 func (*Domain) ProtoMessage() {}
 
 func (x *Domain) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_types_proto_msgTypes[17]
+	mi := &file_aetherix_v1_types_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2299,7 +2437,7 @@ func (x *Domain) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Domain.ProtoReflect.Descriptor instead.
 func (*Domain) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_types_proto_rawDescGZIP(), []int{17}
+	return file_aetherix_v1_types_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *Domain) GetId() string {
@@ -2370,7 +2508,7 @@ type Build struct {
 
 func (x *Build) Reset() {
 	*x = Build{}
-	mi := &file_aetherix_v1_types_proto_msgTypes[18]
+	mi := &file_aetherix_v1_types_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2382,7 +2520,7 @@ func (x *Build) String() string {
 func (*Build) ProtoMessage() {}
 
 func (x *Build) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_types_proto_msgTypes[18]
+	mi := &file_aetherix_v1_types_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2395,7 +2533,7 @@ func (x *Build) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Build.ProtoReflect.Descriptor instead.
 func (*Build) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_types_proto_rawDescGZIP(), []int{18}
+	return file_aetherix_v1_types_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *Build) GetId() string {
@@ -2490,7 +2628,7 @@ type Event struct {
 
 func (x *Event) Reset() {
 	*x = Event{}
-	mi := &file_aetherix_v1_types_proto_msgTypes[19]
+	mi := &file_aetherix_v1_types_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2502,7 +2640,7 @@ func (x *Event) String() string {
 func (*Event) ProtoMessage() {}
 
 func (x *Event) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_types_proto_msgTypes[19]
+	mi := &file_aetherix_v1_types_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2515,7 +2653,7 @@ func (x *Event) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Event.ProtoReflect.Descriptor instead.
 func (*Event) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_types_proto_rawDescGZIP(), []int{19}
+	return file_aetherix_v1_types_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *Event) GetId() string {
@@ -2573,7 +2711,7 @@ type User struct {
 
 func (x *User) Reset() {
 	*x = User{}
-	mi := &file_aetherix_v1_types_proto_msgTypes[20]
+	mi := &file_aetherix_v1_types_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2585,7 +2723,7 @@ func (x *User) String() string {
 func (*User) ProtoMessage() {}
 
 func (x *User) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_types_proto_msgTypes[20]
+	mi := &file_aetherix_v1_types_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2598,7 +2736,7 @@ func (x *User) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use User.ProtoReflect.Descriptor instead.
 func (*User) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_types_proto_rawDescGZIP(), []int{20}
+	return file_aetherix_v1_types_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *User) GetId() string {
@@ -2652,7 +2790,7 @@ type ApiToken struct {
 
 func (x *ApiToken) Reset() {
 	*x = ApiToken{}
-	mi := &file_aetherix_v1_types_proto_msgTypes[21]
+	mi := &file_aetherix_v1_types_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2664,7 +2802,7 @@ func (x *ApiToken) String() string {
 func (*ApiToken) ProtoMessage() {}
 
 func (x *ApiToken) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_types_proto_msgTypes[21]
+	mi := &file_aetherix_v1_types_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2677,7 +2815,7 @@ func (x *ApiToken) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApiToken.ProtoReflect.Descriptor instead.
 func (*ApiToken) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_types_proto_rawDescGZIP(), []int{21}
+	return file_aetherix_v1_types_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ApiToken) GetId() string {
@@ -2860,7 +2998,7 @@ const file_aetherix_v1_types_proto_rawDesc = "" +
 	"\x06branch\x18\x02 \x01(\tR\x06branch\x12'\n" +
 	"\x0finstallation_id\x18\x03 \x01(\x03R\x0einstallationId\x12\x1f\n" +
 	"\vpr_previews\x18\x04 \x01(\bR\n" +
-	"prPreviews\"\xbf\a\n" +
+	"prPreviews\"\xef\a\n" +
 	"\vServiceSpec\x122\n" +
 	"\x06source\x18\x01 \x01(\v2\x1a.aetherix.v1.ServiceSourceR\x06source\x12\x14\n" +
 	"\x05image\x18\x02 \x01(\tR\x05image\x12,\n" +
@@ -2887,10 +3025,20 @@ const file_aetherix_v1_types_proto_rawDesc = "" +
 	"workingDir\x12%\n" +
 	"\x0erestart_policy\x18\x15 \x01(\tR\rrestartPolicy\x12\x1d\n" +
 	"\n" +
-	"depends_on\x18\x16 \x03(\tR\tdependsOn\x1a9\n" +
+	"depends_on\x18\x16 \x03(\tR\tdependsOn\x12.\n" +
+	"\x05sleep\x18\x17 \x01(\v2\x18.aetherix.v1.SleepPolicyR\x05sleep\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01J\x04\b\r\x10\x0eR\x03env\"\xc9\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01J\x04\b\r\x10\x0eR\x03env\"J\n" +
+	"\vSleepPolicy\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12!\n" +
+	"\fidle_minutes\x18\x02 \x01(\x05R\vidleMinutes\"\xba\x01\n" +
+	"\n" +
+	"SleepState\x12\x1a\n" +
+	"\bsleeping\x18\x01 \x01(\bR\bsleeping\x12?\n" +
+	"\rlast_activity\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\flastActivity\x125\n" +
+	"\bslept_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\asleptAt\x12\x18\n" +
+	"\amessage\x18\x04 \x01(\tR\amessage\"\xf8\x02\n" +
 	"\aService\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -2902,7 +3050,8 @@ const file_aetherix_v1_types_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\x91\x04\n" +
+	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12-\n" +
+	"\x05sleep\x18\t \x01(\v2\x17.aetherix.v1.SleepStateR\x05sleep\"\x91\x04\n" +
 	"\n" +
 	"Deployment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
@@ -3062,7 +3211,7 @@ func file_aetherix_v1_types_proto_rawDescGZIP() []byte {
 }
 
 var file_aetherix_v1_types_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
-var file_aetherix_v1_types_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
+var file_aetherix_v1_types_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_aetherix_v1_types_proto_goTypes = []any{
 	(MachineState)(0),             // 0: aetherix.v1.MachineState
 	(MachineRole)(0),              // 1: aetherix.v1.MachineRole
@@ -3086,36 +3235,38 @@ var file_aetherix_v1_types_proto_goTypes = []any{
 	(*ServiceSource)(nil),         // 19: aetherix.v1.ServiceSource
 	(*GitHubSource)(nil),          // 20: aetherix.v1.GitHubSource
 	(*ServiceSpec)(nil),           // 21: aetherix.v1.ServiceSpec
-	(*Service)(nil),               // 22: aetherix.v1.Service
-	(*Deployment)(nil),            // 23: aetherix.v1.Deployment
-	(*Replica)(nil),               // 24: aetherix.v1.Replica
-	(*Domain)(nil),                // 25: aetherix.v1.Domain
-	(*Build)(nil),                 // 26: aetherix.v1.Build
-	(*Event)(nil),                 // 27: aetherix.v1.Event
-	(*User)(nil),                  // 28: aetherix.v1.User
-	(*ApiToken)(nil),              // 29: aetherix.v1.ApiToken
-	nil,                           // 30: aetherix.v1.Machine.LabelsEntry
-	nil,                           // 31: aetherix.v1.Placement.LabelsEntry
-	nil,                           // 32: aetherix.v1.BuildSpec.ArgsEntry
-	nil,                           // 33: aetherix.v1.ServiceSpec.LabelsEntry
-	nil,                           // 34: aetherix.v1.Event.AttributesEntry
-	(*timestamppb.Timestamp)(nil), // 35: google.protobuf.Timestamp
+	(*SleepPolicy)(nil),           // 22: aetherix.v1.SleepPolicy
+	(*SleepState)(nil),            // 23: aetherix.v1.SleepState
+	(*Service)(nil),               // 24: aetherix.v1.Service
+	(*Deployment)(nil),            // 25: aetherix.v1.Deployment
+	(*Replica)(nil),               // 26: aetherix.v1.Replica
+	(*Domain)(nil),                // 27: aetherix.v1.Domain
+	(*Build)(nil),                 // 28: aetherix.v1.Build
+	(*Event)(nil),                 // 29: aetherix.v1.Event
+	(*User)(nil),                  // 30: aetherix.v1.User
+	(*ApiToken)(nil),              // 31: aetherix.v1.ApiToken
+	nil,                           // 32: aetherix.v1.Machine.LabelsEntry
+	nil,                           // 33: aetherix.v1.Placement.LabelsEntry
+	nil,                           // 34: aetherix.v1.BuildSpec.ArgsEntry
+	nil,                           // 35: aetherix.v1.ServiceSpec.LabelsEntry
+	nil,                           // 36: aetherix.v1.Event.AttributesEntry
+	(*timestamppb.Timestamp)(nil), // 37: google.protobuf.Timestamp
 }
 var file_aetherix_v1_types_proto_depIdxs = []int32{
-	30, // 0: aetherix.v1.Machine.labels:type_name -> aetherix.v1.Machine.LabelsEntry
+	32, // 0: aetherix.v1.Machine.labels:type_name -> aetherix.v1.Machine.LabelsEntry
 	8,  // 1: aetherix.v1.Machine.capacity:type_name -> aetherix.v1.Resources
 	8,  // 2: aetherix.v1.Machine.used:type_name -> aetherix.v1.Resources
 	1,  // 3: aetherix.v1.Machine.roles:type_name -> aetherix.v1.MachineRole
 	0,  // 4: aetherix.v1.Machine.state:type_name -> aetherix.v1.MachineState
-	35, // 5: aetherix.v1.Machine.last_seen:type_name -> google.protobuf.Timestamp
-	35, // 6: aetherix.v1.Machine.created_at:type_name -> google.protobuf.Timestamp
+	37, // 5: aetherix.v1.Machine.last_seen:type_name -> google.protobuf.Timestamp
+	37, // 6: aetherix.v1.Machine.created_at:type_name -> google.protobuf.Timestamp
 	8,  // 7: aetherix.v1.Machine.daemon:type_name -> aetherix.v1.Resources
-	35, // 8: aetherix.v1.Cluster.created_at:type_name -> google.protobuf.Timestamp
-	35, // 9: aetherix.v1.Project.created_at:type_name -> google.protobuf.Timestamp
-	35, // 10: aetherix.v1.Environment.created_at:type_name -> google.protobuf.Timestamp
+	37, // 8: aetherix.v1.Cluster.created_at:type_name -> google.protobuf.Timestamp
+	37, // 9: aetherix.v1.Project.created_at:type_name -> google.protobuf.Timestamp
+	37, // 10: aetherix.v1.Environment.created_at:type_name -> google.protobuf.Timestamp
 	4,  // 11: aetherix.v1.ServicePort.protocol:type_name -> aetherix.v1.PortProtocol
-	31, // 12: aetherix.v1.Placement.labels:type_name -> aetherix.v1.Placement.LabelsEntry
-	32, // 13: aetherix.v1.BuildSpec.args:type_name -> aetherix.v1.BuildSpec.ArgsEntry
+	33, // 12: aetherix.v1.Placement.labels:type_name -> aetherix.v1.Placement.LabelsEntry
+	34, // 13: aetherix.v1.BuildSpec.args:type_name -> aetherix.v1.BuildSpec.ArgsEntry
 	20, // 14: aetherix.v1.ServiceSource.github:type_name -> aetherix.v1.GitHubSource
 	19, // 15: aetherix.v1.ServiceSpec.source:type_name -> aetherix.v1.ServiceSource
 	2,  // 16: aetherix.v1.ServiceSpec.mode:type_name -> aetherix.v1.ServiceMode
@@ -3124,33 +3275,37 @@ var file_aetherix_v1_types_proto_depIdxs = []int32{
 	14, // 19: aetherix.v1.ServiceSpec.ports:type_name -> aetherix.v1.ServicePort
 	8,  // 20: aetherix.v1.ServiceSpec.resources:type_name -> aetherix.v1.Resources
 	16, // 21: aetherix.v1.ServiceSpec.volumes:type_name -> aetherix.v1.VolumeMount
-	33, // 22: aetherix.v1.ServiceSpec.labels:type_name -> aetherix.v1.ServiceSpec.LabelsEntry
+	35, // 22: aetherix.v1.ServiceSpec.labels:type_name -> aetherix.v1.ServiceSpec.LabelsEntry
 	3,  // 23: aetherix.v1.ServiceSpec.strategy:type_name -> aetherix.v1.DeployStrategy
 	18, // 24: aetherix.v1.ServiceSpec.build:type_name -> aetherix.v1.BuildSpec
-	21, // 25: aetherix.v1.Service.spec:type_name -> aetherix.v1.ServiceSpec
-	35, // 26: aetherix.v1.Service.created_at:type_name -> google.protobuf.Timestamp
-	35, // 27: aetherix.v1.Service.updated_at:type_name -> google.protobuf.Timestamp
-	21, // 28: aetherix.v1.Deployment.spec:type_name -> aetherix.v1.ServiceSpec
-	5,  // 29: aetherix.v1.Deployment.status:type_name -> aetherix.v1.DeploymentStatus
-	35, // 30: aetherix.v1.Deployment.created_at:type_name -> google.protobuf.Timestamp
-	35, // 31: aetherix.v1.Deployment.finished_at:type_name -> google.protobuf.Timestamp
-	6,  // 32: aetherix.v1.Replica.state:type_name -> aetherix.v1.ReplicaState
-	35, // 33: aetherix.v1.Replica.updated_at:type_name -> google.protobuf.Timestamp
-	35, // 34: aetherix.v1.Domain.tls_expires_at:type_name -> google.protobuf.Timestamp
-	35, // 35: aetherix.v1.Build.created_at:type_name -> google.protobuf.Timestamp
-	35, // 36: aetherix.v1.Build.finished_at:type_name -> google.protobuf.Timestamp
-	34, // 37: aetherix.v1.Event.attributes:type_name -> aetherix.v1.Event.AttributesEntry
-	35, // 38: aetherix.v1.Event.time:type_name -> google.protobuf.Timestamp
-	7,  // 39: aetherix.v1.User.role:type_name -> aetherix.v1.Role
-	35, // 40: aetherix.v1.User.created_at:type_name -> google.protobuf.Timestamp
-	35, // 41: aetherix.v1.ApiToken.created_at:type_name -> google.protobuf.Timestamp
-	35, // 42: aetherix.v1.ApiToken.expires_at:type_name -> google.protobuf.Timestamp
-	35, // 43: aetherix.v1.ApiToken.last_used_at:type_name -> google.protobuf.Timestamp
-	44, // [44:44] is the sub-list for method output_type
-	44, // [44:44] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+	22, // 25: aetherix.v1.ServiceSpec.sleep:type_name -> aetherix.v1.SleepPolicy
+	37, // 26: aetherix.v1.SleepState.last_activity:type_name -> google.protobuf.Timestamp
+	37, // 27: aetherix.v1.SleepState.slept_at:type_name -> google.protobuf.Timestamp
+	21, // 28: aetherix.v1.Service.spec:type_name -> aetherix.v1.ServiceSpec
+	37, // 29: aetherix.v1.Service.created_at:type_name -> google.protobuf.Timestamp
+	37, // 30: aetherix.v1.Service.updated_at:type_name -> google.protobuf.Timestamp
+	23, // 31: aetherix.v1.Service.sleep:type_name -> aetherix.v1.SleepState
+	21, // 32: aetherix.v1.Deployment.spec:type_name -> aetherix.v1.ServiceSpec
+	5,  // 33: aetherix.v1.Deployment.status:type_name -> aetherix.v1.DeploymentStatus
+	37, // 34: aetherix.v1.Deployment.created_at:type_name -> google.protobuf.Timestamp
+	37, // 35: aetherix.v1.Deployment.finished_at:type_name -> google.protobuf.Timestamp
+	6,  // 36: aetherix.v1.Replica.state:type_name -> aetherix.v1.ReplicaState
+	37, // 37: aetherix.v1.Replica.updated_at:type_name -> google.protobuf.Timestamp
+	37, // 38: aetherix.v1.Domain.tls_expires_at:type_name -> google.protobuf.Timestamp
+	37, // 39: aetherix.v1.Build.created_at:type_name -> google.protobuf.Timestamp
+	37, // 40: aetherix.v1.Build.finished_at:type_name -> google.protobuf.Timestamp
+	36, // 41: aetherix.v1.Event.attributes:type_name -> aetherix.v1.Event.AttributesEntry
+	37, // 42: aetherix.v1.Event.time:type_name -> google.protobuf.Timestamp
+	7,  // 43: aetherix.v1.User.role:type_name -> aetherix.v1.Role
+	37, // 44: aetherix.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	37, // 45: aetherix.v1.ApiToken.created_at:type_name -> google.protobuf.Timestamp
+	37, // 46: aetherix.v1.ApiToken.expires_at:type_name -> google.protobuf.Timestamp
+	37, // 47: aetherix.v1.ApiToken.last_used_at:type_name -> google.protobuf.Timestamp
+	48, // [48:48] is the sub-list for method output_type
+	48, // [48:48] is the sub-list for method input_type
+	48, // [48:48] is the sub-list for extension type_name
+	48, // [48:48] is the sub-list for extension extendee
+	0,  // [0:48] is the sub-list for field type_name
 }
 
 func init() { file_aetherix_v1_types_proto_init() }
@@ -3164,7 +3319,7 @@ func file_aetherix_v1_types_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_aetherix_v1_types_proto_rawDesc), len(file_aetherix_v1_types_proto_rawDesc)),
 			NumEnums:      8,
-			NumMessages:   27,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

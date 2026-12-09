@@ -30,6 +30,7 @@ Every machine in your fleet runs the same daemon, `aetherixd`. The cluster is ju
 | 🖥️ **Embedded dashboard** | The React SPA ships inside the daemon binary — one process, zero external services |
 | 📊 **Fleet monitor** | Live CPU, memory, network and disk I/O per app, project and node |
 | 🪵 **Retained logs** | 30-day per-node log archive with previous-deployment history and search |
+| 😴 **Sleeping apps** | Opt-in scale-to-zero for idle HTTP services, with automatic wake on request |
 | 🤖 **MCP server** | ChatGPT, Claude, and Cursor can operate your cluster over OAuth 2.1 |
 
 ## Architecture
@@ -108,6 +109,7 @@ Tokens are scoped (`read` / `deploy` / `admin`), enforced by RBAC, and revocable
 | [GitHub App](docs/github-app.md) | Deploy-on-push setup |
 | [MCP & AI agents](docs/mcp.md) | Connectors, `ax mcp`, tool surface |
 | [Logging & retention](docs/logging.md) | History for retired deployments, retention and search |
+| [Sleeping apps](docs/sleeping-apps.md) | Scale idle HTTP services to zero and wake on request |
 | [Architecture](docs/architecture.md) | Node layout, mesh, store, API |
 | [Testing](docs/testing.md) | Unit, DinD integration harness, Playwright |
 

@@ -10,7 +10,9 @@ import (
 	"github.com/aetherix/aetherixcloud/internal/ids"
 	"github.com/aetherix/aetherixcloud/internal/lease"
 	"github.com/aetherix/aetherixcloud/internal/scheduler"
+	"github.com/aetherix/aetherixcloud/internal/sleep"
 	"github.com/aetherix/aetherixcloud/internal/store"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -179,7 +181,12 @@ func (c *Controller) placeService(ctx context.Context, fence int64, svc *v1.Serv
 			old = append(old, r)
 		}
 	}
-	plan := scheduler.Schedule(dep.Spec, machines, current)
+	spec := dep.Spec
+	if sleep.Sleeping(svc) {
+		spec = proto.Clone(dep.Spec).(*v1.ServiceSpec)
+		spec.Replicas = 0
+	}
+	plan := scheduler.Schedule(spec, machines, current)
 	if drv := c.rollout(); drv != nil && len(plan.Remove) > 0 {
 		ch, err := drv.Retire(ctx, RolloutInput{Store: c.Store, Fence: fence, Now: c.now(), Service: svc,
 			Deployment: dep, Machines: machines, Replicas: reps}, plan.Remove, current)
@@ -219,14 +226,14 @@ func (c *Controller) placeService(ctx context.Context, fence int64, svc *v1.Serv
 	}
 
 	// Deployment status + retiring the previous deployment.
-	want := int(dep.Spec.Replicas)
+	want := int(spec.Replicas)
 	running := 0
 	for _, r := range current {
 		if r.State == v1.ReplicaState_REPLICA_STATE_RUNNING {
 			running++
 		}
 	}
-	if dep.Spec.Mode == v1.ServiceMode_SERVICE_MODE_GLOBAL {
+	if spec.Mode == v1.ServiceMode_SERVICE_MODE_GLOBAL {
 		want = len(current) + len(plan.Place)
 	}
 	ready := len(plan.Place) == 0 && running >= want
