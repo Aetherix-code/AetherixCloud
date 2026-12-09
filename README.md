@@ -142,7 +142,7 @@ Multi-arch release archives are cut with [GoReleaser](.goreleaser.yaml): `gorele
 
 ## Status
 
-**v0.7.1** — fixes sleeping apps so replicas are actually stopped (and terminals rejected while asleep); sleeping apps (opt-in scale-to-zero with automatic wake), the floating glass service panel, and the 0.6.1 security hardening (public API hook authorization, host bind-mount restrictions, mesh listener isolation, dashboard hostname reservation, OAuth token restrictions, fail-closed upgrade checksums), plus daemon, mesh, CRDT store, Docker runtime, rolling deploys, dashboard with fleet monitoring and project resource widgets, timestamped log history and search, GitHub deploy-on-push with inline repo search and branch pickers, MCP/OAuth, the `ax dev` playground, and the release install path, covered by unit, DinD integration, and Playwright tests.
+**v0.7.2** — unified dropdown styling and searchable branch pickers; sleeping apps (opt-in scale-to-zero with automatic wake), the floating glass service panel, and the 0.6.1 security hardening (public API hook authorization, host bind-mount restrictions, mesh listener isolation, dashboard hostname reservation, OAuth token restrictions, fail-closed upgrade checksums), plus daemon, mesh, CRDT store, Docker runtime, rolling deploys, dashboard with fleet monitoring and project resource widgets, timestamped log history and search, GitHub deploy-on-push with inline repo search and branch pickers, MCP/OAuth, the `ax dev` playground, and the release install path, covered by unit, DinD integration, and Playwright tests.
 
 ## License
 
