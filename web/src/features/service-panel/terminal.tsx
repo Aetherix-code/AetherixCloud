@@ -8,6 +8,9 @@ import { shortId } from '@/lib/utils'
 export function TerminalTab({ service, replicas }: { service: Service; replicas: Replica[] }) {
   const running = replicas.filter((r) => r.state === ReplicaState.RUNNING)
   const [replica, setReplica] = useState('')
+  if (service.sleep?.sleeping) {
+    return <Empty title="App is sleeping">Wake the app from Settings or Deployments before opening a terminal.</Empty>
+  }
   if (!running.length) return <Empty title="No running replica">A terminal needs at least one running replica.</Empty>
   return (
     <div className="space-y-3">

@@ -14,6 +14,7 @@ import (
 	"github.com/aetherix/aetherixcloud/gen/aetherix/v1/aetherixv1connect"
 	"github.com/aetherix/aetherixcloud/internal/auth"
 	"github.com/aetherix/aetherixcloud/internal/runtime"
+	"github.com/aetherix/aetherixcloud/internal/sleep"
 	"github.com/aetherix/aetherixcloud/internal/store"
 	"github.com/coder/websocket"
 )
@@ -93,6 +94,9 @@ func (s *serviceSvc) serveExecWS(ctx context.Context, c *websocket.Conn) error {
 	start := &v1.ExecStart{
 		ServiceId: st.ServiceID, ReplicaId: st.ReplicaID, Command: st.Command,
 		Tty: st.TTY, Stdin: st.Stdin, Rows: st.Rows, Cols: st.Cols, Env: st.Env,
+	}
+	if svc, err := store.GetService(ctx, s.Store, start.ServiceId); err == nil && sleep.Sleeping(svc) {
+		return errors.New("app is sleeping; wake it before opening a terminal")
 	}
 	rep, err := s.pickReplica(ctx, start.ServiceId, start.ReplicaId)
 	if err != nil {

@@ -585,6 +585,9 @@ func (s *serviceSvc) pickReplica(ctx context.Context, serviceID, replicaID strin
 		if err != nil {
 			return nil, errNotFound("replica", replicaID)
 		}
+		if !r.DesiredRunning || r.State != v1.ReplicaState_REPLICA_STATE_RUNNING {
+			return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("replica is not running"))
+		}
 		return r, nil
 	}
 	reps, _ := store.ListReplicas(ctx, s.Store, map[string]string{"service_id": serviceID})
@@ -614,6 +617,9 @@ func (s *serviceSvc) Exec(ctx context.Context, stream *connect.BidiStream[v1.Exe
 	start := first.GetStart()
 	if start == nil {
 		return errInvalid("first message must be start")
+	}
+	if svc, err := store.GetService(ctx, s.Store, start.ServiceId); err == nil && sleep.Sleeping(svc) {
+		return connect.NewError(connect.CodeFailedPrecondition, errors.New("app is sleeping; wake it before opening a terminal"))
 	}
 	rep, err := s.pickReplica(ctx, start.ServiceId, start.ReplicaId)
 	if err != nil {

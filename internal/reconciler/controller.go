@@ -145,7 +145,9 @@ func (c *Controller) RunOnce(ctx context.Context, fence int64) error {
 		if err != nil {
 			continue
 		}
-		if drv := c.rollout(); drv != nil {
+		// While sleeping, placement is authoritative: do not let the rollout
+		// driver keep serving replicas based on the configured replica count.
+		if drv := c.rollout(); drv != nil && !sleep.Sleeping(svc) {
 			handled, ch, err := drv.Rollout(ctx, RolloutInput{Store: c.Store, Fence: fence, Now: c.now(),
 				Service: svc, Deployment: dep, Machines: machines, Replicas: byService[svc.Id]})
 			changed = changed || ch
@@ -182,14 +184,22 @@ func (c *Controller) placeService(ctx context.Context, fence int64, svc *v1.Serv
 		}
 	}
 	spec := dep.Spec
+	if spec == nil {
+		spec = &v1.ServiceSpec{}
+	}
 	if sleep.Sleeping(svc) {
-		spec = proto.Clone(dep.Spec).(*v1.ServiceSpec)
+		spec = proto.Clone(spec).(*v1.ServiceSpec)
 		spec.Replicas = 0
 	}
 	plan := scheduler.Schedule(spec, machines, current)
+	retireDep := dep
+	if spec != dep.Spec {
+		retireDep = proto.Clone(dep).(*v1.Deployment)
+		retireDep.Spec = spec
+	}
 	if drv := c.rollout(); drv != nil && len(plan.Remove) > 0 {
 		ch, err := drv.Retire(ctx, RolloutInput{Store: c.Store, Fence: fence, Now: c.now(), Service: svc,
-			Deployment: dep, Machines: machines, Replicas: reps}, plan.Remove, current)
+			Deployment: retireDep, Machines: machines, Replicas: reps}, plan.Remove, current)
 		changed = changed || ch
 		if err != nil {
 			return changed, err
