@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { Code, ConnectError } from '@connectrpc/connect'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { setApiForTests, type Clients } from '@/lib/api'
@@ -13,21 +13,21 @@ function renderPicker(ui: ReactNode) {
   return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>)
 }
 
-const optionValues = (select: HTMLElement) => Array.from(select.querySelectorAll('option')).map((o) => o.value)
-
 beforeEach(() => {
   listBranches.mockReset()
   setApiForTests({ github: { listBranches } as unknown as Clients['github'] })
 })
 
 describe('GitHubBranchPicker', () => {
-  it('lists branches from GitHub in a native select', async () => {
+  it('lists branches from GitHub in a searchable dropdown', async () => {
     listBranches.mockResolvedValue({ branches: ['main', 'develop', 'feature/search'] })
     renderPicker(<GitHubBranchPicker repo="acme/shop-api" installationId={1n} value="develop" onChange={() => {}} />)
 
-    const select = await screen.findByRole('combobox', { name: 'Branch' })
-    expect(select).toHaveValue('develop')
-    expect(optionValues(select)).toEqual(['main', 'develop', 'feature/search'])
+    const trigger = await screen.findByRole('combobox', { name: 'Branch' })
+    expect(trigger).toHaveValue('develop')
+    fireEvent.click(trigger)
+    const list = await screen.findByRole('listbox', { name: 'Branch' })
+    expect(within(list).getAllByRole('option').map((o) => o.textContent?.trim())).toEqual(['main', 'develop', 'feature/search'])
     expect(listBranches).toHaveBeenCalledWith({ installationId: 1n, repo: 'acme/shop-api' })
   })
 
@@ -35,9 +35,11 @@ describe('GitHubBranchPicker', () => {
     listBranches.mockResolvedValue({ branches: ['main', 'develop'] })
     renderPicker(<GitHubBranchPicker repo="acme/shop-api" installationId={1n} value="release/1.2" onChange={() => {}} />)
 
-    const select = await screen.findByRole('combobox', { name: 'Branch' })
-    expect(select).toHaveValue('release/1.2')
-    expect(optionValues(select)).toEqual(['main', 'develop', 'release/1.2'])
+    const trigger = await screen.findByRole('combobox', { name: 'Branch' })
+    expect(trigger).toHaveValue('release/1.2')
+    fireEvent.click(trigger)
+    const list = await screen.findByRole('listbox', { name: 'Branch' })
+    expect(within(list).getAllByRole('option').map((o) => o.textContent?.trim())).toEqual(['main', 'develop', 'release/1.2'])
   })
 
   it('reports the selected branch', async () => {
@@ -45,7 +47,8 @@ describe('GitHubBranchPicker', () => {
     const onChange = vi.fn()
     renderPicker(<GitHubBranchPicker repo="acme/shop-api" installationId={1n} value="main" onChange={onChange} />)
 
-    fireEvent.change(await screen.findByRole('combobox', { name: 'Branch' }), { target: { value: 'develop' } })
+    fireEvent.click(await screen.findByRole('combobox', { name: 'Branch' }))
+    fireEvent.click(await screen.findByRole('option', { name: 'develop' }))
     expect(onChange).toHaveBeenCalledWith('develop')
   })
 

@@ -1,7 +1,9 @@
 import { useId } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { GitBranch } from 'lucide-react'
 import { api, orUnimplemented } from '@/lib/api'
-import { Input, Select } from '@/components/ui/input'
+import { SearchSelect } from '@/components/ui/dropdown'
+import { Input } from '@/components/ui/input'
 
 /**
  * Branch picker for a GitHub-backed service.
@@ -62,8 +64,17 @@ export function GitHubBranchPicker({ repo, installationId, value, onChange, id, 
   }
 
   return (
-    <Select id={id ?? autoId} value={value} onChange={(e) => onChange(e.target.value)} aria-label="Branch" disabled={disabled} className="font-mono text-xs">
-      {options.map((b) => <option key={b} value={b}>{b}</option>)}
-    </Select>
+    <SearchSelect
+      id={id ?? autoId}
+      value={value}
+      options={options.map((b) => ({ value: b, label: b }))}
+      onChange={onChange}
+      ariaLabel="Branch"
+      placeholder="main"
+      icon={<GitBranch className="size-3.5" />}
+      disabled={disabled}
+      emptyText="No branches match"
+      className="font-mono text-xs"
+    />
   )
 }

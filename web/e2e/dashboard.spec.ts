@@ -108,8 +108,10 @@ test.describe('dashboard (VITE_MOCK=1)', () => {
     // The branch field becomes a dropdown of GitHub branches, defaulting to the repo default branch.
     const branch = dialog.getByRole('combobox', { name: 'Branch' })
     await expect(branch).toHaveValue('develop')
-    await expect(branch.locator('option')).toHaveText(['main', 'develop', 'feature/search'])
-    await branch.selectOption('feature/search')
+    await branch.click()
+    const branchList = page.getByRole('listbox', { name: 'Branch' })
+    await expect(branchList.getByRole('option')).toHaveText(['main', 'develop', 'feature/search'])
+    await branchList.getByRole('option', { name: 'feature/search' }).click()
     await expect(branch).toHaveValue('feature/search')
 
     await expect(dialog.getByRole('textbox').last()).toHaveValue('shop-api')
@@ -130,11 +132,13 @@ test.describe('dashboard (VITE_MOCK=1)', () => {
 
     const branch = panel.getByRole('combobox', { name: 'Branch' })
     await expect(branch).toHaveValue('main')
-    await expect(branch.locator('option')).toHaveText(['main', 'develop', 'feature/search'])
+    await branch.click()
+    const branchList = page.getByRole('listbox', { name: 'Branch' })
+    await expect(branchList.getByRole('option')).toHaveText(['main', 'develop', 'feature/search'])
 
     const save = panel.getByRole('button', { name: 'Save branch & rebuild' })
     await expect(save).toBeDisabled()
-    await branch.selectOption('develop')
+    await branchList.getByRole('option', { name: 'develop' }).click()
     await expect(save).toBeEnabled()
     await save.click()
     await expect(page.getByText('Settings saved')).toBeVisible()

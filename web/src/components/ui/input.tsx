@@ -15,7 +15,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
 Textarea.displayName = 'Textarea'
 
 export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(({ className, ...p }, ref) => (
-  <select ref={ref} className={cn(base, 'h-9 bg-card', className)} {...p} />
+  <select ref={ref} className={cn(base, 'ax-select h-9 bg-card/60 pr-8', className)} {...p} />
 ))
 Select.displayName = 'Select'
 

@@ -143,6 +143,23 @@ code, kbd, pre, .font-mono { font-family: var(--font-mono); letter-spacing: 0; }
   box-shadow: var(--shadow-soft);
 }
 
+/* Native select: same surface as inputs, with a theme-aware chevron instead of
+   the OS-drawn arrow. */
+.ax-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.25rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 15px) calc(50% - 2px),
+    calc(100% - 10px) calc(50% - 2px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+.ax-select::-ms-expand { display: none; }
+
 .ax-soft {
   background: color-mix(in oklab, var(--muted) 70%, var(--card));
   border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
