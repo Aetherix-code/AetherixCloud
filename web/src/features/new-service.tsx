@@ -7,6 +7,7 @@ import { Field, Input, Textarea } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { VolumeFields } from '@/features/volume-form'
 import { GitHubRepoPicker } from '@/features/github-repo-picker'
+import { GitHubBranchPicker } from '@/features/github-branch-picker'
 import { api, orUnimplemented } from '@/lib/api'
 import { DeployStrategy, PortProtocol, ServiceMode } from '@/gen/aetherix/v1/types_pb'
 import type { Repository } from '@/gen/aetherix/v1/github_pb'
@@ -95,6 +96,8 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
           ? 'No repositories found — enter owner/name manually.'
           : undefined
 
+  const selectedRepo = repos.data?.find((r) => r.fullName === repo)
+
   const pickRepo = (next: Repository) => {
     setRepo(next.fullName)
     if (!name) setName(next.fullName.split('/')[1] ?? '')
@@ -162,7 +165,7 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
         : [{ containerPort: t.port, protocol: PortProtocol.TCP, mode: 'internal' as const }]
       const spec =
         k === 'github'
-          ? { ...base, source: { github: { repo, branch, installationId: repos.data?.find((r) => r.fullName === repo)?.installationId ?? 0n } }, build: githubBuild, volumes }
+          ? { ...base, source: { github: { repo, branch, installationId: selectedRepo?.installationId ?? 0n } }, build: githubBuild, volumes }
           : k === 'image'
             ? { ...base, source: { image }, image, volumes }
             : {
@@ -282,7 +285,14 @@ export function NewServiceDialog({ projectId, environment, kind, template, onClo
                       <Input value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="owner/name" autoFocus />
                     )}
                   </Field>
-                  <Field label="Branch"><Input value={branch} onChange={(e) => setBranch(e.target.value)} /></Field>
+                  <Field label="Branch">
+                    <GitHubBranchPicker
+                      repo={repo}
+                      installationId={selectedRepo?.installationId}
+                      value={branch}
+                      onChange={setBranch}
+                    />
+                  </Field>
                   <div className="rounded-lg border border-dashed p-3 space-y-3">
                     <div className="text-sm font-medium">Monorepo</div>
                     <p className="text-xs text-muted-foreground">If this app lives in a subdirectory, set the root directory. Watch paths control which pushes rebuild only this service.</p>

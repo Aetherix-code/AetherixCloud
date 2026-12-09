@@ -29,6 +29,7 @@ Every machine in your fleet runs the same daemon, `aetherixd`. The cluster is ju
 | 🌐 **Built-in ingress** | Caddy terminates TLS and routes traffic to healthy replicas |
 | 🖥️ **Embedded dashboard** | The React SPA ships inside the daemon binary — one process, zero external services |
 | 📊 **Fleet monitor** | Live CPU, memory, network and disk I/O per app, project and node |
+| 🪵 **Retained logs** | 30-day per-node log archive with previous-deployment history and search |
 | 🤖 **MCP server** | ChatGPT, Claude, and Cursor can operate your cluster over OAuth 2.1 |
 
 ## Architecture
@@ -106,6 +107,7 @@ Tokens are scoped (`read` / `deploy` / `admin`), enforced by RBAC, and revocable
 | [Cluster bootstrap](docs/bootstrap.md) | VPS install, init / join, disaster recovery |
 | [GitHub App](docs/github-app.md) | Deploy-on-push setup |
 | [MCP & AI agents](docs/mcp.md) | Connectors, `ax mcp`, tool surface |
+| [Logging & retention](docs/logging.md) | History for retired deployments, retention and search |
 | [Architecture](docs/architecture.md) | Node layout, mesh, store, API |
 | [Testing](docs/testing.md) | Unit, DinD integration harness, Playwright |
 

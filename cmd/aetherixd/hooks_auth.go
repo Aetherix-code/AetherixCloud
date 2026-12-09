@@ -54,7 +54,7 @@ func registerAuthHooks(d *daemon.Daemon) {
 		if err != nil {
 			return err
 		}
-		apiDeps := api.Deps{Store: dp.Store, Leases: dp.Leases, State: dp.State, Runtime: dp.Runtime, Members: dp.Members, Logger: dp.Logger}
+		apiDeps := api.Deps{Store: dp.Store, Leases: dp.Leases, State: dp.State, Runtime: dp.Runtime, Members: dp.Members, Logs: dp.Logs, Logger: dp.Logger}
 		if dp.Reconciler != nil {
 			apiDeps.OnChange = dp.Reconciler.Trigger
 		}

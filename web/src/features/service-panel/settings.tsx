@@ -9,6 +9,7 @@ import { Field, Input, Select } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { VolumeFields } from '@/features/volume-form'
+import { GitHubBranchPicker } from '@/features/github-branch-picker'
 import { DeployStrategy, PortProtocol, ReplicaState, type Domain, type Replica, type Service, type ServicePort, type ServiceSpec, type VolumeMount } from '@/gen/aetherix/v1/types_pb'
 import { api } from '@/lib/api'
 import { guessHttpPort, guessHttpPortSource } from '@/lib/ports'
@@ -73,7 +74,12 @@ function SourceSection({ service }: { service: Service }) {
           <div className="mt-1 text-xs text-muted-foreground">Pushes build and deploy automatically{src.github.prPreviews ? '; PR previews are enabled' : ''}.</div>
         </div>
         <Field label="Branch">
-          <Input value={branch} onChange={(e) => setBranch(e.target.value)} />
+          <GitHubBranchPicker
+            repo={src.github.repo}
+            installationId={src.github.installationId}
+            value={branch}
+            onChange={setBranch}
+          />
         </Field>
         {service.spec?.image && (
           <p className="text-xs text-muted-foreground">Running image <code className="rounded bg-muted px-1">{service.spec.image}</code></p>

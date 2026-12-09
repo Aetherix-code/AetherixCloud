@@ -37,6 +37,8 @@ const (
 const (
 	// LogServiceStreamLogsProcedure is the fully-qualified name of the LogService's StreamLogs RPC.
 	LogServiceStreamLogsProcedure = "/aetherix.v1.LogService/StreamLogs"
+	// LogServiceSearchLogsProcedure is the fully-qualified name of the LogService's SearchLogs RPC.
+	LogServiceSearchLogsProcedure = "/aetherix.v1.LogService/SearchLogs"
 	// LogServiceStreamBuildLogsProcedure is the fully-qualified name of the LogService's
 	// StreamBuildLogs RPC.
 	LogServiceStreamBuildLogsProcedure = "/aetherix.v1.LogService/StreamBuildLogs"
@@ -48,6 +50,9 @@ type LogServiceClient interface {
 	// one replica. Node-specific: the receiving node proxies over the mesh to
 	// the machine that owns each replica.
 	StreamLogs(context.Context, *connect.Request[v1.StreamLogsRequest]) (*connect.ServerStreamForClient[v1.LogEntry], error)
+	// SearchLogs searches the retained archive (up to 30 days) for matching
+	// lines. Results are newest first.
+	SearchLogs(context.Context, *connect.Request[v1.SearchLogsRequest]) (*connect.Response[v1.SearchLogsResponse], error)
 	// StreamBuildLogs streams (and replays) build output.
 	StreamBuildLogs(context.Context, *connect.Request[v1.StreamBuildLogsRequest]) (*connect.ServerStreamForClient[v1.LogEntry], error)
 }
@@ -69,6 +74,12 @@ func NewLogServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...
 			connect.WithSchema(logServiceMethods.ByName("StreamLogs")),
 			connect.WithClientOptions(opts...),
 		),
+		searchLogs: connect.NewClient[v1.SearchLogsRequest, v1.SearchLogsResponse](
+			httpClient,
+			baseURL+LogServiceSearchLogsProcedure,
+			connect.WithSchema(logServiceMethods.ByName("SearchLogs")),
+			connect.WithClientOptions(opts...),
+		),
 		streamBuildLogs: connect.NewClient[v1.StreamBuildLogsRequest, v1.LogEntry](
 			httpClient,
 			baseURL+LogServiceStreamBuildLogsProcedure,
@@ -81,12 +92,18 @@ func NewLogServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...
 // logServiceClient implements LogServiceClient.
 type logServiceClient struct {
 	streamLogs      *connect.Client[v1.StreamLogsRequest, v1.LogEntry]
+	searchLogs      *connect.Client[v1.SearchLogsRequest, v1.SearchLogsResponse]
 	streamBuildLogs *connect.Client[v1.StreamBuildLogsRequest, v1.LogEntry]
 }
 
 // StreamLogs calls aetherix.v1.LogService.StreamLogs.
 func (c *logServiceClient) StreamLogs(ctx context.Context, req *connect.Request[v1.StreamLogsRequest]) (*connect.ServerStreamForClient[v1.LogEntry], error) {
 	return c.streamLogs.CallServerStream(ctx, req)
+}
+
+// SearchLogs calls aetherix.v1.LogService.SearchLogs.
+func (c *logServiceClient) SearchLogs(ctx context.Context, req *connect.Request[v1.SearchLogsRequest]) (*connect.Response[v1.SearchLogsResponse], error) {
+	return c.searchLogs.CallUnary(ctx, req)
 }
 
 // StreamBuildLogs calls aetherix.v1.LogService.StreamBuildLogs.
@@ -100,6 +117,9 @@ type LogServiceHandler interface {
 	// one replica. Node-specific: the receiving node proxies over the mesh to
 	// the machine that owns each replica.
 	StreamLogs(context.Context, *connect.Request[v1.StreamLogsRequest], *connect.ServerStream[v1.LogEntry]) error
+	// SearchLogs searches the retained archive (up to 30 days) for matching
+	// lines. Results are newest first.
+	SearchLogs(context.Context, *connect.Request[v1.SearchLogsRequest]) (*connect.Response[v1.SearchLogsResponse], error)
 	// StreamBuildLogs streams (and replays) build output.
 	StreamBuildLogs(context.Context, *connect.Request[v1.StreamBuildLogsRequest], *connect.ServerStream[v1.LogEntry]) error
 }
@@ -117,6 +137,12 @@ func NewLogServiceHandler(svc LogServiceHandler, opts ...connect.HandlerOption) 
 		connect.WithSchema(logServiceMethods.ByName("StreamLogs")),
 		connect.WithHandlerOptions(opts...),
 	)
+	logServiceSearchLogsHandler := connect.NewUnaryHandler(
+		LogServiceSearchLogsProcedure,
+		svc.SearchLogs,
+		connect.WithSchema(logServiceMethods.ByName("SearchLogs")),
+		connect.WithHandlerOptions(opts...),
+	)
 	logServiceStreamBuildLogsHandler := connect.NewServerStreamHandler(
 		LogServiceStreamBuildLogsProcedure,
 		svc.StreamBuildLogs,
@@ -127,6 +153,8 @@ func NewLogServiceHandler(svc LogServiceHandler, opts ...connect.HandlerOption) 
 		switch r.URL.Path {
 		case LogServiceStreamLogsProcedure:
 			logServiceStreamLogsHandler.ServeHTTP(w, r)
+		case LogServiceSearchLogsProcedure:
+			logServiceSearchLogsHandler.ServeHTTP(w, r)
 		case LogServiceStreamBuildLogsProcedure:
 			logServiceStreamBuildLogsHandler.ServeHTTP(w, r)
 		default:
@@ -140,6 +168,10 @@ type UnimplementedLogServiceHandler struct{}
 
 func (UnimplementedLogServiceHandler) StreamLogs(context.Context, *connect.Request[v1.StreamLogsRequest], *connect.ServerStream[v1.LogEntry]) error {
 	return connect.NewError(connect.CodeUnimplemented, errors.New("aetherix.v1.LogService.StreamLogs is not implemented"))
+}
+
+func (UnimplementedLogServiceHandler) SearchLogs(context.Context, *connect.Request[v1.SearchLogsRequest]) (*connect.Response[v1.SearchLogsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("aetherix.v1.LogService.SearchLogs is not implemented"))
 }
 
 func (UnimplementedLogServiceHandler) StreamBuildLogs(context.Context, *connect.Request[v1.StreamBuildLogsRequest], *connect.ServerStream[v1.LogEntry]) error {

@@ -217,10 +217,10 @@ func TestBuildSecretsIncludesAllVars(t *testing.T) {
 		&v1.Variable{Id: "v3", EnvironmentId: "e1", ServiceId: svc.Id, Key: BuildSecretPrefix + "TOKEN", Value: "t"}))
 	got := w.buildSecrets(context.Background(), svc)
 	require.Equal(t, map[string]string{
-		"FROM_SPEC":              "s",
-		"SHARED":                 "override",
-		"BUILD_SECRET_TOKEN":     "t",
-		"TOKEN":                  "t",
+		"FROM_SPEC":          "s",
+		"SHARED":             "override",
+		"BUILD_SECRET_TOKEN": "t",
+		"TOKEN":              "t",
 	}, got)
 }
 
@@ -557,4 +557,25 @@ func TestDeterministicBuildID(t *testing.T) {
 	require.Equal(t, DeterministicBuildID("d", "s"), DeterministicBuildID("d", "s"))
 	require.NotEqual(t, DeterministicBuildID("d", "s"), DeterministicBuildID("d", "s2"))
 	require.NotEqual(t, DeterministicBuildID("d", "s"), DeterministicBuildID("d2", "s"))
+}
+
+func TestLogStorePrune(t *testing.T) {
+	dir := t.TempDir()
+	ls, err := NewLogStore(dir)
+	require.NoError(t, err)
+	old, err := ls.Writer("old")
+	require.NoError(t, err)
+	_, _ = old.Write([]byte("old line\n"))
+	require.NoError(t, old.Close())
+	live, err := ls.Writer("live")
+	require.NoError(t, err)
+	_, _ = live.Write([]byte("live line\n"))
+	defer live.Close()
+
+	now := time.Now()
+	past := now.Add(-31 * 24 * time.Hour)
+	require.NoError(t, os.Chtimes(filepath.Join(dir, "old.log"), past, past))
+	require.NoError(t, ls.Prune(30*24*time.Hour, now))
+	require.False(t, ls.Has("old"))
+	require.True(t, ls.Has("live"), "a running build log must not be pruned")
 }

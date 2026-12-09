@@ -25,6 +25,7 @@ import (
 	"github.com/aetherix/aetherixcloud/internal/auth"
 	"github.com/aetherix/aetherixcloud/internal/cluster"
 	"github.com/aetherix/aetherixcloud/internal/lease"
+	"github.com/aetherix/aetherixcloud/internal/logstore"
 	"github.com/aetherix/aetherixcloud/internal/membership"
 	"github.com/aetherix/aetherixcloud/internal/runtime"
 	"github.com/aetherix/aetherixcloud/internal/secrets"
@@ -38,6 +39,8 @@ type Deps struct {
 	State   *cluster.NodeState
 	Runtime runtime.Runtime        // optional: logs/exec on local replicas
 	Members *membership.Membership // optional
+	// Logs is the node-local retained log archive (optional).
+	Logs *logstore.Store
 	// OnChange is called after mutations that the local reconciler should act
 	// on immediately (optional).
 	OnChange func()

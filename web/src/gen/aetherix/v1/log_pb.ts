@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file aetherix/v1/log.proto.
  */
 export const file_aetherix_v1_log: GenFile = /*@__PURE__*/
-  fileDesc("ChVhZXRoZXJpeC92MS9sb2cucHJvdG8SC2FldGhlcml4LnYxIpgBChFTdHJlYW1Mb2dzUmVxdWVzdBISCgpzZXJ2aWNlX2lkGAEgASgJEhIKCnJlcGxpY2FfaWQYAiABKAkSDgoGZm9sbG93GAMgASgIEgwKBHRhaWwYBCABKAUSKQoFc2luY2UYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCnRpbWVzdGFtcHMYBiABKAgiegoITG9nRW50cnkSKAoEdGltZRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKcmVwbGljYV9pZBgCIAEoCRISCgptYWNoaW5lX2lkGAMgASgJEg4KBnN0cmVhbRgEIAEoCRIMCgRsaW5lGAUgASgJIjoKFlN0cmVhbUJ1aWxkTG9nc1JlcXVlc3QSEAoIYnVpbGRfaWQYASABKAkSDgoGZm9sbG93GAIgASgIMqQBCgpMb2dTZXJ2aWNlEkUKClN0cmVhbUxvZ3MSHi5hZXRoZXJpeC52MS5TdHJlYW1Mb2dzUmVxdWVzdBoVLmFldGhlcml4LnYxLkxvZ0VudHJ5MAESTwoPU3RyZWFtQnVpbGRMb2dzEiMuYWV0aGVyaXgudjEuU3RyZWFtQnVpbGRMb2dzUmVxdWVzdBoVLmFldGhlcml4LnYxLkxvZ0VudHJ5MAFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("ChVhZXRoZXJpeC92MS9sb2cucHJvdG8SC2FldGhlcml4LnYxItoBChFTdHJlYW1Mb2dzUmVxdWVzdBISCgpzZXJ2aWNlX2lkGAEgASgJEhIKCnJlcGxpY2FfaWQYAiABKAkSDgoGZm9sbG93GAMgASgIEgwKBHRhaWwYBCABKAUSKQoFc2luY2UYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCnRpbWVzdGFtcHMYBiABKAgSFQoNZGVwbG95bWVudF9pZBgHIAEoCRIpCgV1bnRpbBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAikQEKCExvZ0VudHJ5EigKBHRpbWUYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCnJlcGxpY2FfaWQYAiABKAkSEgoKbWFjaGluZV9pZBgDIAEoCRIOCgZzdHJlYW0YBCABKAkSDAoEbGluZRgFIAEoCRIVCg1kZXBsb3ltZW50X2lkGAYgASgJIsYBChFTZWFyY2hMb2dzUmVxdWVzdBISCgpzZXJ2aWNlX2lkGAEgASgJEhUKDWRlcGxveW1lbnRfaWQYAiABKAkSEgoKcmVwbGljYV9pZBgDIAEoCRINCgVxdWVyeRgEIAEoCRIpCgVzaW5jZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKQoFdW50aWwYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg0KBWxpbWl0GAcgASgFIk8KElNlYXJjaExvZ3NSZXNwb25zZRImCgdlbnRyaWVzGAEgAygLMhUuYWV0aGVyaXgudjEuTG9nRW50cnkSEQoJdHJ1bmNhdGVkGAIgASgIIjoKFlN0cmVhbUJ1aWxkTG9nc1JlcXVlc3QSEAoIYnVpbGRfaWQYASABKAkSDgoGZm9sbG93GAIgASgIMvMBCgpMb2dTZXJ2aWNlEkUKClN0cmVhbUxvZ3MSHi5hZXRoZXJpeC52MS5TdHJlYW1Mb2dzUmVxdWVzdBoVLmFldGhlcml4LnYxLkxvZ0VudHJ5MAESTQoKU2VhcmNoTG9ncxIeLmFldGhlcml4LnYxLlNlYXJjaExvZ3NSZXF1ZXN0Gh8uYWV0aGVyaXgudjEuU2VhcmNoTG9nc1Jlc3BvbnNlEk8KD1N0cmVhbUJ1aWxkTG9ncxIjLmFldGhlcml4LnYxLlN0cmVhbUJ1aWxkTG9nc1JlcXVlc3QaFS5hZXRoZXJpeC52MS5Mb2dFbnRyeTABYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message aetherix.v1.StreamLogsRequest
@@ -53,6 +53,19 @@ export type StreamLogsRequest = Message<"aetherix.v1.StreamLogsRequest"> & {
    * @generated from field: bool timestamps = 6;
    */
   timestamps: boolean;
+
+  /**
+   * "" => current deployment (live when follow=true). A non-empty value reads
+   * the retained archive for that deployment, including retired containers.
+   *
+   * @generated from field: string deployment_id = 7;
+   */
+  deploymentId: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp until = 8;
+   */
+  until?: Timestamp | undefined;
 };
 
 /**
@@ -92,6 +105,11 @@ export type LogEntry = Message<"aetherix.v1.LogEntry"> & {
    * @generated from field: string line = 5;
    */
   line: string;
+
+  /**
+   * @generated from field: string deployment_id = 6;
+   */
+  deploymentId: string;
 };
 
 /**
@@ -100,6 +118,83 @@ export type LogEntry = Message<"aetherix.v1.LogEntry"> & {
  */
 export const LogEntrySchema: GenMessage<LogEntry> = /*@__PURE__*/
   messageDesc(file_aetherix_v1_log, 1);
+
+/**
+ * @generated from message aetherix.v1.SearchLogsRequest
+ */
+export type SearchLogsRequest = Message<"aetherix.v1.SearchLogsRequest"> & {
+  /**
+   * @generated from field: string service_id = 1;
+   */
+  serviceId: string;
+
+  /**
+   * "" => every retained deployment
+   *
+   * @generated from field: string deployment_id = 2;
+   */
+  deploymentId: string;
+
+  /**
+   * "" => every replica
+   *
+   * @generated from field: string replica_id = 3;
+   */
+  replicaId: string;
+
+  /**
+   * @generated from field: string query = 4;
+   */
+  query: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp since = 5;
+   */
+  since?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp until = 6;
+   */
+  until?: Timestamp | undefined;
+
+  /**
+   * default 200, max 1000
+   *
+   * @generated from field: int32 limit = 7;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message aetherix.v1.SearchLogsRequest.
+ * Use `create(SearchLogsRequestSchema)` to create a new message.
+ */
+export const SearchLogsRequestSchema: GenMessage<SearchLogsRequest> = /*@__PURE__*/
+  messageDesc(file_aetherix_v1_log, 2);
+
+/**
+ * @generated from message aetherix.v1.SearchLogsResponse
+ */
+export type SearchLogsResponse = Message<"aetherix.v1.SearchLogsResponse"> & {
+  /**
+   * newest first
+   *
+   * @generated from field: repeated aetherix.v1.LogEntry entries = 1;
+   */
+  entries: LogEntry[];
+
+  /**
+   * @generated from field: bool truncated = 2;
+   */
+  truncated: boolean;
+};
+
+/**
+ * Describes the message aetherix.v1.SearchLogsResponse.
+ * Use `create(SearchLogsResponseSchema)` to create a new message.
+ */
+export const SearchLogsResponseSchema: GenMessage<SearchLogsResponse> = /*@__PURE__*/
+  messageDesc(file_aetherix_v1_log, 3);
 
 /**
  * @generated from message aetherix.v1.StreamBuildLogsRequest
@@ -121,7 +216,7 @@ export type StreamBuildLogsRequest = Message<"aetherix.v1.StreamBuildLogsRequest
  * Use `create(StreamBuildLogsRequestSchema)` to create a new message.
  */
 export const StreamBuildLogsRequestSchema: GenMessage<StreamBuildLogsRequest> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_log, 2);
+  messageDesc(file_aetherix_v1_log, 4);
 
 /**
  * @generated from service aetherix.v1.LogService
@@ -138,6 +233,17 @@ export const LogService: GenService<{
     methodKind: "server_streaming";
     input: typeof StreamLogsRequestSchema;
     output: typeof LogEntrySchema;
+  },
+  /**
+   * SearchLogs searches the retained archive (up to 30 days) for matching
+   * lines. Results are newest first.
+   *
+   * @generated from rpc aetherix.v1.LogService.SearchLogs
+   */
+  searchLogs: {
+    methodKind: "unary";
+    input: typeof SearchLogsRequestSchema;
+    output: typeof SearchLogsResponseSchema;
   },
   /**
    * StreamBuildLogs streams (and replays) build output.

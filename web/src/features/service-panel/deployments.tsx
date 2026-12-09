@@ -9,6 +9,7 @@ import { LogView } from '@/components/xterm-view'
 import { DeploymentStatus, ReplicaState, type Deployment, type Service } from '@/gen/aetherix/v1/types_pb'
 import { api, isUnimplemented } from '@/lib/api'
 import { fetchServiceBuilds, type ServiceBuild } from '@/lib/extras'
+import { formatLogLine } from '@/lib/logs'
 import { keys, useAction, useDeployments } from '@/lib/queries'
 import { DeployBadge, ReplicaBadge } from '@/lib/status'
 import { cn, formatBytes, formatCpu, shortId, timeAgo, tsDate } from '@/lib/utils'
@@ -173,7 +174,7 @@ function BuildRow({ b }: { b: ServiceBuild }) {
           deps={[b.id, b.status]}
           open={async (emit, signal) => {
             try {
-              for await (const e of api.logs.streamBuildLogs({ buildId: b.id, follow }, { signal })) emit(e.line, e.stream)
+              for await (const e of api.logs.streamBuildLogs({ buildId: b.id, follow }, { signal })) emit(formatLogLine(e), e.stream)
             } catch (e) {
               if (isUnimplemented(e)) emit('Build logs are not available on this node yet.')
               else throw e
@@ -301,7 +302,7 @@ function BuildLogs({ d }: { d: Deployment }) {
       open={async (emit, signal) => {
         if (!d.buildId) return emit('\x1b[2mNo build record for this deployment (image deploy).\x1b[0m')
         try {
-          for await (const e of api.logs.streamBuildLogs({ buildId: d.buildId, follow: inFlight(d.status) }, { signal })) emit(e.line, e.stream)
+          for await (const e of api.logs.streamBuildLogs({ buildId: d.buildId, follow: inFlight(d.status) }, { signal })) emit(formatLogLine(e), e.stream)
         } catch (e) {
           if (isUnimplemented(e)) emit('\x1b[2mBuild logs are not available on this node yet.\x1b[0m')
           else throw e

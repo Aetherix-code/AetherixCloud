@@ -41,7 +41,7 @@ type liveLog struct {
 
 // NewLogStore creates the directory.
 func NewLogStore(dir string) (*LogStore, error) {
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
 	return &LogStore{Dir: dir, live: map[string]*liveLog{}}, nil
@@ -51,7 +51,7 @@ func (s *LogStore) path(id string) string { return filepath.Join(s.Dir, filepath
 
 // Writer starts logging for build id. Close it to mark the log complete.
 func (s *LogStore) Writer(id string) (*LogWriter, error) {
-	f, err := os.OpenFile(s.path(id), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644)
+	f, err := os.OpenFile(s.path(id), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
 	if err != nil {
 		return nil, err
 	}
@@ -174,6 +174,38 @@ func (s *LogStore) Stream(ctx context.Context, id string, follow bool, send func
 			return ctx.Err()
 		}
 	}
+}
+
+// Prune deletes finished build logs older than maxAge. Live logs are kept.
+func (s *LogStore) Prune(maxAge time.Duration, now time.Time) error {
+	if maxAge <= 0 {
+		return nil
+	}
+	cutoff := now.Add(-maxAge)
+	return filepath.WalkDir(s.Dir, func(path string, d os.DirEntry, err error) error {
+		if err != nil {
+			if errors.Is(err, os.ErrNotExist) {
+				return nil
+			}
+			return err
+		}
+		if d.IsDir() || !strings.HasSuffix(d.Name(), ".log") {
+			return nil
+		}
+		id := strings.TrimSuffix(d.Name(), ".log")
+		s.mu.Lock()
+		_, live := s.live[id]
+		s.mu.Unlock()
+		if live {
+			return nil
+		}
+		info, err := d.Info()
+		if err != nil || !info.ModTime().Before(cutoff) {
+			return nil
+		}
+		_ = os.Remove(path)
+		return nil
+	})
 }
 
 // Has reports whether a log (live or on disk) exists for the build.

@@ -25,6 +25,7 @@ Environment=AX_RAILPACK_FRONTEND=ghcr.io/railwayapp/railpack-frontend:v0.43.1
 # Environment=AX_DNS_CLOUDFLARE_TOKEN=
 # Environment=AX_INGRESS=off
 # Environment=AX_RESCHEDULE_GRACE=60s
+# Environment=AX_LOG_RETENTION_DAYS=30
 
 [Install]
 WantedBy=multi-user.target

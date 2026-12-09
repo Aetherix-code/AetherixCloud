@@ -25,13 +25,17 @@ const (
 )
 
 type StreamLogsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ServiceId     string                 `protobuf:"bytes,1,opt,name=service_id,json=serviceId,proto3" json:"service_id,omitempty"`
-	ReplicaId     string                 `protobuf:"bytes,2,opt,name=replica_id,json=replicaId,proto3" json:"replica_id,omitempty"` // "" => all replicas
-	Follow        bool                   `protobuf:"varint,3,opt,name=follow,proto3" json:"follow,omitempty"`
-	Tail          int32                  `protobuf:"varint,4,opt,name=tail,proto3" json:"tail,omitempty"` // number of past lines (0 => 100, -1 => all)
-	Since         *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=since,proto3" json:"since,omitempty"`
-	Timestamps    bool                   `protobuf:"varint,6,opt,name=timestamps,proto3" json:"timestamps,omitempty"`
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	ServiceId  string                 `protobuf:"bytes,1,opt,name=service_id,json=serviceId,proto3" json:"service_id,omitempty"`
+	ReplicaId  string                 `protobuf:"bytes,2,opt,name=replica_id,json=replicaId,proto3" json:"replica_id,omitempty"` // "" => all replicas
+	Follow     bool                   `protobuf:"varint,3,opt,name=follow,proto3" json:"follow,omitempty"`
+	Tail       int32                  `protobuf:"varint,4,opt,name=tail,proto3" json:"tail,omitempty"` // number of past lines (0 => 100, -1 => all)
+	Since      *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=since,proto3" json:"since,omitempty"`
+	Timestamps bool                   `protobuf:"varint,6,opt,name=timestamps,proto3" json:"timestamps,omitempty"`
+	// "" => current deployment (live when follow=true). A non-empty value reads
+	// the retained archive for that deployment, including retired containers.
+	DeploymentId  string                 `protobuf:"bytes,7,opt,name=deployment_id,json=deploymentId,proto3" json:"deployment_id,omitempty"`
+	Until         *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=until,proto3" json:"until,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -108,6 +112,20 @@ func (x *StreamLogsRequest) GetTimestamps() bool {
 	return false
 }
 
+func (x *StreamLogsRequest) GetDeploymentId() string {
+	if x != nil {
+		return x.DeploymentId
+	}
+	return ""
+}
+
+func (x *StreamLogsRequest) GetUntil() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Until
+	}
+	return nil
+}
+
 type LogEntry struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	Time      *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=time,proto3" json:"time,omitempty"`
@@ -116,6 +134,7 @@ type LogEntry struct {
 	// "stdout" | "stderr" | "system"
 	Stream        string `protobuf:"bytes,4,opt,name=stream,proto3" json:"stream,omitempty"`
 	Line          string `protobuf:"bytes,5,opt,name=line,proto3" json:"line,omitempty"`
+	DeploymentId  string `protobuf:"bytes,6,opt,name=deployment_id,json=deploymentId,proto3" json:"deployment_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -185,6 +204,157 @@ func (x *LogEntry) GetLine() string {
 	return ""
 }
 
+func (x *LogEntry) GetDeploymentId() string {
+	if x != nil {
+		return x.DeploymentId
+	}
+	return ""
+}
+
+type SearchLogsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ServiceId     string                 `protobuf:"bytes,1,opt,name=service_id,json=serviceId,proto3" json:"service_id,omitempty"`
+	DeploymentId  string                 `protobuf:"bytes,2,opt,name=deployment_id,json=deploymentId,proto3" json:"deployment_id,omitempty"` // "" => every retained deployment
+	ReplicaId     string                 `protobuf:"bytes,3,opt,name=replica_id,json=replicaId,proto3" json:"replica_id,omitempty"`          // "" => every replica
+	Query         string                 `protobuf:"bytes,4,opt,name=query,proto3" json:"query,omitempty"`
+	Since         *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=since,proto3" json:"since,omitempty"`
+	Until         *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=until,proto3" json:"until,omitempty"`
+	Limit         int32                  `protobuf:"varint,7,opt,name=limit,proto3" json:"limit,omitempty"` // default 200, max 1000
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchLogsRequest) Reset() {
+	*x = SearchLogsRequest{}
+	mi := &file_aetherix_v1_log_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchLogsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchLogsRequest) ProtoMessage() {}
+
+func (x *SearchLogsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aetherix_v1_log_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchLogsRequest.ProtoReflect.Descriptor instead.
+func (*SearchLogsRequest) Descriptor() ([]byte, []int) {
+	return file_aetherix_v1_log_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *SearchLogsRequest) GetServiceId() string {
+	if x != nil {
+		return x.ServiceId
+	}
+	return ""
+}
+
+func (x *SearchLogsRequest) GetDeploymentId() string {
+	if x != nil {
+		return x.DeploymentId
+	}
+	return ""
+}
+
+func (x *SearchLogsRequest) GetReplicaId() string {
+	if x != nil {
+		return x.ReplicaId
+	}
+	return ""
+}
+
+func (x *SearchLogsRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *SearchLogsRequest) GetSince() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Since
+	}
+	return nil
+}
+
+func (x *SearchLogsRequest) GetUntil() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Until
+	}
+	return nil
+}
+
+func (x *SearchLogsRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type SearchLogsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Entries       []*LogEntry            `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"` // newest first
+	Truncated     bool                   `protobuf:"varint,2,opt,name=truncated,proto3" json:"truncated,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchLogsResponse) Reset() {
+	*x = SearchLogsResponse{}
+	mi := &file_aetherix_v1_log_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchLogsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchLogsResponse) ProtoMessage() {}
+
+func (x *SearchLogsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_aetherix_v1_log_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchLogsResponse.ProtoReflect.Descriptor instead.
+func (*SearchLogsResponse) Descriptor() ([]byte, []int) {
+	return file_aetherix_v1_log_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *SearchLogsResponse) GetEntries() []*LogEntry {
+	if x != nil {
+		return x.Entries
+	}
+	return nil
+}
+
+func (x *SearchLogsResponse) GetTruncated() bool {
+	if x != nil {
+		return x.Truncated
+	}
+	return false
+}
+
 type StreamBuildLogsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	BuildId       string                 `protobuf:"bytes,1,opt,name=build_id,json=buildId,proto3" json:"build_id,omitempty"`
@@ -195,7 +365,7 @@ type StreamBuildLogsRequest struct {
 
 func (x *StreamBuildLogsRequest) Reset() {
 	*x = StreamBuildLogsRequest{}
-	mi := &file_aetherix_v1_log_proto_msgTypes[2]
+	mi := &file_aetherix_v1_log_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -207,7 +377,7 @@ func (x *StreamBuildLogsRequest) String() string {
 func (*StreamBuildLogsRequest) ProtoMessage() {}
 
 func (x *StreamBuildLogsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aetherix_v1_log_proto_msgTypes[2]
+	mi := &file_aetherix_v1_log_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -220,7 +390,7 @@ func (x *StreamBuildLogsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StreamBuildLogsRequest.ProtoReflect.Descriptor instead.
 func (*StreamBuildLogsRequest) Descriptor() ([]byte, []int) {
-	return file_aetherix_v1_log_proto_rawDescGZIP(), []int{2}
+	return file_aetherix_v1_log_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *StreamBuildLogsRequest) GetBuildId() string {
@@ -241,7 +411,7 @@ var File_aetherix_v1_log_proto protoreflect.FileDescriptor
 
 const file_aetherix_v1_log_proto_rawDesc = "" +
 	"\n" +
-	"\x15aetherix/v1/log.proto\x12\vaetherix.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcf\x01\n" +
+	"\x15aetherix/v1/log.proto\x12\vaetherix.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa6\x02\n" +
 	"\x11StreamLogsRequest\x12\x1d\n" +
 	"\n" +
 	"service_id\x18\x01 \x01(\tR\tserviceId\x12\x1d\n" +
@@ -252,7 +422,9 @@ const file_aetherix_v1_log_proto_rawDesc = "" +
 	"\x05since\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x05since\x12\x1e\n" +
 	"\n" +
 	"timestamps\x18\x06 \x01(\bR\n" +
-	"timestamps\"\xa4\x01\n" +
+	"timestamps\x12#\n" +
+	"\rdeployment_id\x18\a \x01(\tR\fdeploymentId\x120\n" +
+	"\x05until\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\x05until\"\xc9\x01\n" +
 	"\bLogEntry\x12.\n" +
 	"\x04time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x04time\x12\x1d\n" +
 	"\n" +
@@ -260,14 +432,30 @@ const file_aetherix_v1_log_proto_rawDesc = "" +
 	"\n" +
 	"machine_id\x18\x03 \x01(\tR\tmachineId\x12\x16\n" +
 	"\x06stream\x18\x04 \x01(\tR\x06stream\x12\x12\n" +
-	"\x04line\x18\x05 \x01(\tR\x04line\"K\n" +
+	"\x04line\x18\x05 \x01(\tR\x04line\x12#\n" +
+	"\rdeployment_id\x18\x06 \x01(\tR\fdeploymentId\"\x86\x02\n" +
+	"\x11SearchLogsRequest\x12\x1d\n" +
+	"\n" +
+	"service_id\x18\x01 \x01(\tR\tserviceId\x12#\n" +
+	"\rdeployment_id\x18\x02 \x01(\tR\fdeploymentId\x12\x1d\n" +
+	"\n" +
+	"replica_id\x18\x03 \x01(\tR\treplicaId\x12\x14\n" +
+	"\x05query\x18\x04 \x01(\tR\x05query\x120\n" +
+	"\x05since\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x05since\x120\n" +
+	"\x05until\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x05until\x12\x14\n" +
+	"\x05limit\x18\a \x01(\x05R\x05limit\"c\n" +
+	"\x12SearchLogsResponse\x12/\n" +
+	"\aentries\x18\x01 \x03(\v2\x15.aetherix.v1.LogEntryR\aentries\x12\x1c\n" +
+	"\ttruncated\x18\x02 \x01(\bR\ttruncated\"K\n" +
 	"\x16StreamBuildLogsRequest\x12\x19\n" +
 	"\bbuild_id\x18\x01 \x01(\tR\abuildId\x12\x16\n" +
-	"\x06follow\x18\x02 \x01(\bR\x06follow2\xa4\x01\n" +
+	"\x06follow\x18\x02 \x01(\bR\x06follow2\xf3\x01\n" +
 	"\n" +
 	"LogService\x12E\n" +
 	"\n" +
-	"StreamLogs\x12\x1e.aetherix.v1.StreamLogsRequest\x1a\x15.aetherix.v1.LogEntry0\x01\x12O\n" +
+	"StreamLogs\x12\x1e.aetherix.v1.StreamLogsRequest\x1a\x15.aetherix.v1.LogEntry0\x01\x12M\n" +
+	"\n" +
+	"SearchLogs\x12\x1e.aetherix.v1.SearchLogsRequest\x1a\x1f.aetherix.v1.SearchLogsResponse\x12O\n" +
 	"\x0fStreamBuildLogs\x12#.aetherix.v1.StreamBuildLogsRequest\x1a\x15.aetherix.v1.LogEntry0\x01B\xa6\x01\n" +
 	"\x0fcom.aetherix.v1B\bLogProtoP\x01Z<github.com/aetherix/aetherixcloud/gen/aetherix/v1;aetherixv1\xa2\x02\x03AXX\xaa\x02\vAetherix.V1\xca\x02\vAetherix\\V1\xe2\x02\x17Aetherix\\V1\\GPBMetadata\xea\x02\fAetherix::V1b\x06proto3"
 
@@ -283,25 +471,33 @@ func file_aetherix_v1_log_proto_rawDescGZIP() []byte {
 	return file_aetherix_v1_log_proto_rawDescData
 }
 
-var file_aetherix_v1_log_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_aetherix_v1_log_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_aetherix_v1_log_proto_goTypes = []any{
 	(*StreamLogsRequest)(nil),      // 0: aetherix.v1.StreamLogsRequest
 	(*LogEntry)(nil),               // 1: aetherix.v1.LogEntry
-	(*StreamBuildLogsRequest)(nil), // 2: aetherix.v1.StreamBuildLogsRequest
-	(*timestamppb.Timestamp)(nil),  // 3: google.protobuf.Timestamp
+	(*SearchLogsRequest)(nil),      // 2: aetherix.v1.SearchLogsRequest
+	(*SearchLogsResponse)(nil),     // 3: aetherix.v1.SearchLogsResponse
+	(*StreamBuildLogsRequest)(nil), // 4: aetherix.v1.StreamBuildLogsRequest
+	(*timestamppb.Timestamp)(nil),  // 5: google.protobuf.Timestamp
 }
 var file_aetherix_v1_log_proto_depIdxs = []int32{
-	3, // 0: aetherix.v1.StreamLogsRequest.since:type_name -> google.protobuf.Timestamp
-	3, // 1: aetherix.v1.LogEntry.time:type_name -> google.protobuf.Timestamp
-	0, // 2: aetherix.v1.LogService.StreamLogs:input_type -> aetherix.v1.StreamLogsRequest
-	2, // 3: aetherix.v1.LogService.StreamBuildLogs:input_type -> aetherix.v1.StreamBuildLogsRequest
-	1, // 4: aetherix.v1.LogService.StreamLogs:output_type -> aetherix.v1.LogEntry
-	1, // 5: aetherix.v1.LogService.StreamBuildLogs:output_type -> aetherix.v1.LogEntry
-	4, // [4:6] is the sub-list for method output_type
-	2, // [2:4] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	5, // 0: aetherix.v1.StreamLogsRequest.since:type_name -> google.protobuf.Timestamp
+	5, // 1: aetherix.v1.StreamLogsRequest.until:type_name -> google.protobuf.Timestamp
+	5, // 2: aetherix.v1.LogEntry.time:type_name -> google.protobuf.Timestamp
+	5, // 3: aetherix.v1.SearchLogsRequest.since:type_name -> google.protobuf.Timestamp
+	5, // 4: aetherix.v1.SearchLogsRequest.until:type_name -> google.protobuf.Timestamp
+	1, // 5: aetherix.v1.SearchLogsResponse.entries:type_name -> aetherix.v1.LogEntry
+	0, // 6: aetherix.v1.LogService.StreamLogs:input_type -> aetherix.v1.StreamLogsRequest
+	2, // 7: aetherix.v1.LogService.SearchLogs:input_type -> aetherix.v1.SearchLogsRequest
+	4, // 8: aetherix.v1.LogService.StreamBuildLogs:input_type -> aetherix.v1.StreamBuildLogsRequest
+	1, // 9: aetherix.v1.LogService.StreamLogs:output_type -> aetherix.v1.LogEntry
+	3, // 10: aetherix.v1.LogService.SearchLogs:output_type -> aetherix.v1.SearchLogsResponse
+	1, // 11: aetherix.v1.LogService.StreamBuildLogs:output_type -> aetherix.v1.LogEntry
+	9, // [9:12] is the sub-list for method output_type
+	6, // [6:9] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_aetherix_v1_log_proto_init() }
@@ -315,7 +511,7 @@ func file_aetherix_v1_log_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_aetherix_v1_log_proto_rawDesc), len(file_aetherix_v1_log_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

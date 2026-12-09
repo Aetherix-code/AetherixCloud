@@ -10,6 +10,9 @@ service LogService {
   // one replica. Node-specific: the receiving node proxies over the mesh to
   // the machine that owns each replica.
   rpc StreamLogs(StreamLogsRequest) returns (stream LogEntry);
+  // SearchLogs searches the retained archive (up to 30 days) for matching
+  // lines. Results are newest first.
+  rpc SearchLogs(SearchLogsRequest) returns (SearchLogsResponse);
   // StreamBuildLogs streams (and replays) build output.
   rpc StreamBuildLogs(StreamBuildLogsRequest) returns (stream LogEntry);
 }
@@ -21,6 +24,10 @@ message StreamLogsRequest {
   int32 tail = 4;         // number of past lines (0 => 100, -1 => all)
   google.protobuf.Timestamp since = 5;
   bool timestamps = 6;
+  // "" => current deployment (live when follow=true). A non-empty value reads
+  // the retained archive for that deployment, including retired containers.
+  string deployment_id = 7;
+  google.protobuf.Timestamp until = 8;
 }
 
 message LogEntry {
@@ -30,6 +37,21 @@ message LogEntry {
   // "stdout" | "stderr" | "system"
   string stream = 4;
   string line = 5;
+  string deployment_id = 6;
+}
+
+message SearchLogsRequest {
+  string service_id = 1;
+  string deployment_id = 2;  // "" => every retained deployment
+  string replica_id = 3;     // "" => every replica
+  string query = 4;
+  google.protobuf.Timestamp since = 5;
+  google.protobuf.Timestamp until = 6;
+  int32 limit = 7;           // default 200, max 1000
+}
+message SearchLogsResponse {
+  repeated LogEntry entries = 1;  // newest first
+  bool truncated = 2;
 }
 
 message StreamBuildLogsRequest {

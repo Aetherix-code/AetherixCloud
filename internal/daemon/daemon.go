@@ -29,6 +29,8 @@ import (
 	"github.com/aetherix/aetherixcloud/internal/deploy"
 	"github.com/aetherix/aetherixcloud/internal/dns"
 	"github.com/aetherix/aetherixcloud/internal/lease"
+	"github.com/aetherix/aetherixcloud/internal/logarchive"
+	"github.com/aetherix/aetherixcloud/internal/logstore"
 	"github.com/aetherix/aetherixcloud/internal/membership"
 	"github.com/aetherix/aetherixcloud/internal/mesh"
 	"github.com/aetherix/aetherixcloud/internal/pki"
@@ -88,6 +90,7 @@ type Deps struct {
 	Members    *membership.Membership
 	State      *cluster.NodeState
 	Reconciler *reconciler.Reconciler
+	Logs       *logstore.Store
 	Logger     *slog.Logger
 	// BuildTrigger is shared with the API so the github hook can register
 	// enqueue-on-deploy for GitHub-sourced services.
@@ -235,6 +238,16 @@ func (d *Daemon) Run(ctx context.Context) error {
 	spawn("membership-join", func(ctx context.Context) error { joinPeers(ctx, st, mem, state.MachineID, log); return nil })
 
 	leases := lease.NewManager(st, state.MachineID)
+	logStore, err := logstore.Open(filepath.Join(cfg.DataDir, "logs"))
+	if err != nil {
+		log.Warn("open log archive; history disabled", "err", err)
+		logStore = nil
+	}
+	var collector *logarchive.Collector
+	if logStore != nil {
+		collector = &logarchive.Collector{Logs: logStore, Store: st, Self: state.MachineID,
+			Retention: logarchive.RetentionFromEnv(), Logger: log}
+	}
 
 	// ---- runtime + reconciler + controller
 	var rt runtime.Runtime
@@ -246,6 +259,9 @@ func (d *Daemon) Run(ctx context.Context) error {
 		}
 		rt = dk
 		defer rt.Close()
+		if collector != nil {
+			collector.Runtime = rt
+		}
 		subnet, _ := parsePrefix(state.Subnet)
 		if err := waitDocker(ctx, dk); err != nil {
 			return err
@@ -256,7 +272,7 @@ func (d *Daemon) Run(ctx context.Context) error {
 		}
 		rec = reconciler.New(reconciler.Config{Store: st, Runtime: rt, MachineID: state.MachineID, ClusterID: state.ClusterID,
 			DNSServers: []string{meshIP}, Logger: log, Env: deploy.ResolveEnv(st, key),
-			Puller: registry.PeerPuller{Store: st, Self: state.MachineID, Logger: log}})
+			Puller: registry.PeerPuller{Store: st, Self: state.MachineID, Logger: log}, Logs: collector})
 		spawn("reconciler", func(ctx context.Context) error { return rec.Run(ctx) })
 		ctl := &reconciler.Controller{Store: st, Leases: leases, Logger: log, OnChange: nil}
 		spawn("controller", func(ctx context.Context) error { ctl.Run(ctx); return nil })
@@ -265,6 +281,9 @@ func (d *Daemon) Run(ctx context.Context) error {
 			reg.Addrs = append(reg.Addrs, fmt.Sprintf("%s:%d", meshIP, registry.Port))
 		}
 		spawn("registry", reg.Run)
+		if collector != nil {
+			spawn("log-archive", func(ctx context.Context) error { collector.Run(ctx); return nil })
+		}
 	}
 
 	// ---- membership state -> store (single writer under a lease)
@@ -299,11 +318,11 @@ func (d *Daemon) Run(ctx context.Context) error {
 
 	// ---- API
 	buildTrigger := &api.BuildTrigger{}
-	deps := api.Deps{Store: st, Leases: leases, State: state, Runtime: rt, Members: mem, Version: cfg.Version, Logger: log, BuildTrigger: buildTrigger}
+	deps := api.Deps{Store: st, Leases: leases, State: state, Runtime: rt, Members: mem, Logs: logStore, Version: cfg.Version, Logger: log, BuildTrigger: buildTrigger}
 	if rec != nil {
 		deps.OnChange = rec.Trigger
 	}
-	hdeps := &Deps{Store: st, Leases: leases, Runtime: rt, Members: mem, State: state, Reconciler: rec, Logger: log, BuildTrigger: buildTrigger}
+	hdeps := &Deps{Store: st, Leases: leases, Runtime: rt, Members: mem, State: state, Reconciler: rec, Logs: logStore, Logger: log, BuildTrigger: buildTrigger}
 	for _, svc := range d.Hooks.Services {
 		spawn("hook-service", func(ctx context.Context) error { return svc(ctx, hdeps) })
 	}

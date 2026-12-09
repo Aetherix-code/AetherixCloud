@@ -104,8 +104,40 @@ test.describe('dashboard (VITE_MOCK=1)', () => {
     await expect(options.first()).toHaveAttribute('title', 'acme/shop-api')
     await options.first().click()
     await expect(picker).toHaveValue('acme/shop-api')
-    await expect(dialog.getByRole('textbox').first()).toHaveValue('develop')
+
+    // The branch field becomes a dropdown of GitHub branches, defaulting to the repo default branch.
+    const branch = dialog.getByRole('combobox', { name: 'Branch' })
+    await expect(branch).toHaveValue('develop')
+    await expect(branch.locator('option')).toHaveText(['main', 'develop', 'feature/search'])
+    await branch.selectOption('feature/search')
+    await expect(branch).toHaveValue('feature/search')
+
     await expect(dialog.getByRole('textbox').last()).toHaveValue('shop-api')
+
+    // The chosen branch flows into the review step.
+    await dialog.getByRole('button', { name: 'Continue' }).click()
+    await dialog.getByRole('button', { name: 'Continue' }).click()
+    await dialog.getByRole('button', { name: 'Continue' }).click()
+    await expect(dialog.getByText('acme/shop-api@feature/search')).toBeVisible()
+  })
+
+  test('settings source branch dropdown lists branches and saves a rebuild', async ({ page }) => {
+    await reachProjects(page)
+    await page.getByRole('link', { name: /shop/i }).click()
+    await page.getByText('web', { exact: true }).first().click()
+    const panel = page.getByRole('complementary', { name: /web panel/i })
+    await panel.getByRole('tab', { name: 'Settings' }).click()
+
+    const branch = panel.getByRole('combobox', { name: 'Branch' })
+    await expect(branch).toHaveValue('main')
+    await expect(branch.locator('option')).toHaveText(['main', 'develop', 'feature/search'])
+
+    const save = panel.getByRole('button', { name: 'Save branch & rebuild' })
+    await expect(save).toBeDisabled()
+    await branch.selectOption('develop')
+    await expect(save).toBeEnabled()
+    await save.click()
+    await expect(page.getByText('Settings saved')).toBeVisible()
   })
 
   test('updates page shows status-first layout', async ({ page }) => {

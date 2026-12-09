@@ -43,6 +43,12 @@ func (DirectPuller) Pull(ctx context.Context, rt runtime.Runtime, ref string) er
 // references, secrets). Owned by the deploy worker; default is empty.
 type EnvResolver func(ctx context.Context, svc *v1.Service, spec *v1.ServiceSpec) (map[string]string, error)
 
+// LogArchiver saves a container's output before the container is removed.
+// Implemented by logarchive.Collector.
+type LogArchiver interface {
+	ArchiveContainer(ctx context.Context, containerID, serviceID, deploymentID, replicaID, machineID string) error
+}
+
 // Config configures a Reconciler.
 type Config struct {
 	Store      store.Store
@@ -56,7 +62,9 @@ type Config struct {
 	Logger     *slog.Logger
 	// StopGrace is the default stop timeout.
 	StopGrace time.Duration
-	Now       func() time.Time
+	// Logs, when set, archives a container's output before removal.
+	Logs LogArchiver
+	Now  func() time.Time
 }
 
 // Reconciler is the per-node loop.
@@ -252,6 +260,13 @@ func desiredNamedVolumes(ctx context.Context, st store.Store) (map[string]bool, 
 }
 
 func (r *Reconciler) removeContainer(ctx context.Context, c runtime.Container) error {
+	if r.cfg.Logs != nil {
+		actx, cancel := context.WithTimeout(ctx, 10*time.Second)
+		_ = r.cfg.Logs.ArchiveContainer(actx, c.ID,
+			c.Labels[runtime.LabelService], c.Labels[runtime.LabelDeployment],
+			c.Labels[runtime.LabelReplica], c.Labels[runtime.LabelMachine])
+		cancel()
+	}
 	if c.Running() {
 		if err := r.cfg.Runtime.StopContainer(ctx, c.ID, r.cfg.StopGrace); err != nil && err != runtime.ErrNotFound {
 			r.cfg.Logger.Warn("stop failed", "container", c.Name, "err", err)

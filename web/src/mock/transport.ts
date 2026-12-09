@@ -134,6 +134,74 @@ export function createMockTransport(): Transport {
   const proj = (ref: string) => db.projects.find((p) => p.id === ref || p.name === ref) ?? (() => { throw notFound('project', ref) })()
   const prodEnv = (projectId: string) => db.environments.find((e) => e.projectId === projectId && !e.ephemeral)
 
+  // --- Retained log archive -------------------------------------------------
+  // The real backend keeps up to 30 days of container output on disk so past
+  // deployments (including retired containers) can be replayed and searched.
+  // The mock synthesises a deterministic archive per (service, deployment) so
+  // the dashboard exercises the same code paths without a cluster.
+  type MockLogLine = {
+    time: Date
+    replicaId: string
+    machineId: string
+    deploymentId: string
+    stream: string
+    line: string
+  }
+  const archiveCache = new Map<string, MockLogLine[]>()
+  const depTime = (d: Deployment): number => (d.createdAt ? timestampDate(d.createdAt).getTime() : 0)
+  const archiveReplicas = (deploymentId: string): { id: string; machineId: string }[] => {
+    const live = db.replicas.filter((r) => r.deploymentId === deploymentId)
+    if (live.length) return live.map((r) => ({ id: r.id, machineId: r.machineId }))
+    const suffix = deploymentId.replace(/^dep_/, '')
+    return [
+      { id: `rep_${suffix}_a`, machineId: 'mch_nyc01' },
+      { id: `rep_${suffix}_b`, machineId: 'mch_fra02' },
+    ]
+  }
+  /** Oldest-first archived lines for one deployment, bounded by the next deploy. */
+  const archiveFor = (serviceId: string, deploymentId: string): MockLogLine[] => {
+    const key = `${serviceId}/${deploymentId}`
+    const cached = archiveCache.get(key)
+    if (cached) return cached
+    const deps = db.deployments.filter((d) => d.serviceId === serviceId).sort((a, b) => depTime(a) - depTime(b))
+    const idx = deps.findIndex((d) => d.id === deploymentId)
+    if (idx < 0) return []
+    const start = depTime(deps[idx])
+    const next = idx + 1 < deps.length ? depTime(deps[idx + 1]) : Date.now()
+    const end = Math.max(start, Math.min(next - 1000, Date.now()))
+    const reps = archiveReplicas(deploymentId)
+    const count = 80
+    const lines: MockLogLine[] = []
+    for (let i = 0; i < count; i++) {
+      const time = new Date(Math.round(start + ((i + 1) / (count + 1)) * (end - start)))
+      const rep = reps[i % reps.length]
+      if (i === 0) {
+        lines.push({ time, replicaId: rep.id, machineId: rep.machineId, deploymentId, stream: 'system', line: `container for ${deploymentId} started` })
+        continue
+      }
+      const base = APP_LINES[i % APP_LINES.length]
+      lines.push({
+        time,
+        replicaId: rep.id,
+        machineId: rep.machineId,
+        deploymentId,
+        stream: base.startsWith('WARN') ? 'stderr' : 'stdout',
+        line: base,
+      })
+    }
+    archiveCache.set(key, lines)
+    return lines
+  }
+  const toLogEntry = (l: MockLogLine) =>
+    create(LogEntrySchema, {
+      time: timestampFromDate(l.time),
+      replicaId: l.replicaId,
+      machineId: l.machineId,
+      deploymentId: l.deploymentId,
+      stream: l.stream,
+      line: l.line,
+    })
+
   /** Simulate queued -> building -> deploying -> active. */
   function runDeployment(d: Deployment) {
     const step = (status: DeploymentStatus, after: number) =>
@@ -533,14 +601,48 @@ export function createMockTransport(): Transport {
 
     service(LogService, {
       async *streamLogs(r, ctx) {
-        const reps = db.replicas.filter((x) => x.serviceId === r.serviceId && (!r.replicaId || x.id === r.replicaId))
+        // Historical replay: retained archive for the requested deployment
+        // (past deployments keep logs from retired containers).
+        if (!r.follow && r.deploymentId) {
+          const tail = r.tail > 0 ? r.tail : 1000
+          for (const l of archiveFor(r.serviceId, r.deploymentId).slice(-tail)) {
+            if (ctx.signal.aborted) return
+            yield toLogEntry(l)
+          }
+          return
+        }
+        const reps = db.replicas.filter((x) => x.serviceId === r.serviceId && (!r.replicaId || x.id === r.replicaId) && (!r.deploymentId || x.deploymentId === r.deploymentId))
         const mk = (rep: (typeof reps)[number], line: string) =>
-          create(LogEntrySchema, { time: timestampNow(), replicaId: rep.id, machineId: rep.machineId, stream: line.startsWith('WARN') ? 'stderr' : 'stdout', line })
+          create(LogEntrySchema, {
+            time: timestampNow(),
+            replicaId: rep.id,
+            machineId: rep.machineId,
+            deploymentId: rep.deploymentId,
+            stream: line.startsWith('WARN') ? 'stderr' : 'stdout',
+            line,
+          })
         for (let i = 0; i < Math.min(r.tail || 20, 20) && reps.length; i++) yield mk(reps[i % reps.length], APP_LINES[i % APP_LINES.length])
         while (r.follow && reps.length && !ctx.signal.aborted) {
           await sleep(900)
           yield mk(reps[Math.floor(Math.random() * reps.length)], APP_LINES[Math.floor(Math.random() * APP_LINES.length)])
         }
+      },
+      searchLogs(r) {
+        const q = r.query.trim().toLowerCase()
+        const since = r.since ? timestampDate(r.since).getTime() : -Infinity
+        const until = r.until ? timestampDate(r.until).getTime() : Infinity
+        const limit = r.limit > 0 ? Math.min(r.limit, 1000) : 200
+        const matches = db.deployments
+          .filter((d) => d.serviceId === r.serviceId && (!r.deploymentId || d.id === r.deploymentId))
+          .flatMap((d) => archiveFor(r.serviceId, d.id))
+          .filter((l) => {
+            const t = l.time.getTime()
+            if (t < since || t > until) return false
+            if (r.replicaId && l.replicaId !== r.replicaId) return false
+            return !q || l.line.toLowerCase().includes(q)
+          })
+          .sort((a, b) => b.time.getTime() - a.time.getTime())
+        return { entries: matches.slice(0, limit).map(toLogEntry), truncated: matches.length > limit }
       },
       async *streamBuildLogs(r, ctx) {
         for (const line of BUILD_LINES) {

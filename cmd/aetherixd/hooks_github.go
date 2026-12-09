@@ -18,6 +18,7 @@ import (
 	"github.com/aetherix/aetherixcloud/internal/cluster"
 	"github.com/aetherix/aetherixcloud/internal/daemon"
 	"github.com/aetherix/aetherixcloud/internal/github"
+	"github.com/aetherix/aetherixcloud/internal/logarchive"
 	"github.com/aetherix/aetherixcloud/internal/secrets"
 	"github.com/aetherix/aetherixcloud/internal/store"
 )
@@ -55,6 +56,24 @@ func runGitHub(ctx context.Context, deps *daemon.Deps, routes *build.Lazy) error
 	if err != nil {
 		return err
 	}
+	go func() {
+		prune := func() {
+			if err := logs.Prune(logarchive.RetentionFromEnv(), time.Now()); err != nil {
+				deps.Logger.Warn("prune build logs", "err", err)
+			}
+		}
+		prune()
+		t := time.NewTicker(6 * time.Hour)
+		defer t.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+				prune()
+			}
+		}
+	}()
 	workDir := filepath.Join(dataDir, "builds", "tmp")
 	if err := os.MkdirAll(workDir, 0o755); err != nil {
 		return err
