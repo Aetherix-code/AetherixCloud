@@ -2,12 +2,14 @@
   <h1>AetherixCloud</h1>
   <p><strong>Self-hosted, peer-to-peer platform-as-a-service in Go.</strong><br>
   Deploy containers to your own machines — no control plane, no middleman, no per-seat pricing.</p>
+  <p><a href="https://demo.aetherix-cloud.io"><strong>▶ Open the live demo</strong></a></p>
   <p>
     <a href="https://github.com/Aetherix-code/AetherixCloud/releases"><img src="https://img.shields.io/github/v/release/Aetherix-code/AetherixCloud?style=flat-square&color=007aff&label=release" alt="Release"></a>
     <img src="https://img.shields.io/badge/Go-1.26-007aff?style=flat-square&logo=go&logoColor=white" alt="Go 1.26">
     <img src="https://img.shields.io/badge/mesh-WireGuard-24292f?style=flat-square&logo=wireguard&logoColor=white" alt="WireGuard mesh">
     <img src="https://img.shields.io/badge/MCP-ready-24292f?style=flat-square" alt="MCP ready">
     <img src="https://img.shields.io/badge/self--hosted-no%20control%20plane-24292f?style=flat-square" alt="Self-hosted, no control plane">
+    <a href="https://demo.aetherix-cloud.io"><img src="https://img.shields.io/badge/live%20demo-aetherix--cloud.io-007aff?style=flat-square" alt="Live demo"></a>
   </p>
   <p>
     <a href="https://buymeacoffee.com/jerryvdp"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" width="160" height="45"></a>
@@ -70,6 +72,8 @@ Light and dark themes, live cluster health and fleet monitoring, timestamped ser
 </table>
 
 ## Quick start
+
+Want to look around first? **[Open the hosted demo](https://demo.aetherix-cloud.io)**.
 
 ### 3-node playground on your laptop
 
