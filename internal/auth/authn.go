@@ -133,20 +133,18 @@ func (a *Authenticator) jwt(ctx context.Context, bearer string) (*Principal, err
 	switch c.Typ {
 	case KindSession:
 		x, err := store.GetJSON[Session](ctx, a.Store, store.TableSessions, c.Sid)
-		if err == nil && x.Revoked {
+		if err != nil || x.Revoked {
 			return nil, ErrInvalidToken
 		}
 	case KindOAuth:
 		p.CredentialID = c.Sid
 		p.Expires = time.Unix(c.Exp, 0)
 		g, err := GetGrant(ctx, a.Store, c.Sid)
-		if err == nil {
-			if g.Revoked {
-				return nil, ErrInvalidToken
-			}
-			p.Client = g.ClientName
-			a.touchGrant(g)
+		if err != nil || g.Revoked {
+			return nil, ErrInvalidToken
 		}
+		p.Client = g.ClientName
+		a.touchGrant(g)
 	default:
 		return nil, ErrInvalidToken
 	}

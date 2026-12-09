@@ -6,12 +6,14 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path"
 	"strings"
 	"sync"
 
 	"connectrpc.com/connect"
 	v1 "github.com/aetherix/aetherixcloud/gen/aetherix/v1"
 	"github.com/aetherix/aetherixcloud/gen/aetherix/v1/aetherixv1connect"
+	"github.com/aetherix/aetherixcloud/internal/auth"
 	"github.com/aetherix/aetherixcloud/internal/ingress"
 	"github.com/aetherix/aetherixcloud/internal/names"
 	"github.com/aetherix/aetherixcloud/internal/runtime"
@@ -47,6 +49,36 @@ func NormalizeSpec(spec *v1.ServiceSpec) *v1.ServiceSpec {
 	return spec
 }
 
+// validateServiceSpec prevents a deploy-scoped caller from turning a service
+// volume into a host bind mount. Host paths (including /var/run/docker.sock)
+// are an admin-only escape hatch; named volumes stay in the service namespace.
+func validateServiceSpec(ctx context.Context, spec *v1.ServiceSpec) error {
+	if spec == nil {
+		return nil
+	}
+	p := auth.FromContext(ctx)
+	admin := p != nil && p.Allows(auth.LevelAdmin)
+	for _, v := range spec.Volumes {
+		if v == nil || strings.TrimSpace(v.Source) == "" || strings.TrimSpace(v.Target) == "" {
+			return errInvalid("volume source and target are required")
+		}
+		if !path.IsAbs(v.Target) || path.Clean(v.Target) == "/" || strings.Contains(v.Target, "..") {
+			return errInvalid("volume target %q must be an absolute container path", v.Target)
+		}
+		if path.IsAbs(v.Source) {
+			if !admin {
+				return connect.NewError(connect.CodePermissionDenied,
+					errorf("host bind mount %q requires admin access; use a named volume", v.Source))
+			}
+			continue
+		}
+		if v.Source == "." || v.Source == ".." || strings.ContainsAny(v.Source, "/\\") {
+			return errInvalid("invalid named volume %q", v.Source)
+		}
+	}
+	return nil
+}
+
 func (s *serviceSvc) CreateService(ctx context.Context, req *connect.Request[v1.CreateServiceRequest]) (*connect.Response[v1.CreateServiceResponse], error) {
 	if req.Msg.Name == "" {
 		return nil, errInvalid("name is required")
@@ -75,6 +107,9 @@ func (s *serviceSvc) CreateService(ctx context.Context, req *connect.Request[v1.
 		}
 		tpl = &t
 		spec = mergeTemplateSpec(t, req.Msg.Name, req.Msg.Spec)
+	}
+	if err := validateServiceSpec(ctx, spec); err != nil {
+		return nil, err
 	}
 	if err := AssignTCPPorts(ctx, s.Store, spec, ""); err != nil {
 		return nil, internalErr(err)
@@ -224,6 +259,9 @@ func (s *serviceSvc) UpdateService(ctx context.Context, req *connect.Request[v1.
 		return nil, errInvalid("%v", err)
 	}
 	svc.Spec = NormalizeSpec(svc.Spec)
+	if err := validateServiceSpec(ctx, svc.Spec); err != nil {
+		return nil, err
+	}
 	if err := AssignTCPPorts(ctx, s.Store, svc.Spec, svc.Id); err != nil {
 		return nil, internalErr(err)
 	}
@@ -357,6 +395,32 @@ func (s *serviceSvc) ListDomains(ctx context.Context, req *connect.Request[v1.Li
 // AddDomain records the domain. Certificates/routing are the ingress worker's job.
 // An empty hostname enables the generated default HTTPS URL for the service
 // (sslip.io / cluster domain / .localhost), identified by id "gen-<service>".
+// validateDomainHost reserves the dashboard/cluster hostnames for the control
+// plane and requires admin for wildcard claims that could shadow them.
+func validateDomainHost(ctx context.Context, st store.Store, host string) error {
+	p := auth.FromContext(ctx)
+	admin := p != nil && p.Allows(auth.LevelAdmin)
+	cl, err := store.GetCluster(ctx, st)
+	if err == nil && cl != nil {
+		reserved := map[string]bool{}
+		if cl.DashboardHost != "" {
+			reserved[strings.ToLower(cl.DashboardHost)] = true
+		}
+		if cl.Domain != "" {
+			d := strings.ToLower(strings.Trim(cl.Domain, "."))
+			reserved[d] = true
+			reserved["dashboard."+d] = true
+		}
+		if reserved[strings.ToLower(host)] && !admin {
+			return connect.NewError(connect.CodePermissionDenied, errorf("hostname %q is reserved for the dashboard; admin access required", host))
+		}
+	}
+	if strings.HasPrefix(host, "*.") && !admin {
+		return connect.NewError(connect.CodePermissionDenied, errors.New("wildcard hostnames require admin access"))
+	}
+	return nil
+}
+
 func (s *serviceSvc) AddDomain(ctx context.Context, req *connect.Request[v1.AddDomainRequest]) (*connect.Response[v1.AddDomainResponse], error) {
 	host := strings.ToLower(strings.TrimSpace(req.Msg.Hostname))
 	svc, err := store.GetService(ctx, s.Store, req.Msg.ServiceId)
@@ -392,6 +456,11 @@ func (s *serviceSvc) AddDomain(ctx context.Context, req *connect.Request[v1.AddD
 			tlsState = "external"
 		}
 		d = &v1.Domain{Id: newID(), ServiceId: svc.Id, Hostname: host, Port: req.Msg.Port, TlsState: tlsState}
+	}
+	if !d.Generated {
+		if err := validateDomainHost(ctx, s.Store, host); err != nil {
+			return nil, err
+		}
 	}
 	if existing, _ := store.ListDomains(ctx, s.Store, ""); len(existing) > 0 {
 		for _, row := range existing {

@@ -56,7 +56,7 @@ func execWSHandler(s *server, authn *auth.Authenticator, public bool) http.Handl
 				tok = auth.BearerFromHeader(r.Header.Get("Authorization"))
 			}
 			p, err := authn.Authenticate(r.Context(), tok)
-			if err != nil || !p.Allows(auth.LevelDeploy) {
+			if err != nil || p.Kind == auth.KindOAuth || !p.Allows(auth.LevelDeploy) {
 				http.Error(w, "unauthorized", http.StatusUnauthorized)
 				return
 			}

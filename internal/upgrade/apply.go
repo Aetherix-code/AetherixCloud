@@ -167,13 +167,11 @@ func verifyChecksum(ctx context.Context, hc *http.Client, base, repo, version, a
 	req.Header.Set("User-Agent", "aetherixcloud-upgrade")
 	resp, err := hc.Do(req)
 	if err != nil {
-		log.Warn("checksums.txt unavailable; skipping verify", "err", err)
-		return nil
+		return fmt.Errorf("fetch checksums.txt: %w", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		log.Warn("checksums.txt unavailable; skipping verify", "status", resp.Status)
-		return nil
+		return fmt.Errorf("fetch checksums.txt: %s", resp.Status)
 	}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if err != nil {
@@ -188,8 +186,7 @@ func verifyChecksum(ctx context.Context, hc *http.Client, base, repo, version, a
 		}
 	}
 	if want == "" {
-		log.Warn("checksums.txt has no entry for archive; skipping verify", "archive", archive)
-		return nil
+		return fmt.Errorf("checksums.txt has no entry for %s", archive)
 	}
 	f, err := os.Open(tgz)
 	if err != nil {

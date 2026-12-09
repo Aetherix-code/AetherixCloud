@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/aetherix/aetherixcloud/internal/api"
+	"github.com/aetherix/aetherixcloud/internal/auth"
 	"github.com/aetherix/aetherixcloud/internal/cluster"
 	"github.com/aetherix/aetherixcloud/internal/deploy"
 	"github.com/aetherix/aetherixcloud/internal/dns"
@@ -326,9 +327,16 @@ func (d *Daemon) Run(ctx context.Context) error {
 	for _, svc := range d.Hooks.Services {
 		spawn("hook-service", func(ctx context.Context) error { return svc(ctx, hdeps) })
 	}
-	mux := func(inner http.Handler) http.Handler {
+	pubAuthn, err := auth.NewAuthenticator(st, state.ClusterKey)
+	if err != nil {
+		return err
+	}
+	mux := func(inner http.Handler, wrap func(http.Handler) http.Handler) http.Handler {
 		m := http.NewServeMux()
 		for p, h := range d.Hooks.Handlers {
+			if wrap != nil {
+				h = wrap(h)
+			}
 			m.Handle(p, h)
 		}
 		if d.Hooks.Fallback != nil {
@@ -337,8 +345,10 @@ func (d *Daemon) Run(ctx context.Context) error {
 		m.Handle("/", inner)
 		return m
 	}
-	meshHandler := api.H2CHandler(mux(api.Handler(deps)))
-	publicHandler := mux(api.PublicHandler(deps))
+	meshHandler := api.H2CHandler(trustMesh(mux(api.Handler(deps), nil), st))
+	publicHandler := mux(api.PublicHandler(deps), func(h http.Handler) http.Handler {
+		return api.PublicHookGuard(h, pubAuthn)
+	})
 
 	ca, err := pki.LoadCA([]byte(state.CACertPEM), []byte(state.CAKeyPEM))
 	if err != nil {

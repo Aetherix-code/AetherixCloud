@@ -27,7 +27,7 @@ func restoreHTTPHandler(s *server, authn *auth.Authenticator, public bool) http.
 		if public && authn != nil {
 			tok := auth.BearerFromHeader(r.Header.Get("Authorization"))
 			p, err := authn.Authenticate(r.Context(), tok)
-			if err != nil || !p.Allows(auth.LevelAdmin) {
+			if err != nil || p.Kind == auth.KindOAuth || !p.Allows(auth.LevelAdmin) {
 				http.Error(w, "unauthorized", http.StatusUnauthorized)
 				return
 			}
@@ -50,10 +50,10 @@ func restoreHTTPHandler(s *server, authn *auth.Authenticator, public bool) http.
 		}
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]any{
-			"tables":            out.Tables,
-			"rows":              out.Rows,
-			"machines_removed":  out.MachinesRemoved,
-			"replicas_cleared":  out.ReplicasCleared,
+			"tables":           out.Tables,
+			"rows":             out.Rows,
+			"machines_removed": out.MachinesRemoved,
+			"replicas_cleared": out.ReplicasCleared,
 		})
 	})
 }

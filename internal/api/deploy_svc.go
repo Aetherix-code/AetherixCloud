@@ -39,6 +39,9 @@ func (s *deploySvc) Deploy(ctx context.Context, req *connect.Request[v1.DeployRe
 	o := &deploy.StartOptions{CommitSHA: req.Msg.CommitSha}
 	if req.Msg.SpecOverride != nil {
 		o.SpecOverride = NormalizeSpec(req.Msg.SpecOverride)
+		if err := validateServiceSpec(ctx, o.SpecOverride); err != nil {
+			return nil, err
+		}
 	}
 	// Redeploy with an existing image reuses it. A fresh Deploy (or first
 	// deploy with no image) for a GitHub-sourced service goes through build.
@@ -124,6 +127,9 @@ func (s *deploySvc) DeployCompose(ctx context.Context, req *connect.Request[v1.D
 		}
 		seen[cs.Name] = true
 		spec := NormalizeSpec(cs.Spec)
+		if err := validateServiceSpec(ctx, spec); err != nil {
+			return nil, err
+		}
 		svc := byName[cs.Name]
 		exceptID := ""
 		if svc != nil {

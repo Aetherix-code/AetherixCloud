@@ -119,10 +119,19 @@ func Generate(in Input) (map[string]any, []Route) {
 	o := in.Options
 	var routes []any
 	var summary []Route
+	hosts := []string{}
 
+	// Control-plane extra routes (dashboard, MCP) go first: they must win if a
+	// tenant domain ever collides with one of their hostnames.
+	for _, e := range in.Extra {
+		if len(e.Hosts) == 0 {
+			continue
+		}
+		hosts = append(hosts, e.Hosts...)
+		routes = append(routes, hostRoute(e.Hosts, e.Dial, nil, e.TLS))
+	}
 	domains := append([]*v1.Domain(nil), in.Domains...)
 	sort.Slice(domains, func(i, j int) bool { return domains[i].Hostname < domains[j].Hostname })
-	hosts := []string{}
 	for _, d := range domains {
 		if d.Hostname == "" {
 			continue
@@ -131,13 +140,6 @@ func Generate(in Input) (map[string]any, []Route) {
 		summary = append(summary, Route{Hostname: d.Hostname, Upstreams: dials})
 		hosts = append(hosts, d.Hostname)
 		routes = append(routes, hostRoute([]string{d.Hostname}, dials, health, false))
-	}
-	for _, e := range in.Extra {
-		if len(e.Hosts) == 0 {
-			continue
-		}
-		hosts = append(hosts, e.Hosts...)
-		routes = append(routes, hostRoute(e.Hosts, e.Dial, nil, e.TLS))
 	}
 
 	httpApp := map[string]any{
