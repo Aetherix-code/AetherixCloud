@@ -41,6 +41,18 @@ describe('LogViewer', () => {
     await screen.findByText('Snapshot · end of retained logs')
   })
 
+  it('tints warning and error rows and contains each line', async () => {
+    render(<LogViewer open={emitAll([entry('GET /healthz 200'), entry('WARN disk almost full'), entry('ERROR upstream timeout')])} deps={[]} />)
+    const rows = await screen.findAllByTestId('log-line')
+    expect(rows).toHaveLength(3)
+    expect(rows[0]).toHaveAttribute('data-severity', 'normal')
+    expect(rows[1]).toHaveAttribute('data-severity', 'warning')
+    expect(rows[2]).toHaveAttribute('data-severity', 'error')
+    expect(rows[0]).toHaveClass('rounded-md', 'border')
+    expect(rows[1].className).toContain('bg-warning/10')
+    expect(rows[2].className).toContain('bg-destructive/10')
+  })
+
   it('highlights every match of the active query', async () => {
     render(<LogViewer open={emitAll([entry('POST /api/cart 201 cart')])} deps={[]} highlight="cart" />)
     const row = (await screen.findAllByTestId('log-line'))[0]

@@ -11,6 +11,7 @@ import {
   LOG_RANGES,
   LOG_RETENTION_DAYS,
   logRange,
+  logSeverity,
   rangeSince,
   replicaChip,
   streamTone,
@@ -91,6 +92,17 @@ describe('streamTone', () => {
     expect(streamTone('stdout')).toBe('neutral')
     expect(streamTone('stderr')).toBe('warning')
     expect(streamTone('system')).toBe('info')
+  })
+})
+
+describe('logSeverity', () => {
+  it('detects warning and error lines case-insensitively', () => {
+    expect(logSeverity('WARN slow query (312ms)')).toBe('warning')
+    expect(logSeverity('warning: cache miss')).toBe('warning')
+    expect(logSeverity('ERROR upstream timeout')).toBe('error')
+    expect(logSeverity('fatal: cannot connect')).toBe('error')
+    expect(logSeverity('GET /api/errors 200')).toBe('normal')
+    expect(logSeverity('GET /healthz 200')).toBe('normal')
   })
 })
 

@@ -51,6 +51,8 @@ test.describe('service logs (VITE_MOCK=1)', () => {
     const replay = panel.getByRole('log', { name: 'Application logs' })
     await expect(replay.locator('[data-testid="log-line"]').first()).toBeVisible()
     await expect(replay.locator('[data-testid="log-line"]').first()).toContainText(/\d{2}:\d{2}:\d{2}\.\d{3}/)
+    await expect(replay.locator('[data-severity="warning"]').first()).toBeVisible()
+    await expect(replay.locator('[data-severity="error"]').first()).toBeVisible()
 
     // Search the selected deployment and highlight matches.
     await panel.getByLabel('Search logs').fill('cart')

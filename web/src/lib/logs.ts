@@ -52,6 +52,18 @@ export function formatLogLine(e: { time?: Timestamp; line: string }): string {
   return e.time ? `${formatLogTime(e.time)} ${e.line}` : e.line
 }
 
+export type LogSeverity = 'normal' | 'warning' | 'error'
+
+const errorPattern = /\b(error|err|fatal|panic|critical)\b/i
+const warningPattern = /\b(warn|warning)\b/i
+
+/** Classify a line from its content so warnings/errors can be tinted. */
+export function logSeverity(line: string): LogSeverity {
+  if (errorPattern.test(line)) return 'error'
+  if (warningPattern.test(line)) return 'warning'
+  return 'normal'
+}
+
 export type LogStreamTone = 'neutral' | 'warning' | 'info'
 
 /** Badge tone per log stream: stderr stands out, system lines read as metadata. */

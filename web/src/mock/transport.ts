@@ -92,6 +92,7 @@ const APP_LINES = [
   'worker: processed job email.digest id=8841 in 220ms',
   'WARN slow query (312ms): SELECT * FROM orders WHERE …',
   'GET /api/orders/1832 200 9ms',
+  'ERROR upstream timeout after 30s',
 ]
 
 export function createMockTransport(): Transport {

@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { LogEntry } from '@/gen/aetherix/v1/log_pb'
-import { appendCapped, formatLogTime, highlightSegments, LOG_BUFFER_CAP, replicaChip, streamTone } from '@/lib/logs'
+import { appendCapped, formatLogTime, highlightSegments, LOG_BUFFER_CAP, logSeverity, replicaChip, streamTone } from '@/lib/logs'
 import { cn, tsDate } from '@/lib/utils'
 
 /** One rendered log line. Kept separate from the proto type so the viewer can
@@ -235,8 +235,20 @@ const LogLine = memo(function LogLine({ row, highlight }: { row: LogRow; highlig
   const parts = highlightSegments(row.line, highlight)
   const time = formatLogTime(row.time)
   const date = tsDate(row.time)
+  const severity = logSeverity(row.line)
   return (
-    <div data-testid="log-line" className="flex items-start gap-2 rounded px-1.5 py-[1px] hover:bg-muted/40">
+    <div
+      data-testid="log-line"
+      data-severity={severity}
+      className={cn(
+        'mb-0.5 flex items-start gap-2 rounded-md border px-2 py-1 transition-colors',
+        severity === 'error'
+          ? 'border-destructive/30 bg-destructive/10 hover:bg-destructive/15'
+          : severity === 'warning'
+            ? 'border-warning/30 bg-warning/10 hover:bg-warning/15'
+            : 'border-border/40 bg-card/30 hover:bg-muted/45',
+      )}
+    >
       <time
         className="shrink-0 tabular-nums text-muted-foreground/90"
         dateTime={date?.toISOString()}
@@ -244,11 +256,11 @@ const LogLine = memo(function LogLine({ row, highlight }: { row: LogRow; highlig
       >
         {time}
       </time>
-      <Badge tone={streamTone(row.stream)} className="mt-[1px] shrink-0 px-1 py-0 text-[9.5px] uppercase">
+      <Badge tone={streamTone(row.stream)} className="mt-px shrink-0 px-1 py-0 text-[9.5px] uppercase">
         {row.stream}
       </Badge>
       <span
-        className="mt-[1px] shrink-0 rounded bg-muted px-1 text-[9.5px] text-muted-foreground"
+        className="mt-px shrink-0 rounded bg-muted px-1 text-[9.5px] text-muted-foreground"
         title={`replica ${row.replicaId || 'unknown'}${row.machineId ? ` on ${row.machineId}` : ''}`}
       >
         {replicaChip(row.replicaId)}
