@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/subtle"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -26,6 +25,11 @@ const (
 
 	DefaultAddr = "127.0.0.1:8091"
 	wakeTimeout = 60 * time.Second
+)
+
+var (
+	errStopped     = errors.New("service is stopped")
+	errWakeTimeout = errors.New("wake timed out")
 )
 
 // Proxy is the local HTTP gateway in front of sleep-enabled services. Caddy
@@ -118,8 +122,15 @@ func (p *Proxy) serve(w http.ResponseWriter, r *http.Request) {
 
 	ip, err := p.ensureAwake(r.Context(), svc, serviceID)
 	if err != nil {
-		w.Header().Set("Retry-After", "5")
-		http.Error(w, "service is waking up", http.StatusServiceUnavailable)
+		switch {
+		case errors.Is(err, errStopped):
+			http.Error(w, "This service is stopped.", http.StatusServiceUnavailable)
+		case errors.Is(err, errWakeTimeout):
+			w.Header().Set("Retry-After", "5")
+			http.Error(w, "The service is waking up. Retry shortly.", http.StatusServiceUnavailable)
+		default:
+			http.Error(w, "Service unavailable.", http.StatusServiceUnavailable)
+		}
 		return
 	}
 	target := &url.URL{Scheme: "http", Host: net.JoinHostPort(ip, strconv.Itoa(port))}
@@ -214,7 +225,7 @@ func (p *Proxy) ensureAwake(ctx context.Context, svc *v1.Service, serviceID stri
 		return ip, nil
 	}
 	if !wasSleeping && svc.Spec.GetReplicas() == 0 {
-		return "", fmt.Errorf("service is stopped")
+		return "", errStopped
 	}
 	deadline := time.NewTimer(wakeTimeout)
 	defer deadline.Stop()
@@ -225,7 +236,7 @@ func (p *Proxy) ensureAwake(ctx context.Context, svc *v1.Service, serviceID stri
 		case <-ctx.Done():
 			return "", ctx.Err()
 		case <-deadline.C:
-			return "", fmt.Errorf("wake timed out")
+			return "", errWakeTimeout
 		case <-tick.C:
 			cur, err := store.GetService(ctx, p.Store, serviceID)
 			if err != nil {

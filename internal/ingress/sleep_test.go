@@ -48,3 +48,20 @@ func TestNonSleepServiceUsesDirectUpstream(t *testing.T) {
 	ups := handle[0].(map[string]any)["upstreams"].([]any)
 	require.Equal(t, "10.210.1.10:3000", ups[0].(map[string]any)["dial"])
 }
+
+func TestStoppedServiceUsesStaticResponse(t *testing.T) {
+	in := Input{
+		Options: Options{WakeAddr: "127.0.0.1:8091", WakeToken: "tok"},
+		Domains: []*v1.Domain{{Id: "d1", ServiceId: "s1", Hostname: "web.example.com", Port: 3000}},
+		Services: map[string]*v1.Service{"s1": {Id: "s1", Spec: &v1.ServiceSpec{
+			Replicas: 0, Sleep: &v1.SleepPolicy{Enabled: true},
+		}}},
+	}
+	cfg, _ := Generate(in)
+	routes := cfg["apps"].(map[string]any)["http"].(map[string]any)["servers"].(map[string]any)["ax"].(map[string]any)["routes"].([]any)
+	handle := routes[0].(map[string]any)["handle"].([]any)
+	require.Len(t, handle, 1)
+	static := handle[0].(map[string]any)
+	require.Equal(t, "static_response", static["handler"])
+	require.Equal(t, "This service is stopped.", static["body"])
+}

@@ -65,5 +65,6 @@ func TestProxyForwardsAndWakes(t *testing.T) {
 	sw := httptest.NewRecorder()
 	p.serve(sw, sr)
 	require.Equal(t, http.StatusServiceUnavailable, sw.Code)
+	require.Contains(t, sw.Body.String(), "This service is stopped.")
 	_ = time.Second
 }

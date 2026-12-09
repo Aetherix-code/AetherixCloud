@@ -132,7 +132,7 @@ func Generate(in Input) (map[string]any, []Route) {
 			continue
 		}
 		hosts = append(hosts, e.Hosts...)
-		routes = append(routes, hostRoute(e.Hosts, e.Dial, nil, e.TLS, nil))
+		routes = append(routes, hostRoute(e.Hosts, e.Dial, nil, e.TLS, nil, false))
 	}
 	domains := append([]*v1.Domain(nil), in.Domains...)
 	sort.Slice(domains, func(i, j int) bool { return domains[i].Hostname < domains[j].Hostname })
@@ -144,12 +144,14 @@ func Generate(in Input) (map[string]any, []Route) {
 		summary = append(summary, Route{Hostname: d.Hostname, Upstreams: dials})
 		hosts = append(hosts, d.Hostname)
 		var wake *wakeRoute
-		if o.WakeAddr != "" {
-			if svc := in.Services[d.ServiceId]; svc != nil && svc.Spec.GetSleep().GetEnabled() {
+		stopped := false
+		if svc := in.Services[d.ServiceId]; svc != nil {
+			stopped = svc.Spec.GetReplicas() == 0
+			if o.WakeAddr != "" && svc.Spec.GetSleep().GetEnabled() && !stopped {
 				wake = &wakeRoute{Addr: o.WakeAddr, Token: o.WakeToken, ServiceID: d.ServiceId, Port: domainPort(&in, d)}
 			}
 		}
-		routes = append(routes, hostRoute([]string{d.Hostname}, dials, health, false, wake))
+		routes = append(routes, hostRoute([]string{d.Hostname}, dials, health, false, wake, stopped))
 	}
 
 	httpApp := map[string]any{
@@ -193,7 +195,7 @@ type wakeRoute struct {
 	Port      int
 }
 
-func hostRoute(hosts, dials []string, health map[string]any, tlsUpstream bool, wake *wakeRoute) map[string]any {
+func hostRoute(hosts, dials []string, health map[string]any, tlsUpstream bool, wake *wakeRoute, stopped bool) map[string]any {
 	route := map[string]any{"match": []any{map[string]any{"host": hosts}}, "terminal": true}
 	if wake != nil {
 		set := map[string]any{
@@ -213,9 +215,15 @@ func hostRoute(hosts, dials []string, health map[string]any, tlsUpstream bool, w
 		return route
 	}
 	if len(dials) == 0 {
+		body := "No healthy replicas are available for this service."
+		headers := map[string]any{"Content-Type": []string{"text/plain; charset=utf-8"}}
+		if stopped {
+			body = "This service is stopped."
+		} else {
+			headers["Retry-After"] = []string{"5"}
+		}
 		route["handle"] = []any{map[string]any{"handler": "static_response", "status_code": 503,
-			"headers": map[string]any{"Content-Type": []string{"text/plain; charset=utf-8"}, "Retry-After": []string{"5"}},
-			"body":    "No healthy replicas are available for this service."}}
+			"headers": headers, "body": body}}
 		return route
 	}
 	ups := make([]any, len(dials))

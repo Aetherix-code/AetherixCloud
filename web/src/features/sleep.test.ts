@@ -38,6 +38,6 @@ describe('serviceHealth with sleeping services', () => {
       spec: { replicas: 0 },
       sleep: { sleeping: false },
     })
-    expect(serviceHealth(svc, [])).toEqual({ tone: 'warning', label: '0/0 running' })
+    expect(serviceHealth(svc, [])).toEqual({ tone: 'neutral', label: 'stopped' })
   })
 })

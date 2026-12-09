@@ -201,6 +201,11 @@ function BuildRow({ b }: { b: ServiceBuild }) {
 function DeploymentItem({ d, service, replicas, defaultOpen }: { d: Deployment; service: Service; replicas: { id: string; state: ReplicaState; machineId: string; message?: string; startedAt?: unknown }[]; defaultOpen: boolean }) {
   const [open, setOpen] = useState(defaultOpen)
   const active = d.id === service.activeDeploymentId
+  const sleeping = !!service.sleep?.sleeping
+  // A stopped service keeps its last deployment as "active" in the store so it
+  // can be started again, but it is not serving traffic.
+  const stopped = !sleeping && (service.spec?.replicas ?? 0) === 0
+  const paused = sleeping || stopped
   const inv = [keys.deployments(service.id), ['service']]
   const rollback = useAction(() => api.deploy.rollback({ serviceId: service.id, deploymentId: d.id }), { invalidate: inv, success: `Rolling back to ${d.commitSha || shortId(d.id)}` })
   const cancel = useAction(() => api.deploy.cancelDeployment({ deploymentId: d.id }), { invalidate: inv, success: 'Deployment cancelled' })
@@ -209,14 +214,20 @@ function DeploymentItem({ d, service, replicas, defaultOpen }: { d: Deployment; 
   const res = d.spec?.resources
   return (
     <li className="relative pl-8">
-      <span className={cn('absolute left-1 top-3 size-[15px] rounded-full border-2 bg-card', active ? 'border-success' : inFlight(d.status) ? 'border-primary' : d.status === DeploymentStatus.FAILED ? 'border-destructive' : 'border-muted-foreground')} />
+      <span className={cn('absolute left-1 top-3 size-[15px] rounded-full border-2 bg-card', active && !paused ? 'border-success' : active && sleeping ? 'border-primary' : inFlight(d.status) ? 'border-primary' : d.status === DeploymentStatus.FAILED ? 'border-destructive' : 'border-muted-foreground')} />
       <Card>
         <button className="flex w-full cursor-pointer items-center gap-3 p-3 text-left" onClick={() => setOpen(!open)} aria-expanded={open}>
           {open ? <ChevronDown className="size-4 shrink-0" /> : <ChevronRight className="size-4 shrink-0" />}
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <DeployBadge status={d.status} />
-              {active && <Badge tone="success">current</Badge>}
+              {active && paused ? (
+                <Badge tone={sleeping ? 'info' : 'neutral'}>{sleeping ? 'sleeping' : 'stopped'}</Badge>
+              ) : (
+                <>
+                  <DeployBadge status={d.status} />
+                  {active && <Badge tone="success">current</Badge>}
+                </>
+              )}
             </div>
             <div className="mt-1 flex items-center gap-1.5 truncate text-sm"><GitCommit className="size-3.5 shrink-0 text-muted-foreground" /><code className="text-xs">{d.commitSha || shortId(d.id)}</code><span className="truncate">{d.commitMessage || (image ? `Image ${image}` : 'Manual deploy')}</span></div>
             <div className="mt-0.5 text-xs text-muted-foreground">{d.author && `${d.author} · `}{timeAgo(d.createdAt)} · {duration(d)}</div>
@@ -225,6 +236,11 @@ function DeploymentItem({ d, service, replicas, defaultOpen }: { d: Deployment; 
         {open && (
           <div className="space-y-3 border-t p-3">
             {d.statusMessage && <p className="text-sm text-muted-foreground">{d.statusMessage}</p>}
+            {active && paused && (
+              <p className="text-xs text-muted-foreground">
+                {sleeping ? 'This app is sleeping. Wake it to serve traffic.' : 'This app is stopped. Start it to serve traffic.'}
+              </p>
+            )}
 
             <dl className="grid gap-2 text-sm sm:grid-cols-2">
               <div>
@@ -283,14 +299,14 @@ function DeploymentItem({ d, service, replicas, defaultOpen }: { d: Deployment; 
                 </ul>
               </div>
             )}
-            {!replicas.length && active && (
+            {!replicas.length && active && !paused && (
               <p className="text-xs text-muted-foreground">No replicas currently assigned to this deployment.</p>
             )}
 
             <div className="flex flex-wrap gap-2">
               {canRollback && <Button size="sm" variant="secondary" onClick={() => rollback.mutate(undefined)} disabled={rollback.isPending}><RotateCcw />Rollback to this</Button>}
               {inFlight(d.status) && <Button size="sm" variant="outline" onClick={() => cancel.mutate(undefined)}><Square />Cancel</Button>}
-              {active && !inFlight(d.status) && <Badge tone="success">Serving traffic</Badge>}
+              {active && !paused && !inFlight(d.status) && <Badge tone="success">Serving traffic</Badge>}
             </div>
 
             {(d.buildId || inFlight(d.status)) && (

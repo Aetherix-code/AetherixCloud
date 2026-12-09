@@ -34,6 +34,7 @@ export function serviceHealth(s: Service, replicas: Replica[]): { tone: Tone; la
   if (!s.activeDeploymentId && !replicas.length) return { tone: 'neutral', label: 'not deployed' }
   if (replicas.some((r) => r.state === ReplicaState.STRANDED)) return { tone: 'warning', label: 'stranded' }
   if (replicas.some((r) => r.state === ReplicaState.FAILED)) return { tone: 'danger', label: 'failing' }
+  if (desired === 0) return { tone: 'neutral', label: 'stopped' }
   if (running >= desired && desired > 0) return { tone: 'success', label: `${running}/${desired} running` }
   if (replicas.some((r) => r.state === ReplicaState.STARTING || r.state === ReplicaState.PENDING)) return { tone: 'info', label: 'starting' }
   return { tone: 'warning', label: `${running}/${desired} running` }

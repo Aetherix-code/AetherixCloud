@@ -74,3 +74,22 @@ test.describe('sleeping apps (VITE_MOCK=1)', () => {
     await expect(panel.getByRole('button', { name: 'Start app' })).toBeVisible()
   })
 })
+
+test.describe('stopped apps (VITE_MOCK=1)', () => {
+  test('stopped deployment is not shown as active or serving traffic', async ({ page }) => {
+    const { panel } = await openWebSleepSettings(page)
+    await panel.getByRole('tab', { name: 'Deployments' }).click()
+
+    await panel.getByRole('button', { name: 'Stop app' }).click()
+    await expect(page.getByTestId('service-status-svc_web')).toContainText('stopped', { timeout: 15_000 })
+    await expect(panel.getByText('stopped', { exact: true })).toBeVisible()
+    await expect(panel.getByText('current', { exact: true })).toHaveCount(0)
+    await expect(panel.getByText('Serving traffic')).toHaveCount(0)
+    await expect(panel.getByText('This app is stopped. Start it to serve traffic.')).toBeVisible()
+
+    await panel.getByRole('button', { name: 'Start app' }).click()
+    await expect(page.getByTestId('service-status-svc_web')).toContainText('2/2 running', { timeout: 15_000 })
+    await expect(panel.getByText('Serving traffic')).toBeVisible()
+    await expect(panel.getByText('current', { exact: true })).toBeVisible()
+  })
+})
