@@ -95,7 +95,7 @@ export function ProjectPage() {
         </div>
         <Button size="sm" className="ml-auto" onClick={() => setSearch({ new: 'github' })}><Plus />New</Button>
       </div>
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
         <div className="dot-grid relative min-w-0 flex-1">
           {services.length === 0 ? (
             <Empty title="No services yet">
@@ -117,7 +117,15 @@ export function ProjectPage() {
           )}
         </div>
         {selected && envId && (
-          <ServicePanel key={selected.id} service={selected} environmentId={envId} services={services} tab={search.tab ?? 'deployments'} onTab={(tab) => setSearch({ tab })} onClose={() => setSearch({ service: undefined, tab: undefined })} />
+          <>
+            <button
+              type="button"
+              aria-label="Close panel backdrop"
+              className="absolute inset-0 z-10 bg-black/20 backdrop-blur-[1px] md:hidden"
+              onClick={() => setSearch({ service: undefined, tab: undefined })}
+            />
+            <ServicePanel key={selected.id} service={selected} environmentId={envId} services={services} tab={search.tab ?? 'deployments'} onTab={(tab) => setSearch({ tab })} onClose={() => setSearch({ service: undefined, tab: undefined })} />
+          </>
         )}
       </div>
       {search.new && (

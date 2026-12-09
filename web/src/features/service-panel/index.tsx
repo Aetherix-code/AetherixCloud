@@ -27,7 +27,10 @@ export function ServicePanel({ service, environmentId, services, tab, onTab, onC
   const replicas = currentReplicas(detail.data?.replicas ?? [])
   const domains = detail.data?.domains ?? []
   return (
-    <aside className="flex w-full max-w-[640px] shrink-0 flex-col border-l bg-card md:w-[560px] lg:w-[640px]" aria-label={`${service.name} panel`}>
+    <aside
+      className="ax-glass ax-enter absolute inset-y-2.5 right-2.5 z-20 flex w-[calc(100%-1.25rem)] max-w-[640px] flex-col overflow-hidden md:w-[560px] lg:w-[640px]"
+      aria-label={`${service.name} panel`}
+    >
       <div className="flex items-start gap-3 border-b px-4 py-3">
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-base font-semibold">{live.name}</h2>
