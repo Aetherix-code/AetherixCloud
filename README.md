@@ -59,7 +59,7 @@ flowchart LR
 
 ## Dashboard
 
-Light and dark themes, live cluster health and fleet monitoring, service logs and build output, deploy and rollback controls — all served by the daemon itself, embedded in the binary.
+Light and dark themes, live cluster health and fleet monitoring, timestamped service logs with 30-day history and search, build output, deploy and rollback controls — all served by the daemon itself, embedded in the binary.
 
 <table>
   <tr>
@@ -140,7 +140,7 @@ Multi-arch release archives are cut with [GoReleaser](.goreleaser.yaml): `gorele
 
 ## Status
 
-**v0.5.0** — daemon, mesh, CRDT store, Docker runtime, rolling deploys, dashboard with fleet monitoring and project resource widgets, GitHub deploy-on-push with inline repo search, MCP/OAuth, the `ax dev` playground, and the release install path are all in tree, covered by unit, DinD integration, and Playwright tests.
+**v0.6.0** — daemon, mesh, CRDT store, Docker runtime, rolling deploys, dashboard with fleet monitoring and project resource widgets, timestamped log history and search, GitHub deploy-on-push with inline repo search and branch pickers, MCP/OAuth, the `ax dev` playground, and the release install path are all in tree, covered by unit, DinD integration, and Playwright tests.
 
 ## License
 
