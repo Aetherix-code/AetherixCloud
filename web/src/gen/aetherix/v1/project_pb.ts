@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file aetherix/v1/project.proto.
  */
 export const file_aetherix_v1_project: GenFile = /*@__PURE__*/
-  fileDesc("ChlhZXRoZXJpeC92MS9wcm9qZWN0LnByb3RvEgthZXRoZXJpeC52MSI5ChRDcmVhdGVQcm9qZWN0UmVxdWVzdBIMCgRuYW1lGAEgASgJEhMKC2Rlc2NyaXB0aW9uGAIgASgJIm0KFUNyZWF0ZVByb2plY3RSZXNwb25zZRIlCgdwcm9qZWN0GAEgASgLMhQuYWV0aGVyaXgudjEuUHJvamVjdBItCgtlbnZpcm9ubWVudBgCIAEoCzIYLmFldGhlcml4LnYxLkVudmlyb25tZW50IiQKEUdldFByb2plY3RSZXF1ZXN0Eg8KB3Byb2plY3QYASABKAkikwEKEkdldFByb2plY3RSZXNwb25zZRIlCgdwcm9qZWN0GAEgASgLMhQuYWV0aGVyaXgudjEuUHJvamVjdBIuCgxlbnZpcm9ubWVudHMYAiADKAsyGC5hZXRoZXJpeC52MS5FbnZpcm9ubWVudBImCghzZXJ2aWNlcxgDIAMoCzIULmFldGhlcml4LnYxLlNlcnZpY2UiFQoTTGlzdFByb2plY3RzUmVxdWVzdCI+ChRMaXN0UHJvamVjdHNSZXNwb25zZRImCghwcm9qZWN0cxgBIAMoCzIULmFldGhlcml4LnYxLlByb2plY3QiXwoUVXBkYXRlUHJvamVjdFJlcXVlc3QSDwoHcHJvamVjdBgBIAEoCRIMCgRuYW1lGAIgASgJEhgKC2Rlc2NyaXB0aW9uGAMgASgJSACIAQFCDgoMX2Rlc2NyaXB0aW9uIj4KFVVwZGF0ZVByb2plY3RSZXNwb25zZRIlCgdwcm9qZWN0GAEgASgLMhQuYWV0aGVyaXgudjEuUHJvamVjdCI4ChREZWxldGVQcm9qZWN0UmVxdWVzdBIPCgdwcm9qZWN0GAEgASgJEg8KB2NvbmZpcm0YAiABKAgiFwoVRGVsZXRlUHJvamVjdFJlc3BvbnNlImAKGENyZWF0ZUVudmlyb25tZW50UmVxdWVzdBIPCgdwcm9qZWN0GAEgASgJEgwKBG5hbWUYAiABKAkSEQoJZXBoZW1lcmFsGAMgASgIEhIKCmNsb25lX2Zyb20YBCABKAkiSgoZQ3JlYXRlRW52aXJvbm1lbnRSZXNwb25zZRItCgtlbnZpcm9ubWVudBgBIAEoCzIYLmFldGhlcml4LnYxLkVudmlyb25tZW50IioKF0xpc3RFbnZpcm9ubWVudHNSZXF1ZXN0Eg8KB3Byb2plY3QYASABKAkiSgoYTGlzdEVudmlyb25tZW50c1Jlc3BvbnNlEi4KDGVudmlyb25tZW50cxgBIAMoCzIYLmFldGhlcml4LnYxLkVudmlyb25tZW50IjIKGERlbGV0ZUVudmlyb25tZW50UmVxdWVzdBIWCg5lbnZpcm9ubWVudF9pZBgBIAEoCSIbChlEZWxldGVFbnZpcm9ubWVudFJlc3BvbnNlIkIKFExpc3RWYXJpYWJsZXNSZXF1ZXN0EhYKDmVudmlyb25tZW50X2lkGAEgASgJEhIKCnNlcnZpY2VfaWQYAiABKAkiQQoVTGlzdFZhcmlhYmxlc1Jlc3BvbnNlEigKCXZhcmlhYmxlcxgBIAMoCzIVLmFldGhlcml4LnYxLlZhcmlhYmxlIn0KE1NldFZhcmlhYmxlc1JlcXVlc3QSFgoOZW52aXJvbm1lbnRfaWQYASABKAkSEgoKc2VydmljZV9pZBgCIAEoCRIoCgl2YXJpYWJsZXMYAyADKAsyFS5hZXRoZXJpeC52MS5WYXJpYWJsZRIQCghyZWRlcGxveRgEIAEoCCJAChRTZXRWYXJpYWJsZXNSZXNwb25zZRIoCgl2YXJpYWJsZXMYASADKAsyFS5hZXRoZXJpeC52MS5WYXJpYWJsZSJQChVEZWxldGVWYXJpYWJsZVJlcXVlc3QSFgoOZW52aXJvbm1lbnRfaWQYASABKAkSEgoKc2VydmljZV9pZBgCIAEoCRILCgNrZXkYAyABKAkiGAoWRGVsZXRlVmFyaWFibGVSZXNwb25zZSJoChtSZXZlYWxTZWNyZXRWYXJpYWJsZVJlcXVlc3QSFgoOZW52aXJvbm1lbnRfaWQYASABKAkSEgoKc2VydmljZV9pZBgCIAEoCRILCgNrZXkYAyABKAkSEAoIcGFzc3dvcmQYBCABKAkiOgocUmV2ZWFsU2VjcmV0VmFyaWFibGVSZXNwb25zZRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAky2ggKDlByb2plY3RTZXJ2aWNlElYKDUNyZWF0ZVByb2plY3QSIS5hZXRoZXJpeC52MS5DcmVhdGVQcm9qZWN0UmVxdWVzdBoiLmFldGhlcml4LnYxLkNyZWF0ZVByb2plY3RSZXNwb25zZRJNCgpHZXRQcm9qZWN0Eh4uYWV0aGVyaXgudjEuR2V0UHJvamVjdFJlcXVlc3QaHy5hZXRoZXJpeC52MS5HZXRQcm9qZWN0UmVzcG9uc2USUwoMTGlzdFByb2plY3RzEiAuYWV0aGVyaXgudjEuTGlzdFByb2plY3RzUmVxdWVzdBohLmFldGhlcml4LnYxLkxpc3RQcm9qZWN0c1Jlc3BvbnNlElYKDVVwZGF0ZVByb2plY3QSIS5hZXRoZXJpeC52MS5VcGRhdGVQcm9qZWN0UmVxdWVzdBoiLmFldGhlcml4LnYxLlVwZGF0ZVByb2plY3RSZXNwb25zZRJWCg1EZWxldGVQcm9qZWN0EiEuYWV0aGVyaXgudjEuRGVsZXRlUHJvamVjdFJlcXVlc3QaIi5hZXRoZXJpeC52MS5EZWxldGVQcm9qZWN0UmVzcG9uc2USYgoRQ3JlYXRlRW52aXJvbm1lbnQSJS5hZXRoZXJpeC52MS5DcmVhdGVFbnZpcm9ubWVudFJlcXVlc3QaJi5hZXRoZXJpeC52MS5DcmVhdGVFbnZpcm9ubWVudFJlc3BvbnNlEl8KEExpc3RFbnZpcm9ubWVudHMSJC5hZXRoZXJpeC52MS5MaXN0RW52aXJvbm1lbnRzUmVxdWVzdBolLmFldGhlcml4LnYxLkxpc3RFbnZpcm9ubWVudHNSZXNwb25zZRJiChFEZWxldGVFbnZpcm9ubWVudBIlLmFldGhlcml4LnYxLkRlbGV0ZUVudmlyb25tZW50UmVxdWVzdBomLmFldGhlcml4LnYxLkRlbGV0ZUVudmlyb25tZW50UmVzcG9uc2USVgoNTGlzdFZhcmlhYmxlcxIhLmFldGhlcml4LnYxLkxpc3RWYXJpYWJsZXNSZXF1ZXN0GiIuYWV0aGVyaXgudjEuTGlzdFZhcmlhYmxlc1Jlc3BvbnNlElMKDFNldFZhcmlhYmxlcxIgLmFldGhlcml4LnYxLlNldFZhcmlhYmxlc1JlcXVlc3QaIS5hZXRoZXJpeC52MS5TZXRWYXJpYWJsZXNSZXNwb25zZRJZCg5EZWxldGVWYXJpYWJsZRIiLmFldGhlcml4LnYxLkRlbGV0ZVZhcmlhYmxlUmVxdWVzdBojLmFldGhlcml4LnYxLkRlbGV0ZVZhcmlhYmxlUmVzcG9uc2USawoUUmV2ZWFsU2VjcmV0VmFyaWFibGUSKC5hZXRoZXJpeC52MS5SZXZlYWxTZWNyZXRWYXJpYWJsZVJlcXVlc3QaKS5hZXRoZXJpeC52MS5SZXZlYWxTZWNyZXRWYXJpYWJsZVJlc3BvbnNlYgZwcm90bzM", [file_aetherix_v1_types]);
+  fileDesc("ChlhZXRoZXJpeC92MS9wcm9qZWN0LnByb3RvEgthZXRoZXJpeC52MSI5ChRDcmVhdGVQcm9qZWN0UmVxdWVzdBIMCgRuYW1lGAEgASgJEhMKC2Rlc2NyaXB0aW9uGAIgASgJIm0KFUNyZWF0ZVByb2plY3RSZXNwb25zZRIlCgdwcm9qZWN0GAEgASgLMhQuYWV0aGVyaXgudjEuUHJvamVjdBItCgtlbnZpcm9ubWVudBgCIAEoCzIYLmFldGhlcml4LnYxLkVudmlyb25tZW50IiQKEUdldFByb2plY3RSZXF1ZXN0Eg8KB3Byb2plY3QYASABKAkikwEKEkdldFByb2plY3RSZXNwb25zZRIlCgdwcm9qZWN0GAEgASgLMhQuYWV0aGVyaXgudjEuUHJvamVjdBIuCgxlbnZpcm9ubWVudHMYAiADKAsyGC5hZXRoZXJpeC52MS5FbnZpcm9ubWVudBImCghzZXJ2aWNlcxgDIAMoCzIULmFldGhlcml4LnYxLlNlcnZpY2UiOgoOQ2FudmFzUG9zaXRpb24SEgoKc2VydmljZV9pZBgBIAEoCRIJCgF4GAIgASgBEgkKAXkYAyABKAEiKgoXR2V0UHJvamVjdENhbnZhc1JlcXVlc3QSDwoHcHJvamVjdBgBIAEoCSJeChhHZXRQcm9qZWN0Q2FudmFzUmVzcG9uc2USEgoKcHJvamVjdF9pZBgBIAEoCRIuCglwb3NpdGlvbnMYAiADKAsyGy5hZXRoZXJpeC52MS5DYW52YXNQb3NpdGlvbiJdChpVcGRhdGVQcm9qZWN0Q2FudmFzUmVxdWVzdBIPCgdwcm9qZWN0GAEgASgJEi4KCXBvc2l0aW9ucxgCIAMoCzIbLmFldGhlcml4LnYxLkNhbnZhc1Bvc2l0aW9uImEKG1VwZGF0ZVByb2plY3RDYW52YXNSZXNwb25zZRISCgpwcm9qZWN0X2lkGAEgASgJEi4KCXBvc2l0aW9ucxgCIAMoCzIbLmFldGhlcml4LnYxLkNhbnZhc1Bvc2l0aW9uIhUKE0xpc3RQcm9qZWN0c1JlcXVlc3QiPgoUTGlzdFByb2plY3RzUmVzcG9uc2USJgoIcHJvamVjdHMYASADKAsyFC5hZXRoZXJpeC52MS5Qcm9qZWN0Il8KFFVwZGF0ZVByb2plY3RSZXF1ZXN0Eg8KB3Byb2plY3QYASABKAkSDAoEbmFtZRgCIAEoCRIYCgtkZXNjcmlwdGlvbhgDIAEoCUgAiAEBQg4KDF9kZXNjcmlwdGlvbiI+ChVVcGRhdGVQcm9qZWN0UmVzcG9uc2USJQoHcHJvamVjdBgBIAEoCzIULmFldGhlcml4LnYxLlByb2plY3QiOAoURGVsZXRlUHJvamVjdFJlcXVlc3QSDwoHcHJvamVjdBgBIAEoCRIPCgdjb25maXJtGAIgASgIIhcKFURlbGV0ZVByb2plY3RSZXNwb25zZSJgChhDcmVhdGVFbnZpcm9ubWVudFJlcXVlc3QSDwoHcHJvamVjdBgBIAEoCRIMCgRuYW1lGAIgASgJEhEKCWVwaGVtZXJhbBgDIAEoCBISCgpjbG9uZV9mcm9tGAQgASgJIkoKGUNyZWF0ZUVudmlyb25tZW50UmVzcG9uc2USLQoLZW52aXJvbm1lbnQYASABKAsyGC5hZXRoZXJpeC52MS5FbnZpcm9ubWVudCIqChdMaXN0RW52aXJvbm1lbnRzUmVxdWVzdBIPCgdwcm9qZWN0GAEgASgJIkoKGExpc3RFbnZpcm9ubWVudHNSZXNwb25zZRIuCgxlbnZpcm9ubWVudHMYASADKAsyGC5hZXRoZXJpeC52MS5FbnZpcm9ubWVudCIyChhEZWxldGVFbnZpcm9ubWVudFJlcXVlc3QSFgoOZW52aXJvbm1lbnRfaWQYASABKAkiGwoZRGVsZXRlRW52aXJvbm1lbnRSZXNwb25zZSJCChRMaXN0VmFyaWFibGVzUmVxdWVzdBIWCg5lbnZpcm9ubWVudF9pZBgBIAEoCRISCgpzZXJ2aWNlX2lkGAIgASgJIkEKFUxpc3RWYXJpYWJsZXNSZXNwb25zZRIoCgl2YXJpYWJsZXMYASADKAsyFS5hZXRoZXJpeC52MS5WYXJpYWJsZSJ9ChNTZXRWYXJpYWJsZXNSZXF1ZXN0EhYKDmVudmlyb25tZW50X2lkGAEgASgJEhIKCnNlcnZpY2VfaWQYAiABKAkSKAoJdmFyaWFibGVzGAMgAygLMhUuYWV0aGVyaXgudjEuVmFyaWFibGUSEAoIcmVkZXBsb3kYBCABKAgiQAoUU2V0VmFyaWFibGVzUmVzcG9uc2USKAoJdmFyaWFibGVzGAEgAygLMhUuYWV0aGVyaXgudjEuVmFyaWFibGUiUAoVRGVsZXRlVmFyaWFibGVSZXF1ZXN0EhYKDmVudmlyb25tZW50X2lkGAEgASgJEhIKCnNlcnZpY2VfaWQYAiABKAkSCwoDa2V5GAMgASgJIhgKFkRlbGV0ZVZhcmlhYmxlUmVzcG9uc2UiaAobUmV2ZWFsU2VjcmV0VmFyaWFibGVSZXF1ZXN0EhYKDmVudmlyb25tZW50X2lkGAEgASgJEhIKCnNlcnZpY2VfaWQYAiABKAkSCwoDa2V5GAMgASgJEhAKCHBhc3N3b3JkGAQgASgJIjoKHFJldmVhbFNlY3JldFZhcmlhYmxlUmVzcG9uc2USCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJMqUKCg5Qcm9qZWN0U2VydmljZRJWCg1DcmVhdGVQcm9qZWN0EiEuYWV0aGVyaXgudjEuQ3JlYXRlUHJvamVjdFJlcXVlc3QaIi5hZXRoZXJpeC52MS5DcmVhdGVQcm9qZWN0UmVzcG9uc2USTQoKR2V0UHJvamVjdBIeLmFldGhlcml4LnYxLkdldFByb2plY3RSZXF1ZXN0Gh8uYWV0aGVyaXgudjEuR2V0UHJvamVjdFJlc3BvbnNlElMKDExpc3RQcm9qZWN0cxIgLmFldGhlcml4LnYxLkxpc3RQcm9qZWN0c1JlcXVlc3QaIS5hZXRoZXJpeC52MS5MaXN0UHJvamVjdHNSZXNwb25zZRJWCg1VcGRhdGVQcm9qZWN0EiEuYWV0aGVyaXgudjEuVXBkYXRlUHJvamVjdFJlcXVlc3QaIi5hZXRoZXJpeC52MS5VcGRhdGVQcm9qZWN0UmVzcG9uc2USVgoNRGVsZXRlUHJvamVjdBIhLmFldGhlcml4LnYxLkRlbGV0ZVByb2plY3RSZXF1ZXN0GiIuYWV0aGVyaXgudjEuRGVsZXRlUHJvamVjdFJlc3BvbnNlEl8KEEdldFByb2plY3RDYW52YXMSJC5hZXRoZXJpeC52MS5HZXRQcm9qZWN0Q2FudmFzUmVxdWVzdBolLmFldGhlcml4LnYxLkdldFByb2plY3RDYW52YXNSZXNwb25zZRJoChNVcGRhdGVQcm9qZWN0Q2FudmFzEicuYWV0aGVyaXgudjEuVXBkYXRlUHJvamVjdENhbnZhc1JlcXVlc3QaKC5hZXRoZXJpeC52MS5VcGRhdGVQcm9qZWN0Q2FudmFzUmVzcG9uc2USYgoRQ3JlYXRlRW52aXJvbm1lbnQSJS5hZXRoZXJpeC52MS5DcmVhdGVFbnZpcm9ubWVudFJlcXVlc3QaJi5hZXRoZXJpeC52MS5DcmVhdGVFbnZpcm9ubWVudFJlc3BvbnNlEl8KEExpc3RFbnZpcm9ubWVudHMSJC5hZXRoZXJpeC52MS5MaXN0RW52aXJvbm1lbnRzUmVxdWVzdBolLmFldGhlcml4LnYxLkxpc3RFbnZpcm9ubWVudHNSZXNwb25zZRJiChFEZWxldGVFbnZpcm9ubWVudBIlLmFldGhlcml4LnYxLkRlbGV0ZUVudmlyb25tZW50UmVxdWVzdBomLmFldGhlcml4LnYxLkRlbGV0ZUVudmlyb25tZW50UmVzcG9uc2USVgoNTGlzdFZhcmlhYmxlcxIhLmFldGhlcml4LnYxLkxpc3RWYXJpYWJsZXNSZXF1ZXN0GiIuYWV0aGVyaXgudjEuTGlzdFZhcmlhYmxlc1Jlc3BvbnNlElMKDFNldFZhcmlhYmxlcxIgLmFldGhlcml4LnYxLlNldFZhcmlhYmxlc1JlcXVlc3QaIS5hZXRoZXJpeC52MS5TZXRWYXJpYWJsZXNSZXNwb25zZRJZCg5EZWxldGVWYXJpYWJsZRIiLmFldGhlcml4LnYxLkRlbGV0ZVZhcmlhYmxlUmVxdWVzdBojLmFldGhlcml4LnYxLkRlbGV0ZVZhcmlhYmxlUmVzcG9uc2USawoUUmV2ZWFsU2VjcmV0VmFyaWFibGUSKC5hZXRoZXJpeC52MS5SZXZlYWxTZWNyZXRWYXJpYWJsZVJlcXVlc3QaKS5hZXRoZXJpeC52MS5SZXZlYWxTZWNyZXRWYXJpYWJsZVJlc3BvbnNlYgZwcm90bzM", [file_aetherix_v1_types]);
 
 /**
  * @generated from message aetherix.v1.CreateProjectRequest
@@ -109,6 +109,120 @@ export const GetProjectResponseSchema: GenMessage<GetProjectResponse> = /*@__PUR
   messageDesc(file_aetherix_v1_project, 3);
 
 /**
+ * @generated from message aetherix.v1.CanvasPosition
+ */
+export type CanvasPosition = Message<"aetherix.v1.CanvasPosition"> & {
+  /**
+   * @generated from field: string service_id = 1;
+   */
+  serviceId: string;
+
+  /**
+   * @generated from field: double x = 2;
+   */
+  x: number;
+
+  /**
+   * @generated from field: double y = 3;
+   */
+  y: number;
+};
+
+/**
+ * Describes the message aetherix.v1.CanvasPosition.
+ * Use `create(CanvasPositionSchema)` to create a new message.
+ */
+export const CanvasPositionSchema: GenMessage<CanvasPosition> = /*@__PURE__*/
+  messageDesc(file_aetherix_v1_project, 4);
+
+/**
+ * @generated from message aetherix.v1.GetProjectCanvasRequest
+ */
+export type GetProjectCanvasRequest = Message<"aetherix.v1.GetProjectCanvasRequest"> & {
+  /**
+   * ID or name
+   *
+   * @generated from field: string project = 1;
+   */
+  project: string;
+};
+
+/**
+ * Describes the message aetherix.v1.GetProjectCanvasRequest.
+ * Use `create(GetProjectCanvasRequestSchema)` to create a new message.
+ */
+export const GetProjectCanvasRequestSchema: GenMessage<GetProjectCanvasRequest> = /*@__PURE__*/
+  messageDesc(file_aetherix_v1_project, 5);
+
+/**
+ * @generated from message aetherix.v1.GetProjectCanvasResponse
+ */
+export type GetProjectCanvasResponse = Message<"aetherix.v1.GetProjectCanvasResponse"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: repeated aetherix.v1.CanvasPosition positions = 2;
+   */
+  positions: CanvasPosition[];
+};
+
+/**
+ * Describes the message aetherix.v1.GetProjectCanvasResponse.
+ * Use `create(GetProjectCanvasResponseSchema)` to create a new message.
+ */
+export const GetProjectCanvasResponseSchema: GenMessage<GetProjectCanvasResponse> = /*@__PURE__*/
+  messageDesc(file_aetherix_v1_project, 6);
+
+/**
+ * @generated from message aetherix.v1.UpdateProjectCanvasRequest
+ */
+export type UpdateProjectCanvasRequest = Message<"aetherix.v1.UpdateProjectCanvasRequest"> & {
+  /**
+   * ID or name
+   *
+   * @generated from field: string project = 1;
+   */
+  project: string;
+
+  /**
+   * @generated from field: repeated aetherix.v1.CanvasPosition positions = 2;
+   */
+  positions: CanvasPosition[];
+};
+
+/**
+ * Describes the message aetherix.v1.UpdateProjectCanvasRequest.
+ * Use `create(UpdateProjectCanvasRequestSchema)` to create a new message.
+ */
+export const UpdateProjectCanvasRequestSchema: GenMessage<UpdateProjectCanvasRequest> = /*@__PURE__*/
+  messageDesc(file_aetherix_v1_project, 7);
+
+/**
+ * @generated from message aetherix.v1.UpdateProjectCanvasResponse
+ */
+export type UpdateProjectCanvasResponse = Message<"aetherix.v1.UpdateProjectCanvasResponse"> & {
+  /**
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * @generated from field: repeated aetherix.v1.CanvasPosition positions = 2;
+   */
+  positions: CanvasPosition[];
+};
+
+/**
+ * Describes the message aetherix.v1.UpdateProjectCanvasResponse.
+ * Use `create(UpdateProjectCanvasResponseSchema)` to create a new message.
+ */
+export const UpdateProjectCanvasResponseSchema: GenMessage<UpdateProjectCanvasResponse> = /*@__PURE__*/
+  messageDesc(file_aetherix_v1_project, 8);
+
+/**
  * @generated from message aetherix.v1.ListProjectsRequest
  */
 export type ListProjectsRequest = Message<"aetherix.v1.ListProjectsRequest"> & {
@@ -119,7 +233,7 @@ export type ListProjectsRequest = Message<"aetherix.v1.ListProjectsRequest"> & {
  * Use `create(ListProjectsRequestSchema)` to create a new message.
  */
 export const ListProjectsRequestSchema: GenMessage<ListProjectsRequest> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 4);
+  messageDesc(file_aetherix_v1_project, 9);
 
 /**
  * @generated from message aetherix.v1.ListProjectsResponse
@@ -136,7 +250,7 @@ export type ListProjectsResponse = Message<"aetherix.v1.ListProjectsResponse"> &
  * Use `create(ListProjectsResponseSchema)` to create a new message.
  */
 export const ListProjectsResponseSchema: GenMessage<ListProjectsResponse> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 5);
+  messageDesc(file_aetherix_v1_project, 10);
 
 /**
  * @generated from message aetherix.v1.UpdateProjectRequest
@@ -169,7 +283,7 @@ export type UpdateProjectRequest = Message<"aetherix.v1.UpdateProjectRequest"> &
  * Use `create(UpdateProjectRequestSchema)` to create a new message.
  */
 export const UpdateProjectRequestSchema: GenMessage<UpdateProjectRequest> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 6);
+  messageDesc(file_aetherix_v1_project, 11);
 
 /**
  * @generated from message aetherix.v1.UpdateProjectResponse
@@ -186,7 +300,7 @@ export type UpdateProjectResponse = Message<"aetherix.v1.UpdateProjectResponse">
  * Use `create(UpdateProjectResponseSchema)` to create a new message.
  */
 export const UpdateProjectResponseSchema: GenMessage<UpdateProjectResponse> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 7);
+  messageDesc(file_aetherix_v1_project, 12);
 
 /**
  * @generated from message aetherix.v1.DeleteProjectRequest
@@ -208,7 +322,7 @@ export type DeleteProjectRequest = Message<"aetherix.v1.DeleteProjectRequest"> &
  * Use `create(DeleteProjectRequestSchema)` to create a new message.
  */
 export const DeleteProjectRequestSchema: GenMessage<DeleteProjectRequest> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 8);
+  messageDesc(file_aetherix_v1_project, 13);
 
 /**
  * @generated from message aetherix.v1.DeleteProjectResponse
@@ -221,7 +335,7 @@ export type DeleteProjectResponse = Message<"aetherix.v1.DeleteProjectResponse">
  * Use `create(DeleteProjectResponseSchema)` to create a new message.
  */
 export const DeleteProjectResponseSchema: GenMessage<DeleteProjectResponse> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 9);
+  messageDesc(file_aetherix_v1_project, 14);
 
 /**
  * @generated from message aetherix.v1.CreateEnvironmentRequest
@@ -255,7 +369,7 @@ export type CreateEnvironmentRequest = Message<"aetherix.v1.CreateEnvironmentReq
  * Use `create(CreateEnvironmentRequestSchema)` to create a new message.
  */
 export const CreateEnvironmentRequestSchema: GenMessage<CreateEnvironmentRequest> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 10);
+  messageDesc(file_aetherix_v1_project, 15);
 
 /**
  * @generated from message aetherix.v1.CreateEnvironmentResponse
@@ -272,7 +386,7 @@ export type CreateEnvironmentResponse = Message<"aetherix.v1.CreateEnvironmentRe
  * Use `create(CreateEnvironmentResponseSchema)` to create a new message.
  */
 export const CreateEnvironmentResponseSchema: GenMessage<CreateEnvironmentResponse> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 11);
+  messageDesc(file_aetherix_v1_project, 16);
 
 /**
  * @generated from message aetherix.v1.ListEnvironmentsRequest
@@ -289,7 +403,7 @@ export type ListEnvironmentsRequest = Message<"aetherix.v1.ListEnvironmentsReque
  * Use `create(ListEnvironmentsRequestSchema)` to create a new message.
  */
 export const ListEnvironmentsRequestSchema: GenMessage<ListEnvironmentsRequest> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 12);
+  messageDesc(file_aetherix_v1_project, 17);
 
 /**
  * @generated from message aetherix.v1.ListEnvironmentsResponse
@@ -306,7 +420,7 @@ export type ListEnvironmentsResponse = Message<"aetherix.v1.ListEnvironmentsResp
  * Use `create(ListEnvironmentsResponseSchema)` to create a new message.
  */
 export const ListEnvironmentsResponseSchema: GenMessage<ListEnvironmentsResponse> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 13);
+  messageDesc(file_aetherix_v1_project, 18);
 
 /**
  * @generated from message aetherix.v1.DeleteEnvironmentRequest
@@ -323,7 +437,7 @@ export type DeleteEnvironmentRequest = Message<"aetherix.v1.DeleteEnvironmentReq
  * Use `create(DeleteEnvironmentRequestSchema)` to create a new message.
  */
 export const DeleteEnvironmentRequestSchema: GenMessage<DeleteEnvironmentRequest> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 14);
+  messageDesc(file_aetherix_v1_project, 19);
 
 /**
  * @generated from message aetherix.v1.DeleteEnvironmentResponse
@@ -336,7 +450,7 @@ export type DeleteEnvironmentResponse = Message<"aetherix.v1.DeleteEnvironmentRe
  * Use `create(DeleteEnvironmentResponseSchema)` to create a new message.
  */
 export const DeleteEnvironmentResponseSchema: GenMessage<DeleteEnvironmentResponse> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 15);
+  messageDesc(file_aetherix_v1_project, 20);
 
 /**
  * @generated from message aetherix.v1.ListVariablesRequest
@@ -360,7 +474,7 @@ export type ListVariablesRequest = Message<"aetherix.v1.ListVariablesRequest"> &
  * Use `create(ListVariablesRequestSchema)` to create a new message.
  */
 export const ListVariablesRequestSchema: GenMessage<ListVariablesRequest> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 16);
+  messageDesc(file_aetherix_v1_project, 21);
 
 /**
  * @generated from message aetherix.v1.ListVariablesResponse
@@ -377,7 +491,7 @@ export type ListVariablesResponse = Message<"aetherix.v1.ListVariablesResponse">
  * Use `create(ListVariablesResponseSchema)` to create a new message.
  */
 export const ListVariablesResponseSchema: GenMessage<ListVariablesResponse> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 17);
+  messageDesc(file_aetherix_v1_project, 22);
 
 /**
  * @generated from message aetherix.v1.SetVariablesRequest
@@ -411,7 +525,7 @@ export type SetVariablesRequest = Message<"aetherix.v1.SetVariablesRequest"> & {
  * Use `create(SetVariablesRequestSchema)` to create a new message.
  */
 export const SetVariablesRequestSchema: GenMessage<SetVariablesRequest> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 18);
+  messageDesc(file_aetherix_v1_project, 23);
 
 /**
  * @generated from message aetherix.v1.SetVariablesResponse
@@ -428,7 +542,7 @@ export type SetVariablesResponse = Message<"aetherix.v1.SetVariablesResponse"> &
  * Use `create(SetVariablesResponseSchema)` to create a new message.
  */
 export const SetVariablesResponseSchema: GenMessage<SetVariablesResponse> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 19);
+  messageDesc(file_aetherix_v1_project, 24);
 
 /**
  * @generated from message aetherix.v1.DeleteVariableRequest
@@ -455,7 +569,7 @@ export type DeleteVariableRequest = Message<"aetherix.v1.DeleteVariableRequest">
  * Use `create(DeleteVariableRequestSchema)` to create a new message.
  */
 export const DeleteVariableRequestSchema: GenMessage<DeleteVariableRequest> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 20);
+  messageDesc(file_aetherix_v1_project, 25);
 
 /**
  * @generated from message aetherix.v1.DeleteVariableResponse
@@ -468,7 +582,7 @@ export type DeleteVariableResponse = Message<"aetherix.v1.DeleteVariableResponse
  * Use `create(DeleteVariableResponseSchema)` to create a new message.
  */
 export const DeleteVariableResponseSchema: GenMessage<DeleteVariableResponse> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 21);
+  messageDesc(file_aetherix_v1_project, 26);
 
 /**
  * @generated from message aetherix.v1.RevealSecretVariableRequest
@@ -502,7 +616,7 @@ export type RevealSecretVariableRequest = Message<"aetherix.v1.RevealSecretVaria
  * Use `create(RevealSecretVariableRequestSchema)` to create a new message.
  */
 export const RevealSecretVariableRequestSchema: GenMessage<RevealSecretVariableRequest> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 22);
+  messageDesc(file_aetherix_v1_project, 27);
 
 /**
  * @generated from message aetherix.v1.RevealSecretVariableResponse
@@ -524,7 +638,7 @@ export type RevealSecretVariableResponse = Message<"aetherix.v1.RevealSecretVari
  * Use `create(RevealSecretVariableResponseSchema)` to create a new message.
  */
 export const RevealSecretVariableResponseSchema: GenMessage<RevealSecretVariableResponse> = /*@__PURE__*/
-  messageDesc(file_aetherix_v1_project, 23);
+  messageDesc(file_aetherix_v1_project, 28);
 
 /**
  * @generated from service aetherix.v1.ProjectService
@@ -569,6 +683,24 @@ export const ProjectService: GenService<{
     methodKind: "unary";
     input: typeof DeleteProjectRequestSchema;
     output: typeof DeleteProjectResponseSchema;
+  },
+  /**
+   * Shared canvas layout (service positions) for the project.
+   *
+   * @generated from rpc aetherix.v1.ProjectService.GetProjectCanvas
+   */
+  getProjectCanvas: {
+    methodKind: "unary";
+    input: typeof GetProjectCanvasRequestSchema;
+    output: typeof GetProjectCanvasResponseSchema;
+  },
+  /**
+   * @generated from rpc aetherix.v1.ProjectService.UpdateProjectCanvas
+   */
+  updateProjectCanvas: {
+    methodKind: "unary";
+    input: typeof UpdateProjectCanvasRequestSchema;
+    output: typeof UpdateProjectCanvasResponseSchema;
   },
   /**
    * @generated from rpc aetherix.v1.ProjectService.CreateEnvironment

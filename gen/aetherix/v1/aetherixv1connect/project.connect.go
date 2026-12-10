@@ -50,6 +50,12 @@ const (
 	// ProjectServiceDeleteProjectProcedure is the fully-qualified name of the ProjectService's
 	// DeleteProject RPC.
 	ProjectServiceDeleteProjectProcedure = "/aetherix.v1.ProjectService/DeleteProject"
+	// ProjectServiceGetProjectCanvasProcedure is the fully-qualified name of the ProjectService's
+	// GetProjectCanvas RPC.
+	ProjectServiceGetProjectCanvasProcedure = "/aetherix.v1.ProjectService/GetProjectCanvas"
+	// ProjectServiceUpdateProjectCanvasProcedure is the fully-qualified name of the ProjectService's
+	// UpdateProjectCanvas RPC.
+	ProjectServiceUpdateProjectCanvasProcedure = "/aetherix.v1.ProjectService/UpdateProjectCanvas"
 	// ProjectServiceCreateEnvironmentProcedure is the fully-qualified name of the ProjectService's
 	// CreateEnvironment RPC.
 	ProjectServiceCreateEnvironmentProcedure = "/aetherix.v1.ProjectService/CreateEnvironment"
@@ -80,6 +86,9 @@ type ProjectServiceClient interface {
 	ListProjects(context.Context, *connect.Request[v1.ListProjectsRequest]) (*connect.Response[v1.ListProjectsResponse], error)
 	UpdateProject(context.Context, *connect.Request[v1.UpdateProjectRequest]) (*connect.Response[v1.UpdateProjectResponse], error)
 	DeleteProject(context.Context, *connect.Request[v1.DeleteProjectRequest]) (*connect.Response[v1.DeleteProjectResponse], error)
+	// Shared canvas layout (service positions) for the project.
+	GetProjectCanvas(context.Context, *connect.Request[v1.GetProjectCanvasRequest]) (*connect.Response[v1.GetProjectCanvasResponse], error)
+	UpdateProjectCanvas(context.Context, *connect.Request[v1.UpdateProjectCanvasRequest]) (*connect.Response[v1.UpdateProjectCanvasResponse], error)
 	CreateEnvironment(context.Context, *connect.Request[v1.CreateEnvironmentRequest]) (*connect.Response[v1.CreateEnvironmentResponse], error)
 	ListEnvironments(context.Context, *connect.Request[v1.ListEnvironmentsRequest]) (*connect.Response[v1.ListEnvironmentsResponse], error)
 	DeleteEnvironment(context.Context, *connect.Request[v1.DeleteEnvironmentRequest]) (*connect.Response[v1.DeleteEnvironmentResponse], error)
@@ -135,6 +144,18 @@ func NewProjectServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithSchema(projectServiceMethods.ByName("DeleteProject")),
 			connect.WithClientOptions(opts...),
 		),
+		getProjectCanvas: connect.NewClient[v1.GetProjectCanvasRequest, v1.GetProjectCanvasResponse](
+			httpClient,
+			baseURL+ProjectServiceGetProjectCanvasProcedure,
+			connect.WithSchema(projectServiceMethods.ByName("GetProjectCanvas")),
+			connect.WithClientOptions(opts...),
+		),
+		updateProjectCanvas: connect.NewClient[v1.UpdateProjectCanvasRequest, v1.UpdateProjectCanvasResponse](
+			httpClient,
+			baseURL+ProjectServiceUpdateProjectCanvasProcedure,
+			connect.WithSchema(projectServiceMethods.ByName("UpdateProjectCanvas")),
+			connect.WithClientOptions(opts...),
+		),
 		createEnvironment: connect.NewClient[v1.CreateEnvironmentRequest, v1.CreateEnvironmentResponse](
 			httpClient,
 			baseURL+ProjectServiceCreateEnvironmentProcedure,
@@ -187,6 +208,8 @@ type projectServiceClient struct {
 	listProjects         *connect.Client[v1.ListProjectsRequest, v1.ListProjectsResponse]
 	updateProject        *connect.Client[v1.UpdateProjectRequest, v1.UpdateProjectResponse]
 	deleteProject        *connect.Client[v1.DeleteProjectRequest, v1.DeleteProjectResponse]
+	getProjectCanvas     *connect.Client[v1.GetProjectCanvasRequest, v1.GetProjectCanvasResponse]
+	updateProjectCanvas  *connect.Client[v1.UpdateProjectCanvasRequest, v1.UpdateProjectCanvasResponse]
 	createEnvironment    *connect.Client[v1.CreateEnvironmentRequest, v1.CreateEnvironmentResponse]
 	listEnvironments     *connect.Client[v1.ListEnvironmentsRequest, v1.ListEnvironmentsResponse]
 	deleteEnvironment    *connect.Client[v1.DeleteEnvironmentRequest, v1.DeleteEnvironmentResponse]
@@ -219,6 +242,16 @@ func (c *projectServiceClient) UpdateProject(ctx context.Context, req *connect.R
 // DeleteProject calls aetherix.v1.ProjectService.DeleteProject.
 func (c *projectServiceClient) DeleteProject(ctx context.Context, req *connect.Request[v1.DeleteProjectRequest]) (*connect.Response[v1.DeleteProjectResponse], error) {
 	return c.deleteProject.CallUnary(ctx, req)
+}
+
+// GetProjectCanvas calls aetherix.v1.ProjectService.GetProjectCanvas.
+func (c *projectServiceClient) GetProjectCanvas(ctx context.Context, req *connect.Request[v1.GetProjectCanvasRequest]) (*connect.Response[v1.GetProjectCanvasResponse], error) {
+	return c.getProjectCanvas.CallUnary(ctx, req)
+}
+
+// UpdateProjectCanvas calls aetherix.v1.ProjectService.UpdateProjectCanvas.
+func (c *projectServiceClient) UpdateProjectCanvas(ctx context.Context, req *connect.Request[v1.UpdateProjectCanvasRequest]) (*connect.Response[v1.UpdateProjectCanvasResponse], error) {
+	return c.updateProjectCanvas.CallUnary(ctx, req)
 }
 
 // CreateEnvironment calls aetherix.v1.ProjectService.CreateEnvironment.
@@ -263,6 +296,9 @@ type ProjectServiceHandler interface {
 	ListProjects(context.Context, *connect.Request[v1.ListProjectsRequest]) (*connect.Response[v1.ListProjectsResponse], error)
 	UpdateProject(context.Context, *connect.Request[v1.UpdateProjectRequest]) (*connect.Response[v1.UpdateProjectResponse], error)
 	DeleteProject(context.Context, *connect.Request[v1.DeleteProjectRequest]) (*connect.Response[v1.DeleteProjectResponse], error)
+	// Shared canvas layout (service positions) for the project.
+	GetProjectCanvas(context.Context, *connect.Request[v1.GetProjectCanvasRequest]) (*connect.Response[v1.GetProjectCanvasResponse], error)
+	UpdateProjectCanvas(context.Context, *connect.Request[v1.UpdateProjectCanvasRequest]) (*connect.Response[v1.UpdateProjectCanvasResponse], error)
 	CreateEnvironment(context.Context, *connect.Request[v1.CreateEnvironmentRequest]) (*connect.Response[v1.CreateEnvironmentResponse], error)
 	ListEnvironments(context.Context, *connect.Request[v1.ListEnvironmentsRequest]) (*connect.Response[v1.ListEnvironmentsResponse], error)
 	DeleteEnvironment(context.Context, *connect.Request[v1.DeleteEnvironmentRequest]) (*connect.Response[v1.DeleteEnvironmentResponse], error)
@@ -312,6 +348,18 @@ func NewProjectServiceHandler(svc ProjectServiceHandler, opts ...connect.Handler
 		ProjectServiceDeleteProjectProcedure,
 		svc.DeleteProject,
 		connect.WithSchema(projectServiceMethods.ByName("DeleteProject")),
+		connect.WithHandlerOptions(opts...),
+	)
+	projectServiceGetProjectCanvasHandler := connect.NewUnaryHandler(
+		ProjectServiceGetProjectCanvasProcedure,
+		svc.GetProjectCanvas,
+		connect.WithSchema(projectServiceMethods.ByName("GetProjectCanvas")),
+		connect.WithHandlerOptions(opts...),
+	)
+	projectServiceUpdateProjectCanvasHandler := connect.NewUnaryHandler(
+		ProjectServiceUpdateProjectCanvasProcedure,
+		svc.UpdateProjectCanvas,
+		connect.WithSchema(projectServiceMethods.ByName("UpdateProjectCanvas")),
 		connect.WithHandlerOptions(opts...),
 	)
 	projectServiceCreateEnvironmentHandler := connect.NewUnaryHandler(
@@ -368,6 +416,10 @@ func NewProjectServiceHandler(svc ProjectServiceHandler, opts ...connect.Handler
 			projectServiceUpdateProjectHandler.ServeHTTP(w, r)
 		case ProjectServiceDeleteProjectProcedure:
 			projectServiceDeleteProjectHandler.ServeHTTP(w, r)
+		case ProjectServiceGetProjectCanvasProcedure:
+			projectServiceGetProjectCanvasHandler.ServeHTTP(w, r)
+		case ProjectServiceUpdateProjectCanvasProcedure:
+			projectServiceUpdateProjectCanvasHandler.ServeHTTP(w, r)
 		case ProjectServiceCreateEnvironmentProcedure:
 			projectServiceCreateEnvironmentHandler.ServeHTTP(w, r)
 		case ProjectServiceListEnvironmentsProcedure:
@@ -409,6 +461,14 @@ func (UnimplementedProjectServiceHandler) UpdateProject(context.Context, *connec
 
 func (UnimplementedProjectServiceHandler) DeleteProject(context.Context, *connect.Request[v1.DeleteProjectRequest]) (*connect.Response[v1.DeleteProjectResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("aetherix.v1.ProjectService.DeleteProject is not implemented"))
+}
+
+func (UnimplementedProjectServiceHandler) GetProjectCanvas(context.Context, *connect.Request[v1.GetProjectCanvasRequest]) (*connect.Response[v1.GetProjectCanvasResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("aetherix.v1.ProjectService.GetProjectCanvas is not implemented"))
+}
+
+func (UnimplementedProjectServiceHandler) UpdateProjectCanvas(context.Context, *connect.Request[v1.UpdateProjectCanvasRequest]) (*connect.Response[v1.UpdateProjectCanvasResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("aetherix.v1.ProjectService.UpdateProjectCanvas is not implemented"))
 }
 
 func (UnimplementedProjectServiceHandler) CreateEnvironment(context.Context, *connect.Request[v1.CreateEnvironmentRequest]) (*connect.Response[v1.CreateEnvironmentResponse], error) {

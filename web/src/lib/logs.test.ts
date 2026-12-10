@@ -38,7 +38,8 @@ describe('formatLogTime', () => {
 
 describe('formatLogLine', () => {
   it('prefixes the line with its timestamp for build log panes', () => {
-    const at = new Date(2026, 11, 9, 10, 20, 30, 456)
+    const at = new Date()
+    at.setHours(10, 20, 30, 456)
     expect(formatLogLine({ time: timestampFromDate(at), line: '#1 load build definition' })).toMatch(
       /^\d{2}:\d{2}:\d{2}\.\d{3} #1 load build definition$/,
     )

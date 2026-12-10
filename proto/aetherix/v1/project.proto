@@ -11,6 +11,9 @@ service ProjectService {
   rpc ListProjects(ListProjectsRequest) returns (ListProjectsResponse);
   rpc UpdateProject(UpdateProjectRequest) returns (UpdateProjectResponse);
   rpc DeleteProject(DeleteProjectRequest) returns (DeleteProjectResponse);
+  // Shared canvas layout (service positions) for the project.
+  rpc GetProjectCanvas(GetProjectCanvasRequest) returns (GetProjectCanvasResponse);
+  rpc UpdateProjectCanvas(UpdateProjectCanvasRequest) returns (UpdateProjectCanvasResponse);
 
   rpc CreateEnvironment(CreateEnvironmentRequest) returns (CreateEnvironmentResponse);
   rpc ListEnvironments(ListEnvironmentsRequest) returns (ListEnvironmentsResponse);
@@ -44,6 +47,29 @@ message GetProjectResponse {
   Project project = 1;
   repeated Environment environments = 2;
   repeated Service services = 3;
+}
+
+message CanvasPosition {
+  string service_id = 1;
+  double x = 2;
+  double y = 3;
+}
+
+message GetProjectCanvasRequest {
+  string project = 1;  // ID or name
+}
+message GetProjectCanvasResponse {
+  string project_id = 1;
+  repeated CanvasPosition positions = 2;
+}
+
+message UpdateProjectCanvasRequest {
+  string project = 1;  // ID or name
+  repeated CanvasPosition positions = 2;
+}
+message UpdateProjectCanvasResponse {
+  string project_id = 1;
+  repeated CanvasPosition positions = 2;
 }
 
 message ListProjectsRequest {}

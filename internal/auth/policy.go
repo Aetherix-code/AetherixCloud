@@ -48,23 +48,25 @@ var self = map[string]bool{
 // explicit overrides; everything else follows the method-name rule below.
 var explicit = map[string]Level{
 	// cluster / machines: operator actions
-	"ClusterService/UpdateCluster":     LevelAdmin,
-	"ClusterService/Backup":            LevelAdmin, // dumps every table, including secrets
-	"ClusterService/Restore":           LevelAdmin, // replaces cluster state
+	"ClusterService/UpdateCluster": LevelAdmin,
+	"ClusterService/Backup":        LevelAdmin, // dumps every table, including secrets
+	"ClusterService/Restore":       LevelAdmin, // replaces cluster state
 	"ClusterService/StartUpgrade":  LevelAdmin,
 	"ClusterService/CancelUpgrade": LevelAdmin,
 	// Read-only GitHub latest lookup (used by the sidebar update indicator).
-	"ClusterService/CheckUpdates": LevelRead,
-	"MachineService/CreateJoinToken":   LevelAdmin,
-	"MachineService/UpdateMachine":     LevelAdmin,
-	"MachineService/CordonMachine":     LevelAdmin,
-	"MachineService/DrainMachine":      LevelAdmin,
-	"MachineService/RemoveMachine":     LevelAdmin,
-	"MachineService/ReportHeartbeat":   LevelAdmin,
-	"MachineService/HostExec":          LevelAdmin, // host shell / PTY
-	"ProjectService/DeleteProject":     LevelAdmin,
-	"ProjectService/DeleteEnvironment": LevelAdmin,
-	"ServiceService/DeleteService":     LevelAdmin,
+	"ClusterService/CheckUpdates":        LevelRead,
+	"MachineService/CreateJoinToken":     LevelAdmin,
+	"MachineService/UpdateMachine":       LevelAdmin,
+	"MachineService/CordonMachine":       LevelAdmin,
+	"MachineService/DrainMachine":        LevelAdmin,
+	"MachineService/RemoveMachine":       LevelAdmin,
+	"MachineService/ReportHeartbeat":     LevelAdmin,
+	"MachineService/HostExec":            LevelAdmin, // host shell / PTY
+	"ProjectService/DeleteProject":       LevelAdmin,
+	"ProjectService/DeleteEnvironment":   LevelAdmin,
+	"ProjectService/GetProjectCanvas":    LevelRead,
+	"ProjectService/UpdateProjectCanvas": LevelDeploy,
+	"ServiceService/DeleteService":       LevelAdmin,
 	// users & audit
 	"AuthService/CreateUser":   LevelAdmin,
 	"AuthService/ListUsers":    LevelAdmin,

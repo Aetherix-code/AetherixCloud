@@ -108,7 +108,11 @@ func (i *Interceptor) authorize(ctx context.Context, procedure string, h http.He
 
 func (i *Interceptor) audit(d *decision, procedure string, msg proto.Message, err error) {
 	// Reads, self-service and MCP-originated calls (the MCP layer writes
-	// tool-level entries itself) are not audited here.
+	// tool-level entries itself) are not audited here. Canvas layout updates
+	// are UI state and would otherwise produce an entry for every drag.
+	if procedure == "ProjectService/UpdateProjectCanvas" {
+		return
+	}
 	if d.p == nil || d.rule.Access != AccessLevel || d.rule.Level < LevelDeploy || d.internal {
 		return
 	}

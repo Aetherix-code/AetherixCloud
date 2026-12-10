@@ -28,6 +28,7 @@ const (
 	TableEvents              = "events"
 	TableAuditLog            = "audit_log"
 	TableSettings            = "settings"
+	TableCanvasLayouts       = "canvas_layouts"
 )
 
 // TableDef describes a table: its denormalised index columns.
@@ -60,6 +61,7 @@ var Tables = []TableDef{
 	{TableEvents, []string{"type"}},
 	{TableAuditLog, []string{"actor"}},
 	{TableSettings, nil},
+	{TableCanvasLayouts, nil},
 }
 
 // Migration is one versioned schema step.
@@ -72,7 +74,16 @@ type Migration struct {
 // Migrations returns the ordered migration list. Append new migrations; never
 // edit existing ones (Corrosion schema files are generated from the same SQL).
 func Migrations() []Migration {
-	return []Migration{{Version: 1, Name: "initial", SQL: initialSQL()}}
+	return []Migration{
+		{Version: 1, Name: "initial", SQL: initialSQL()},
+		{Version: 2, Name: "canvas_layouts", SQL: []string{
+			`CREATE TABLE IF NOT EXISTS canvas_layouts (
+  id TEXT NOT NULL PRIMARY KEY,
+  data TEXT NOT NULL DEFAULT '',
+  updated_at INTEGER NOT NULL DEFAULT 0
+);`,
+		}},
+	}
 }
 
 func tableDef(name string) (TableDef, bool) {

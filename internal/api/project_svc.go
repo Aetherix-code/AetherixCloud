@@ -96,6 +96,7 @@ func (s *projectSvc) DeleteProject(ctx context.Context, req *connect.Request[v1.
 	for _, e := range envs {
 		_ = s.deleteEnv(ctx, e.Id)
 	}
+	_ = s.Store.Delete(ctx, store.TableCanvasLayouts, p.Id)
 	if err := s.Store.Delete(ctx, store.TableProjects, p.Id); err != nil {
 		return nil, internalErr(err)
 	}

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { create } from '@bufbuild/protobuf'
 import { useQueryClient } from '@tanstack/react-query'
 import { Background, BackgroundVariant, Controls, Handle, MarkerType, Position, ReactFlow, useEdgesState, useNodesState, type Connection, type Edge, type Node, type NodeProps } from '@xyflow/react'
 import { Box, Container, GitBranch, Globe, Moon } from 'lucide-react'
@@ -8,12 +9,13 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog'
 import { Field, Input, Select } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
-import { api, errMessage } from '@/lib/api'
-import { keys } from '@/lib/queries'
+import { api, errMessage, isUnimplemented } from '@/lib/api'
+import { keys, useProjectCanvas } from '@/lib/queries'
 import { Dot } from '@/lib/status'
 import type { Tone } from '@/components/ui/badge'
 import { layoutServices, resolveCanvasPositions } from '@/lib/layout'
 import type { RefEdge } from '@/lib/refs'
+import { CanvasPositionSchema, GetProjectCanvasResponseSchema } from '@/gen/aetherix/v1/project_pb'
 import { cn } from '@/lib/utils'
 
 export interface ServiceNodeData extends Record<string, unknown> {
@@ -82,6 +84,13 @@ export function ProjectCanvas({ projectId, environmentId, services, replicas, do
   onSelect: (id?: string) => void
 }) {
   const qc = useQueryClient()
+  const canvasQ = useProjectCanvas(projectId)
+  const dragging = useRef(false)
+  const serverPositions = useMemo(() => {
+    const out: Record<string, { x: number; y: number }> = {}
+    for (const p of canvasQ.data?.positions ?? []) out[p.serviceId] = { x: p.x, y: p.y }
+    return out
+  }, [canvasQ.data])
 
   const [nodes, setNodes, onNodesChange] = useNodesState<ServiceNode>([])
   const [rfEdges, setEdges] = useEdgesState<Edge>([])
@@ -91,12 +100,16 @@ export function ProjectCanvas({ projectId, environmentId, services, replicas, do
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
+    if (dragging.current) return
     const auto = layoutServices(services.map((s) => s.name), edges)
-    let saved: Record<string, { x: number; y: number }> = {}
-    try {
-      saved = JSON.parse(localStorage.getItem(posKey(projectId)) ?? '{}')
-    } catch {
-      /* ignore corrupt layout */
+    let saved: Record<string, { x: number; y: number }> = serverPositions
+    // Older clusters or a failed layout request fall back to the browser cache.
+    if (!Object.keys(saved).length) {
+      try {
+        saved = JSON.parse(localStorage.getItem(posKey(projectId)) ?? '{}')
+      } catch {
+        /* ignore corrupt layout */
+      }
     }
     const { positions, added } = resolveCanvasPositions(services, auto, saved)
     if (Object.keys(added).length) {
@@ -114,7 +127,30 @@ export function ProjectCanvas({ projectId, environmentId, services, replicas, do
         data: { service: s, replicas: replicas.filter((r) => r.serviceId === s.id), domain: domains.find((d) => d.serviceId === s.id && !d.generated) ?? domains.find((d) => d.serviceId === s.id), selected: s.id === selected },
       })),
     )
-  }, [services, replicas, domains, selected, edges, projectId, setNodes])
+  }, [services, replicas, domains, selected, edges, projectId, setNodes, serverPositions])
+
+  const persist = useCallback(
+    (_: unknown, node: Node) => {
+      const next: Record<string, { x: number; y: number }> = Object.fromEntries(
+        nodes.map((n) => [n.id, n.id === node.id ? node.position : n.position]),
+      )
+      try {
+        localStorage.setItem(posKey(projectId), JSON.stringify(next))
+      } catch {
+        /* storage unavailable */
+      }
+      const list = Object.entries(next).map(([serviceId, p]) =>
+        create(CanvasPositionSchema, { serviceId, x: p.x, y: p.y }))
+      // Optimistic cache keeps polls/re-renders from snapping the node back while
+      // the write is in flight.
+      qc.setQueryData(keys.canvas(projectId), create(GetProjectCanvasResponseSchema, { projectId, positions: list }))
+      void api.projects.updateProjectCanvas({ project: projectId, positions: list }).catch((e) => {
+        if (!isUnimplemented(e)) toast.error(errMessage(e))
+      })
+      dragging.current = false
+    },
+    [nodes, projectId, qc],
+  )
 
   useEffect(() => {
     const byName = new Map(services.map((s) => [s.name, s.id]))
@@ -131,19 +167,6 @@ export function ProjectCanvas({ projectId, environmentId, services, replicas, do
       })),
     )
   }, [edges, services, setEdges])
-
-  const persist = useCallback(
-    (_: unknown, node: Node) => {
-      try {
-        const cur = JSON.parse(localStorage.getItem(posKey(projectId)) ?? '{}')
-        cur[node.id] = node.position
-        localStorage.setItem(posKey(projectId), JSON.stringify(cur))
-      } catch {
-        /* storage unavailable */
-      }
-    },
-    [projectId],
-  )
 
   const onConnect = useCallback((conn: Connection) => {
     if (!conn.source || !conn.target || conn.source === conn.target) return
@@ -190,6 +213,7 @@ export function ProjectCanvas({ projectId, environmentId, services, replicas, do
         nodeTypes={nodeTypes}
         onNodesChange={onNodesChange}
         onConnect={onConnect}
+        onNodeDragStart={() => { dragging.current = true }}
         onNodeClick={(_, n) => onSelect(n.id)}
         onPaneClick={() => onSelect(undefined)}
         onNodeDragStop={persist}

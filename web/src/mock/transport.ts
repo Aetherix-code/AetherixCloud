@@ -100,6 +100,7 @@ const APP_LINES = [
 
 export function createMockTransport(): Transport {
   const db: MockDB = seed()
+  const canvasLayouts = new Map<string, { serviceId: string; x: number; y: number }[]>()
   // Sleep is opt-in per service. Seed the (disabled) policy so the settings UI
   // always has a concrete policy object to edit, like the real API does after
   // NormalizeSpec.
@@ -461,7 +462,18 @@ export function createMockTransport(): Transport {
         const p = proj(r.project)
         db.projects = db.projects.filter((x) => x !== p)
         db.services = db.services.filter((s) => s.projectId !== p.id)
+        canvasLayouts.delete(p.id)
         return {}
+      },
+      getProjectCanvas: (r) => {
+        const p = proj(r.project)
+        return { projectId: p.id, positions: canvasLayouts.get(p.id) ?? [] }
+      },
+      updateProjectCanvas: (r) => {
+        const p = proj(r.project)
+        const positions = r.positions.map((x) => ({ serviceId: x.serviceId, x: x.x, y: x.y }))
+        canvasLayouts.set(p.id, positions)
+        return { projectId: p.id, positions }
       },
       createEnvironment: (r) => {
         const e = create(EnvironmentSchema, { id: nid('env'), projectId: proj(r.project).id, name: r.name, ephemeral: r.ephemeral, createdAt: timestampNow() })

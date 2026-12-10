@@ -62,7 +62,7 @@ flowchart LR
 
 ## Dashboard
 
-Light and dark themes, live cluster health and fleet monitoring, timestamped service logs with 30-day history and search, build output, deploy and rollback controls — all served by the daemon itself, embedded in the binary.
+Light and dark themes, shared canvas layouts, live cluster health and fleet monitoring, timestamped service logs with 30-day history and search, build output, deploy and rollback controls — all served by the daemon itself, embedded in the binary.
 
 <table>
   <tr>
