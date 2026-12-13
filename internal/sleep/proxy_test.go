@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"testing"
 	"time"
 
@@ -67,4 +68,31 @@ func TestProxyForwardsAndWakes(t *testing.T) {
 	require.Equal(t, http.StatusServiceUnavailable, sw.Code)
 	require.Contains(t, sw.Body.String(), "This service is stopped.")
 	_ = time.Second
+}
+
+func TestReadyIPSkipsUnreachableReplica(t *testing.T) {
+	up := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	defer up.Close()
+	u, _ := url.Parse(up.URL)
+	host, port, _ := net.SplitHostPort(u.Host)
+
+	ctx := context.Background()
+	st := store.NewMemory()
+	svc := &v1.Service{Id: "s1", Name: "web", ActiveDeploymentId: "d1",
+		Spec: &v1.ServiceSpec{Replicas: 2, Sleep: &v1.SleepPolicy{Enabled: true}}}
+	require.NoError(t, store.PutService(ctx, st, svc))
+	for i, ip := range []string{"127.0.0.2", host} {
+		require.NoError(t, store.PutReplica(ctx, st, &v1.Replica{Id: fmt.Sprintf("r%d", i), ServiceId: "s1", DeploymentId: "d1",
+			MachineId: "m1", ContainerIp: ip, State: v1.ReplicaState_REPLICA_STATE_RUNNING, DesiredRunning: true}))
+	}
+	p := &Proxy{Store: st, Token: "tok"}
+	p.init()
+	got, ok := p.readyIP(ctx, svc, mustAtoi(port), true)
+	require.True(t, ok)
+	require.Equal(t, host, got)
+}
+
+func mustAtoi(s string) int {
+	n, _ := strconv.Atoi(s)
+	return n
 }

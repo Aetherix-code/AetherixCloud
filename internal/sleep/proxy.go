@@ -47,6 +47,7 @@ type Proxy struct {
 	active    map[string]int
 	lastTouch map[string]time.Time
 	rr        map[string]uint64
+	ready     map[string]readyEntry
 	transport *http.Transport
 }
 
@@ -57,6 +58,13 @@ func (p *Proxy) log() *slog.Logger {
 	return slog.Default()
 }
 
+type readyEntry struct {
+	ip string
+	at time.Time
+}
+
+const readyTTL = 2 * time.Second
+
 func (p *Proxy) init() {
 	if p.Addr == "" {
 		p.Addr = DefaultAddr
@@ -65,6 +73,7 @@ func (p *Proxy) init() {
 		p.active = map[string]int{}
 		p.lastTouch = map[string]time.Time{}
 		p.rr = map[string]uint64{}
+		p.ready = map[string]readyEntry{}
 	}
 	if p.transport == nil {
 		p.transport = http.DefaultTransport.(*http.Transport).Clone()
@@ -120,7 +129,7 @@ func (p *Proxy) serve(w http.ResponseWriter, r *http.Request) {
 	defer p.end(serviceID)
 	p.touch(serviceID, false)
 
-	ip, err := p.ensureAwake(r.Context(), svc, serviceID)
+	ip, err := p.ensureAwake(r.Context(), svc, serviceID, port)
 	if err != nil {
 		switch {
 		case errors.Is(err, errStopped):
@@ -145,8 +154,10 @@ func (p *Proxy) serve(w http.ResponseWriter, r *http.Request) {
 			pr.Out.Header.Del(HeaderToken)
 		},
 		ErrorHandler: func(w http.ResponseWriter, _ *http.Request, err error) {
+			p.invalidateReady(serviceID, port)
 			p.log().Warn("sleep proxy upstream failed", "service", serviceID, "err", err)
-			http.Error(w, "upstream unavailable", http.StatusBadGateway)
+			w.Header().Set("Retry-After", "2")
+			http.Error(w, "The app is starting. Retry shortly.", http.StatusServiceUnavailable)
 		},
 	}
 	rp.ServeHTTP(w, r)
@@ -208,7 +219,7 @@ func (p *Proxy) persistActive() {
 	}
 }
 
-func (p *Proxy) ensureAwake(ctx context.Context, svc *v1.Service, serviceID string) (string, error) {
+func (p *Proxy) ensureAwake(ctx context.Context, svc *v1.Service, serviceID string, port int) (string, error) {
 	wasSleeping := Sleeping(svc)
 	if wasSleeping {
 		SetSleeping(svc, false, time.Now(), "Woken by request")
@@ -221,7 +232,7 @@ func (p *Proxy) ensureAwake(ctx context.Context, svc *v1.Service, serviceID stri
 		}
 		p.log().Info("service waking", "service", svc.Name)
 	}
-	if ip, ok := p.upstream(ctx, svc); ok {
+	if ip, ok := p.readyIP(ctx, svc, port, wasSleeping); ok {
 		return ip, nil
 	}
 	if !wasSleeping && svc.Spec.GetReplicas() == 0 {
@@ -242,31 +253,80 @@ func (p *Proxy) ensureAwake(ctx context.Context, svc *v1.Service, serviceID stri
 			if err != nil {
 				continue
 			}
-			if ip, ok := p.upstream(ctx, cur); ok {
+			if ip, ok := p.readyIP(ctx, cur, port, false); ok {
 				return ip, nil
 			}
 		}
 	}
 }
 
-func (p *Proxy) upstream(ctx context.Context, svc *v1.Service) (string, bool) {
+// readyIP returns a replica IP that is running, on an up machine, and currently
+// accepting connections on the app port. Replica state alone can lead the proxy
+// to a container that is still starting (or has just restarted), which surfaced
+// as a transient "upstream unavailable".
+func (p *Proxy) readyIP(ctx context.Context, svc *v1.Service, port int, force bool) (string, bool) {
+	ips := p.upstreams(ctx, svc)
+	if len(ips) == 0 {
+		return "", false
+	}
+	key := svc.Id + ":" + strconv.Itoa(port)
+	now := time.Now()
+	if !force {
+		p.mu.Lock()
+		cached, ok := p.ready[key]
+		p.mu.Unlock()
+		if ok && now.Sub(cached.at) < readyTTL {
+			for _, ip := range ips {
+				if ip == cached.ip {
+					return ip, true
+				}
+			}
+		}
+	}
+	p.mu.Lock()
+	start := p.rr[svc.Id]
+	p.rr[svc.Id] = start + 1
+	p.mu.Unlock()
+	for i := range ips {
+		ip := ips[(start+uint64(i))%uint64(len(ips))]
+		d := net.Dialer{Timeout: 1500 * time.Millisecond}
+		conn, err := d.DialContext(ctx, "tcp", net.JoinHostPort(ip, strconv.Itoa(port)))
+		if err == nil {
+			_ = conn.Close()
+			p.mu.Lock()
+			p.ready[key] = readyEntry{ip: ip, at: now}
+			p.mu.Unlock()
+			return ip, true
+		}
+	}
+	return "", false
+}
+
+func (p *Proxy) invalidateReady(serviceID string, port int) {
+	p.mu.Lock()
+	delete(p.ready, serviceID+":"+strconv.Itoa(port))
+	p.mu.Unlock()
+}
+
+func (p *Proxy) upstreams(ctx context.Context, svc *v1.Service) []string {
 	reps, err := store.ListReplicas(ctx, p.Store, map[string]string{"service_id": svc.Id})
 	if err != nil {
-		return "", false
+		return nil
+	}
+	machines, _ := store.ListMachines(ctx, p.Store)
+	down := map[string]bool{}
+	for _, m := range machines {
+		if m.State == v1.MachineState_MACHINE_STATE_DOWN {
+			down[m.Id] = true
+		}
 	}
 	var ips []string
 	for _, r := range reps {
 		if r.DesiredRunning && r.State == v1.ReplicaState_REPLICA_STATE_RUNNING &&
-			r.ContainerIp != "" && (svc.ActiveDeploymentId == "" || r.DeploymentId == svc.ActiveDeploymentId) {
+			r.ContainerIp != "" && !down[r.MachineId] &&
+			(svc.ActiveDeploymentId == "" || r.DeploymentId == svc.ActiveDeploymentId) {
 			ips = append(ips, r.ContainerIp)
 		}
 	}
-	if len(ips) == 0 {
-		return "", false
-	}
-	p.mu.Lock()
-	n := p.rr[svc.Id]
-	p.rr[svc.Id] = n + 1
-	p.mu.Unlock()
-	return ips[n%uint64(len(ips))], true
+	return ips
 }
