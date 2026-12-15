@@ -70,7 +70,7 @@ export function DeploymentsTab({ service }: { service: Service }) {
     queryFn: async () => (await api.services.listReplicas({ serviceId: service.id })).replicas,
     refetchInterval: 6000,
   })
-  const inv = [keys.deployments(service.id), keys.service(service.id), ['replicas'], ['service'], ['builds', service.id], ['project']]
+  const inv = [keys.deployments(service.id), keys.service(service.id), ['replicas'], ['service'], ['services'], ['builds', service.id], ['project']]
   const buildsQ = useQuery({
     queryKey: ['builds', service.id],
     queryFn: () => fetchServiceBuilds(service.id),

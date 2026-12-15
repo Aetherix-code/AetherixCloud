@@ -168,8 +168,9 @@ const nodeTone = (m?: Machine): Tone => (m?.state === MachineState.DOWN ? 'dange
 
 function AppRow({ row, machineById }: { row: AppUsage; machineById: Map<string, Machine> }) {
   const name = row.service.name
-  const down = row.desired > 0 && row.running === 0
-  const degraded = !down && row.desired > 0 && row.running < row.desired
+  const sleeping = row.sleeping
+  const down = !sleeping && row.desired > 0 && row.running === 0
+  const degraded = !sleeping && !down && row.desired > 0 && row.running < row.desired
   const cpuMillis = Math.round(row.cpuPercent * 10)
   // Limits are per replica; compare the summed usage with the summed limit of
   // the replicas that are actually running.
@@ -198,7 +199,7 @@ function AppRow({ row, machineById }: { row: AppUsage; machineById: Map<string, 
           >
             {name}
           </Link>
-          {down ? <Badge tone="danger">down</Badge> : degraded ? <Badge tone="warning">degraded</Badge> : null}
+          {sleeping ? <Badge tone="info">sleeping</Badge> : down ? <Badge tone="danger">down</Badge> : degraded ? <Badge tone="warning">degraded</Badge> : null}
         </div>
         <div className="mt-0.5 text-[11px] text-muted-foreground">{row.sampledAt ? `sampled ${timeAgo(new Date(row.sampledAt))}` : 'no live sample'}</div>
       </td>
@@ -307,8 +308,9 @@ export function MonitorPage() {
   const visibleNodes = useMemo(() => new Set(rows.flatMap((r) => r.machineIds)).size, [rows])
   const daemonMachines = useMemo(() => machinesList.filter((m) => !nodeFilter || m.id === nodeFilter), [machinesList, nodeFilter])
 
-  const runningCount = replicasList.filter((r) => r.state === ReplicaState.RUNNING).length
-  const desiredCount = servicesList.reduce((n, s) => n + Number(s.spec?.replicas ?? 0), 0)
+  const sleepingIds = new Set(servicesList.filter((s) => s.sleep?.sleeping).map((s) => s.id))
+  const runningCount = replicasList.filter((r) => r.state === ReplicaState.RUNNING && !sleepingIds.has(r.serviceId)).length
+  const desiredCount = servicesList.reduce((n, s) => n + (s.sleep?.sleeping ? 0 : Number(s.spec?.replicas ?? 0)), 0)
   const workloadPct = desiredCount > 0 ? Math.min(100, (runningCount / desiredCount) * 100) : 100
   const workloadTone: GaugeTone = desiredCount > 0 && runningCount === 0 ? 'bad' : runningCount < desiredCount ? 'warn' : 'ok'
   const live = isMock || !!usage.data?.replicas.length

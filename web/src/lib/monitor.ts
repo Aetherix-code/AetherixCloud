@@ -17,7 +17,9 @@ export type AppUsage = {
   project?: Project
   replicas: Replica[]
   running: number
+  /** Effective replicas: 0 while the service is sleeping. */
   desired: number
+  sleeping: boolean
   cpuPercent: number
   memoryBytes: number
   netRxBytesPerSec: number
@@ -57,6 +59,7 @@ export function buildAppUsage(input: {
     const visible = input.machineId ? all.filter((r) => r.machineId === input.machineId) : all
     if (input.machineId && !visible.length) continue
 
+    const sleeping = !!service.sleep?.sleeping
     let running = 0
     let cpuPercent = 0
     let memoryBytes = 0
@@ -67,8 +70,8 @@ export function buildAppUsage(input: {
     let sampledAt = 0
     const machineIds: string[] = []
     for (const replica of visible) {
-      if (replica.machineId && !machineIds.includes(replica.machineId)) machineIds.push(replica.machineId)
-      if (replica.state !== ReplicaState.RUNNING) continue
+      if (!sleeping && replica.machineId && !machineIds.includes(replica.machineId)) machineIds.push(replica.machineId)
+      if (sleeping || replica.state !== ReplicaState.RUNNING) continue
       running++
       const u = usageByReplica.get(replica.id)
       if (!u) continue
@@ -83,13 +86,14 @@ export function buildAppUsage(input: {
 
     // With a node filter, "desired" means the replicas placed on that node;
     // otherwise it is the service's cluster-wide replica count.
-    const desired = input.machineId ? visible.length : Number(service.spec?.replicas ?? all.length)
+    const desired = sleeping ? 0 : (input.machineId ? visible.length : Number(service.spec?.replicas ?? all.length))
     rows.push({
       service,
       project,
       replicas: visible,
       running,
       desired,
+      sleeping,
       cpuPercent,
       memoryBytes,
       netRxBytesPerSec,

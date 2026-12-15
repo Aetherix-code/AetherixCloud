@@ -93,3 +93,19 @@ test.describe('stopped apps (VITE_MOCK=1)', () => {
     await expect(panel.getByText('current', { exact: true })).toBeVisible()
   })
 })
+
+test.describe('monitor and sleeping apps (VITE_MOCK=1)', () => {
+  test('a sleeping app is labelled sleeping, not down', async ({ page }) => {
+    const { sleep } = await openWebSleepSettings(page)
+    await sleep.getByRole('switch', { name: 'Scale to zero when idle' }).click()
+    await sleep.getByRole('button', { name: 'Save sleep settings' }).click()
+    await expect(page.getByText('Settings saved')).toBeVisible()
+    await sleep.getByRole('button', { name: 'Sleep now' }).click()
+    await expect(sleep.getByRole('status', { name: 'Sleep state' })).toContainText('Sleeping')
+
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Monitor' }).click()
+    const row = page.getByRole('row').filter({ hasText: 'web' }).first()
+    await expect(row.getByText('sleeping')).toBeVisible()
+    await expect(row.getByText('down', { exact: true })).toHaveCount(0)
+  })
+})

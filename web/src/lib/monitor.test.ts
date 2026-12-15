@@ -187,3 +187,26 @@ describe('usageTotals and mockUsage', () => {
     }
   })
 })
+
+describe('sleeping apps', () => {
+  it('are not counted as down or running', () => {
+    const sleepingSvc = create(ServiceSchema, {
+      id: 'svc_sleep', name: 'sleeper', projectId: 'prj_a',
+      spec: { replicas: 2, sleep: { enabled: true } },
+      sleep: { sleeping: true },
+    })
+    const rows = buildAppUsage({
+      services: [sleepingSvc],
+      replicas: [replica('r_sleep', 'svc_sleep', 'm1', ReplicaState.RUNNING)],
+      projects,
+      usage: { replicas: [{ replica_id: 'r_sleep', service_id: 'svc_sleep', machine_id: 'm1', cpu_percent: 50, memory_bytes: 999, net_rx_bytes_per_sec: 0, net_tx_bytes_per_sec: 0, block_read_bytes_per_sec: 0, block_write_bytes_per_sec: 0, sampled_at: 5000 }] },
+    })
+    expect(rows).toHaveLength(1)
+    expect(rows[0].sleeping).toBe(true)
+    expect(rows[0].desired).toBe(0)
+    expect(rows[0].running).toBe(0)
+    expect(rows[0].cpuPercent).toBe(0)
+    expect(rows[0].memoryBytes).toBe(0)
+    expect(rows[0].machineIds).toEqual([])
+  })
+})

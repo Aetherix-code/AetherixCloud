@@ -53,6 +53,7 @@ export const useServices = (projectId?: string) =>
   useQuery({
     queryKey: projectId ? (['services', projectId] as const) : (['services', 'all'] as const),
     queryFn: async () => (await api.services.listServices(projectId ? { project: projectId } : {})).services,
+    refetchInterval: 10_000,
   })
 export const useService = (id?: string) =>
   useQuery({ queryKey: keys.service(id ?? ''), enabled: !!id, queryFn: () => api.services.getService({ service: id! }), refetchInterval: 8000 })

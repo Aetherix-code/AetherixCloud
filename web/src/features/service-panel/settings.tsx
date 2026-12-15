@@ -461,7 +461,7 @@ function SleepSectionForm({ service, domains }: { service: Service; domains: Dom
   const hasDomain = domains.length > 0
   const idleValid = Number.isFinite(idle) && idle >= MIN_IDLE_MINUTES && idle <= MAX_IDLE_MINUTES
   const dirty = enabled !== savedEnabled || (enabled && idle !== savedIdle)
-  const invalidate = [keys.service(service.id), ['project'], ['replicas'], keys.deployments(service.id)]
+  const invalidate = [keys.service(service.id), ['project'], ['services'], ['replicas'], keys.deployments(service.id)]
   const save = useSpecUpdate(service)
   const sleepNow = useAction(() => api.services.sleepService({ serviceId: service.id }), { invalidate, success: 'App is sleeping' })
   const wake = useAction(() => api.services.wakeService({ serviceId: service.id }), { invalidate, success: 'App is awake' })
